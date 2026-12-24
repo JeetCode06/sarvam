@@ -1,0 +1,12 @@
+{
+  "name": "sarvam-hackathon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "hello": "node --env-file=.env hello.mjs"
+  },
+  "dependencies": {
+    "sarvamai": "^1.1.25"
+  }
+}
