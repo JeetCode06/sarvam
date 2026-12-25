@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { CHECKED, TRANSCRIPT } from "./checkedPitch";
+import { CHECKED, SPOKEN_TEXT, TRANSCRIPT } from "./checkedPitch";
 
 /** Our own API is faked, so these tests cost nothing to run. */
 async function fakeApi(page: Page): Promise<{ audio: () => Buffer | null }> {
@@ -11,6 +11,9 @@ async function fakeApi(page: Page): Promise<{ audio: () => Buffer | null }> {
   });
   await page.route("**/api/check", (route) =>
     route.fulfill({ json: { checked: CHECKED } }),
+  );
+  await page.route("**/api/speak", (route) =>
+    route.fulfill({ json: { text: SPOKEN_TEXT, audio: "" } }),
   );
   return { audio: () => audio };
 }
@@ -56,6 +59,24 @@ test("records a pitch, sends it as WAV and shows every verdict", async ({
       page.getByRole("heading", { level: 3, name: label }),
     ).toBeVisible();
   }
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+});
+
+test("reads the result aloud in the language of the pitch", async ({
+  page,
+}) => {
+  await fakeApi(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Type it instead" }).click();
+  await page.getByRole("button", { name: "Bengali" }).click();
+  await page.getByRole("button", { name: "Check this pitch" }).click();
+
+  await expect(page.getByLabel("Hear this in")).toHaveValue("bn-IN");
+  await page.getByRole("button", { name: "Listen" }).click();
+  await expect(page.getByLabel("The result, read aloud")).toBeVisible();
+  await page.getByText("Read what it says").click();
+  await expect(page.getByText(SPOKEN_TEXT)).toBeVisible();
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 });

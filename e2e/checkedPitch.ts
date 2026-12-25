@@ -57,3 +57,6 @@ export const CHECKED: CheckedPromise[] = [
     facts: [],
   },
 ];
+
+export const SPOKEN_TEXT =
+  "কাগজ 4টির মধ্যে 1টি কথার সঙ্গে একমত নয়। সই করার আগে সব কথা লিখিয়ে নিন।";

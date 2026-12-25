@@ -46,7 +46,14 @@ export interface Policy {
   facts: PolicyFact[];
 }
 
-export type Verdict = "matches" | "contradicts" | "not_in_paper" | "not_sure";
+export const VERDICTS = [
+  "matches",
+  "contradicts",
+  "not_in_paper",
+  "not_sure",
+] as const;
+
+export type Verdict = (typeof VERDICTS)[number];
 
 /** What Sarvam Prism thinks of one promise. */
 export interface Judgement {

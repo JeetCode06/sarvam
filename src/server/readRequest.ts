@@ -3,13 +3,36 @@ import {
   MAX_AUDIO_BYTES,
   MAX_TRANSCRIPT_LENGTH,
 } from "@/features/pitch/limits";
+import { VERDICTS } from "@/features/verdict/types";
+import { LANGUAGE_CODES } from "@/features/voice/languages";
 import type { PitchAudio } from "./sarvam/transcribePitch";
+import type { SpeakRequest } from "./speakReport";
 
 /** The visitor sent something we cannot use. The message is shown to them. */
 export class BadRequestError extends Error {}
 
 const transcriptSchema = z.object({
   transcript: z.string().trim().min(1).max(MAX_TRANSCRIPT_LENGTH),
+});
+
+const MAX_FINDINGS = 40;
+const MAX_MEANING_LENGTH = 500;
+const factIdsSchema = z.array(z.string().max(50)).max(MAX_FINDINGS);
+
+const speakSchema = z.object({
+  language: z.enum(LANGUAGE_CODES),
+  report: z.object({
+    findings: z
+      .array(
+        z.object({
+          verdict: z.enum(VERDICTS),
+          meaningInEnglish: z.string().max(MAX_MEANING_LENGTH),
+          factIds: factIdsSchema,
+        }),
+      )
+      .max(MAX_FINDINGS),
+    unmentionedIds: factIdsSchema,
+  }),
 });
 
 export async function readAudio(request: Request): Promise<PitchAudio> {
@@ -34,12 +57,27 @@ export async function readAudio(request: Request): Promise<PitchAudio> {
 }
 
 export async function readTranscript(request: Request): Promise<string> {
+  const { transcript } = await readJson(
+    request,
+    transcriptSchema,
+    `Send a pitch of 1 to ${MAX_TRANSCRIPT_LENGTH} characters.`,
+  );
+  return transcript;
+}
+
+export function readSpeakRequest(request: Request): Promise<SpeakRequest> {
+  return readJson(request, speakSchema, "We cannot read this result aloud.");
+}
+
+async function readJson<Body>(
+  request: Request,
+  schema: z.ZodType<Body>,
+  problem: string,
+): Promise<Body> {
   const body: unknown = await request.json().catch(() => null);
-  const result = transcriptSchema.safeParse(body);
+  const result = schema.safeParse(body);
   if (!result.success) {
-    throw new BadRequestError(
-      `Send a pitch of 1 to ${MAX_TRANSCRIPT_LENGTH} characters.`,
-    );
+    throw new BadRequestError(problem);
   }
-  return result.data.transcript;
+  return result.data;
 }

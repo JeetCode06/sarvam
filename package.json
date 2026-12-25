@@ -12,6 +12,7 @@
     "start": "next start",
     "hello": "node --env-file=.env scripts/hello.mjs",
     "lie-test": "tsx --env-file=.env scripts/lie-test.ts",
+    "speak-test": "tsx --env-file=.env scripts/speak-test.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",

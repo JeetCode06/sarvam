@@ -1,6 +1,7 @@
 import { SarvamAIError } from "sarvamai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as check } from "@/app/api/check/route";
+import { POST as speak } from "@/app/api/speak/route";
 import { POST as transcribe } from "@/app/api/transcribe/route";
 import {
   MAX_AUDIO_BYTES,
@@ -11,6 +12,8 @@ const sarvam = vi.hoisted(() => ({
   speechToText: { transcribe: vi.fn() },
   chat: { completionsV2: vi.fn() },
   decisions: { create: vi.fn() },
+  text: { translate: vi.fn() },
+  textToSpeech: { convert: vi.fn() },
 }));
 
 vi.mock("./sarvam/client", () => ({ createSarvamClient: () => sarvam }));
@@ -103,5 +106,76 @@ describe("POST /api/check", () => {
 
     expect(response.status).toBe(500);
     expect(await response.text()).not.toContain("secret");
+  });
+});
+
+describe("POST /api/speak", () => {
+  const report = {
+    findings: [
+      {
+        verdict: "contradicts",
+        meaningInEnglish: "You pay only once.",
+        factIds: ["years_to_pay"],
+      },
+    ],
+    unmentionedIds: [],
+  };
+  const speakRequest = (body: object) => textRequest(JSON.stringify(body));
+
+  beforeEach(() => {
+    sarvam.text.translate.mockResolvedValue({ translated_text: "10 বছর" });
+    sarvam.textToSpeech.convert.mockResolvedValue({ audios: ["bXAz"] });
+  });
+
+  it("translates the result and reads it aloud", async () => {
+    const response = await speak(speakRequest({ language: "bn-IN", report }));
+
+    expect(await response.json()).toEqual({ text: "10 বছর", audio: "bXAz" });
+    expect(sarvam.textToSpeech.convert).toHaveBeenCalledWith(
+      expect.objectContaining({ text: "10 বছর", language_code: "bn-IN" }),
+    );
+  });
+
+  it("does not translate English", async () => {
+    await speak(speakRequest({ language: "en-IN", report }));
+
+    expect(sarvam.text.translate).not.toHaveBeenCalled();
+  });
+
+  it("stays silent when the translation changes a number", async () => {
+    sarvam.text.translate.mockResolvedValue({ translated_text: "7 বছর" });
+
+    const response = await speak(speakRequest({ language: "bn-IN", report }));
+
+    expect(response.status).toBe(500);
+    expect(sarvam.textToSpeech.convert).not.toHaveBeenCalled();
+  });
+
+  it("reports a reply with no audio", async () => {
+    sarvam.textToSpeech.convert.mockResolvedValue({ audios: [] });
+
+    const response = await speak(speakRequest({ language: "bn-IN", report }));
+
+    expect(response.status).toBe(500);
+  });
+
+  it.each([
+    ["an unknown language", { language: "fr-FR", report }],
+    ["no report", { language: "hi-IN" }],
+    [
+      "a very long promise",
+      {
+        language: "hi-IN",
+        report: {
+          ...report,
+          findings: [
+            { ...report.findings[0], meaningInEnglish: "a".repeat(501) },
+          ],
+        },
+      },
+    ],
+  ])("refuses %s without calling Sarvam", async (_, body) => {
+    expect((await speak(speakRequest(body))).status).toBe(400);
+    expect(sarvam.text.translate).not.toHaveBeenCalled();
   });
 });

@@ -1,8 +1,11 @@
 import { useEffect, useRef } from "react";
 import { PolicyLine } from "@/features/policy/PolicyLine";
+import { guessLanguage } from "@/features/voice/languages";
+import { ListenToResult } from "@/features/voice/ListenToResult";
 import { Button } from "@/shared/Button";
 import { findUnmentioned } from "./findUnmentioned";
 import { summarise } from "./summarise";
+import { toSpokenReport } from "./toSpokenReport";
 import type { CheckedPromise, Policy, PolicyFact } from "./types";
 import { VerdictRow } from "./VerdictRow";
 
@@ -38,7 +41,15 @@ export function PitchResult(props: Readonly<PitchResultProps>) {
           <p className="mt-2 text-xl text-ballpoint">{transcript}</p>
         </details>
         <div className="mt-6">
-          <Button onClick={onStartAgain}>Try another pitch</Button>
+          <ListenToResult
+            report={toSpokenReport(checked, policy)}
+            firstLanguage={guessLanguage(transcript)}
+          />
+        </div>
+        <div className="mt-4">
+          <Button look="link" onClick={onStartAgain}>
+            Try another pitch
+          </Button>
         </div>
       </header>
       {checked.length > 0 && <Comparison checked={checked} />}

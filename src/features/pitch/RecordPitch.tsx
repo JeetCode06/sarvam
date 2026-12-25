@@ -1,6 +1,6 @@
 import { Button } from "@/shared/Button";
 import { MAX_PITCH_SECONDS } from "./limits";
-import { Problem } from "./Problem";
+import { Problem } from "@/shared/Problem";
 import { useRecorder } from "./useRecorder";
 
 interface RecordPitchProps {

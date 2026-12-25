@@ -5,7 +5,7 @@ import { PolicySheet } from "@/features/policy/PolicySheet";
 import { PitchResult } from "@/features/verdict/PitchResult";
 import type { Policy } from "@/features/verdict/types";
 import { Button } from "@/shared/Button";
-import { Problem } from "./Problem";
+import { Problem } from "@/shared/Problem";
 import { RecordPitch } from "./RecordPitch";
 import { TypePitch } from "./TypePitch";
 import { usePitchCheck, type Stage } from "./usePitchCheck";
