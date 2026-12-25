@@ -1,35 +1,31 @@
 import type { CSSProperties } from "react";
+import {
+  guessLanguage,
+  type LanguageCode,
+} from "@/features/language/languages";
+import { RESULT_TEXT } from "@/features/language/text";
 import { PolicyLine } from "@/features/policy/PolicyLine";
 import { groupDigits } from "@/shared/groupDigits";
 import type { CheckedPromise, Verdict } from "./types";
 
-const VERDICTS: Record<
-  Verdict,
-  { mark: string; label: string; help?: string }
-> = {
-  matches: { mark: "✓", label: "The paper agrees" },
-  contradicts: { mark: "✗", label: "The paper disagrees" },
-  not_in_paper: {
-    mark: "–",
-    label: "Not in the paper",
-    help: "The policy never mentions this. Ask for it in writing.",
-  },
-  not_sure: {
-    mark: "?",
-    label: "We are not sure",
-    help: "We could not match this with confidence. Read the policy yourself.",
-  },
+const MARKS: Record<Verdict, string> = {
+  matches: "✓",
+  contradicts: "✗",
+  not_in_paper: "–",
+  not_sure: "?",
 };
 
 interface VerdictRowProps {
   checked: CheckedPromise;
   position: number;
+  language: LanguageCode;
+  /** Left out when the reader knows the agent's language. */
+  meaning?: string;
 }
 
-export function VerdictRow({ checked, position }: Readonly<VerdictRowProps>) {
-  const { promise, verdict, facts } = checked;
-  const { mark, label, help } = VERDICTS[verdict];
-  const isWrong = verdict === "contradicts";
+export function VerdictRow(props: Readonly<VerdictRowProps>) {
+  const { checked, position, language, meaning } = props;
+  const isWrong = checked.verdict === "contradicts";
 
   return (
     <li
@@ -37,31 +33,55 @@ export function VerdictRow({ checked, position }: Readonly<VerdictRowProps>) {
       style={{ "--row": position } as CSSProperties}
     >
       <div className="px-6 py-7 sm:px-12">
-        <blockquote className="text-2xl text-ballpoint">
+        <blockquote
+          lang={guessLanguage(checked.promise.quote)}
+          className="text-2xl text-ballpoint"
+        >
           <span className={isWrong ? "struck" : undefined}>
-            {promise.quote}
+            {checked.promise.quote}
           </span>
         </blockquote>
-        <p className="mt-3 max-w-prose text-lg">
-          {groupDigits(promise.meaningInEnglish)}
-        </p>
+        {meaning && (
+          <p className="mt-3 max-w-prose text-lg">{groupDigits(meaning)}</p>
+        )}
       </div>
-      <div className="sheet px-6 py-7 sm:px-12">
-        <h3
-          className={`text-2xl font-semibold ${isWrong ? "text-correction" : ""}`}
-        >
-          <span aria-hidden="true" className="mr-3 inline-block w-5">
-            {mark}
-          </span>
-          {label}
-        </h3>
-        <div className="mt-3 space-y-3 pl-8">
-          {facts.map((fact) => (
-            <PolicyLine key={fact.id} fact={fact} isLit={isWrong} />
-          ))}
-          {help && <p className="text-lg">{help}</p>}
-        </div>
-      </div>
+      <PaperSide checked={checked} language={language} />
     </li>
+  );
+}
+
+function PaperSide({
+  checked: { verdict, facts },
+  language,
+}: Readonly<Pick<VerdictRowProps, "checked" | "language">>) {
+  const isWrong = verdict === "contradicts";
+  const text = RESULT_TEXT[language];
+  const help: Partial<Record<Verdict, string>> = {
+    not_in_paper: text.askInWriting,
+    not_sure: text.readYourself,
+  };
+
+  return (
+    <div className="sheet px-6 py-7 sm:px-12">
+      <h3
+        className={`flex gap-3 text-2xl font-semibold ${isWrong ? "text-correction" : ""}`}
+      >
+        <span aria-hidden="true" className="w-5 shrink-0">
+          {MARKS[verdict]}
+        </span>
+        {text.verdicts[verdict]}
+      </h3>
+      <div className="mt-3 space-y-3 pl-8">
+        {facts.map((fact) => (
+          <PolicyLine
+            key={fact.id}
+            fact={fact}
+            language={language}
+            isLit={isWrong}
+          />
+        ))}
+        {help[verdict] && <p className="text-lg">{help[verdict]}</p>}
+      </div>
+    </div>
   );
 }

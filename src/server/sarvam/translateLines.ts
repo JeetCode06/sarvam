@@ -1,6 +1,6 @@
 import type { SarvamAI, SarvamAIClient } from "sarvamai";
 import { changesNumbers } from "@/features/voice/changesNumbers";
-import type { LanguageCode, SpeechStyle } from "@/features/voice/languages";
+import type { LanguageCode, SpeechStyle } from "@/features/language/languages";
 
 /** The most Mayura accepts in one request. */
 const MAX_CHARACTERS = 1000;
@@ -31,7 +31,8 @@ export async function translateLines(
   return translated.join(" ");
 }
 
-async function translate(
+/** Translates one short text, or fails if a number changed on the way. */
+export async function translate(
   client: Pick<SarvamAIClient, "text">,
   input: string,
   { language, style }: Target,

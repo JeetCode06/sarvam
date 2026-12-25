@@ -2,7 +2,7 @@
 
 "Likh ke do" means "give it to me in writing".
 
-Insurance agents make spoken promises that the policy does not keep. This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in the policy. It also lists the policy lines the agent left out, and reads the result aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada or English.
+Insurance agents make spoken promises that the policy does not keep. This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in the policy. It also lists the policy lines the agent left out, and shows the result and reads it aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada or English.
 
 Built for the Sarvam Year-End Hackathon. Work in progress.
 
@@ -14,7 +14,7 @@ Built for the Sarvam Year-End Hackathon. Work in progress.
 4. **Sarvam Prism** compares the wording, and double-checks the numbers. If Prism is below 90% probability, or the two checks disagree, the app says it is not sure.
 5. **Mayura** translates the result into the language the visitor picks, in everyday words or with fewer English ones. If the translation contains a number that the original does not, the app refuses to read it out.
 6. **Bulbul** reads it aloud, for people who cannot read the policy themselves.
-7. **Sarvam 105B** writes a polite message asking the agent to confirm his promises in writing. The app rejects a message that drops a promise, changes an amount, repeats itself or is in the wrong language, and the visitor sends it themselves.
+7. **Sarvam 105B** writes out the agent's promises for a polite message that asks him to confirm them in writing. The app rejects a list that drops a promise, changes an amount, repeats itself or is in the wrong language. The greeting, the request and the closing line are fixed text, and the visitor sends the message themselves.
 
 A promise is dropped if its words are not in the transcript, and a contradiction is only shown with the policy line behind it.
 
@@ -49,14 +49,15 @@ The browser tests need a one-time `npx playwright install chromium`.
 
 ## Where things are
 
-| Folder                 | What is in it                                      |
-| ---------------------- | -------------------------------------------------- |
-| `src/features/pitch`   | Recording, typing and sending the pitch            |
-| `src/features/verdict` | The rules for each verdict, and the results screen |
-| `src/features/voice`   | What the voice says, and the player                |
-| `src/features/message` | The message to the agent                           |
-| `src/features/policy`  | How policy lines are shown                         |
-| `src/server`           | Request checks, errors and every Sarvam call       |
-| `fixtures`             | The made-up policy                                 |
+| Folder                  | What is in it                                        |
+| ----------------------- | ---------------------------------------------------- |
+| `src/features/pitch`    | Recording, typing and sending the pitch              |
+| `src/features/verdict`  | The rules for each verdict, and the results screen   |
+| `src/features/language` | The words on the results page, one file per language |
+| `src/features/voice`    | What the voice says, and the player                  |
+| `src/features/message`  | The message to the agent                             |
+| `src/features/policy`   | How policy lines are shown                           |
+| `src/server`            | Request checks, errors and every Sarvam call         |
+| `fixtures`              | The made-up policy                                   |
 
 The policy in this project is made up. This is not legal or financial advice.

@@ -1,20 +1,21 @@
+import type { ResultText } from "@/features/language/text/ResultText";
 import type { Finding } from "./types";
 
 /** One sentence about the whole pitch. It speaks of the paper, not the agent. */
-export function summarise(findings: Pick<Finding, "verdict">[]): string {
+export function summarise(
+  findings: Pick<Finding, "verdict">[],
+  text: ResultText,
+): string {
   const total = findings.length;
-  const against = findings.filter(
+  const count = findings.filter(
     ({ verdict }) => verdict === "contradicts",
   ).length;
 
   if (total === 0) {
-    return "We heard no promises about the policy.";
+    return text.noPromises;
   }
-  if (against === 0) {
-    return "The paper does not disagree with anything we heard.";
+  if (count === 0) {
+    return text.nothingAgainst;
   }
-  if (total === 1) {
-    return "The paper disagrees with the one promise we heard.";
-  }
-  return `The paper disagrees with ${against} of ${total} promises.`;
+  return total === 1 ? text.onlyOneAgainst : text.against(count, total);
 }

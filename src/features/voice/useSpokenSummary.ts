@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { post, VisitorError } from "@/shared/post";
-import type { LanguageCode, SpeechStyle } from "./languages";
+import type { LanguageCode, SpeechStyle } from "@/features/language/languages";
 import type { SpokenReport, SpokenSummary } from "./writeScript";
 
 type Voice =

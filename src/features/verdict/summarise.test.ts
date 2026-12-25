@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { english } from "@/features/language/text/english";
 import { summarise } from "./summarise";
 import type { Verdict } from "./types";
 
 const summaryOf = (...verdicts: Verdict[]) =>
-  summarise(verdicts.map((verdict) => ({ verdict })));
+  summarise(
+    verdicts.map((verdict) => ({ verdict })),
+    english,
+  );
 
 describe("summarise", () => {
   it.each([

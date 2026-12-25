@@ -1,0 +1,47 @@
+import type { ResultText } from "./ResultText";
+
+export const bengali: ResultText = {
+  language: "ভাষা (Language)",
+  noPromises: "পলিসি নিয়ে কোনো কথা আমরা শুনতে পাইনি।",
+  nothingAgainst: "যা শুনেছি, তার কিছুই কাগজের উল্টো নয়।",
+  onlyOneAgainst: "যে একটা কথা শুনেছি, সেটা কাগজের সঙ্গে মেলে না।",
+  against: (count, total) =>
+    `${total}টা কথার মধ্যে ${count}টা কাগজের সঙ্গে মেলে না।`,
+  readTranscript: "যা যা শুনেছি, সব পড়ুন",
+  tryAnother: "আরেকটা কথা যাচাই করুন",
+  comparison: "প্রতিটা কথার পাশে পলিসির লেখা",
+  agentSaid: "এজেন্ট বলেছেন",
+  paperSays: "কাগজে লেখা আছে",
+  verdicts: {
+    matches: "কাগজেও তাই আছে",
+    contradicts: "কাগজে অন্য কথা আছে",
+    not_in_paper: "কাগজে নেই",
+    not_sure: "আমরা নিশ্চিত নই",
+  },
+  askInWriting: "পলিসিতে এর কোনো উল্লেখ নেই। এটা লিখে দিতে বলুন।",
+  readYourself: "এটা আমরা ঠিকমতো মেলাতে পারিনি। পলিসিটা নিজে দেখে নিন।",
+  page: (page) => `পাতা ${page}`,
+  unmentionedTitle: "এটা আপনাকে কেউ বলেনি",
+  unmentionedHelp: "এই কথাগুলো পলিসিতে আছে, কিন্তু এজেন্টের মুখে শুনিনি।",
+  listen: "শুনুন",
+  preparing: "আওয়াজ তৈরি হচ্ছে",
+  voice: "ফলাফল, পড়ে শোনানো",
+  readAlong: "লেখাটা পড়ুন",
+  toFormal: "বুঝতে অসুবিধা হচ্ছে? ইংরেজি শব্দ কমিয়ে শুনুন",
+  toEveryday: "রোজকার কথায় শুনুন",
+  writeTitle: "এবার লিখে দিতে বলুন",
+  writeHelp:
+    "পলিসিতে যা নেই, এজেন্টকে তা লিখে জানাতে বলার জন্য একটা ভদ্র মেসেজ নিন। পাঠাবেন আপনি নিজে।",
+  write: "মেসেজ লিখে দিন",
+  writing: "লেখা হচ্ছে",
+  emptyDraft: "আপনার মেসেজ এখানে আসবে।",
+  editDraft: "পড়ে দেখুন, যা ইচ্ছে বদলে নিন",
+  openWhatsApp: "WhatsApp-এ খুলুন",
+  copy: "কপি করুন",
+  copied: "কপি হয়েছে",
+  copyBlocked: "কপি করা যাচ্ছে না। লেখাটা নিজে বেছে নিন।",
+  messageOpening: "নমস্কার, আপনি আমাকে পলিসি সম্পর্কে এই কথাগুলো বলেছিলেন:",
+  messageRequest:
+    "দয়া করে প্রত্যেকটা কথা লিখে কনফার্ম করুন, আর পলিসির কোন পাতায় সেটা লেখা আছে জানান।",
+  messageClosing: "আমি তার পরেই সই করব।",
+};

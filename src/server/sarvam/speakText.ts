@@ -1,5 +1,5 @@
 import type { SarvamAI, SarvamAIClient } from "sarvamai";
-import type { LanguageCode } from "@/features/voice/languages";
+import type { LanguageCode } from "@/features/language/languages";
 
 /** Calm, everyday voices from Sarvam's Bulbul v4 Flash catalogue. */
 const VOICES: Record<LanguageCode, SarvamAI.TextToSpeechSpeaker> = {

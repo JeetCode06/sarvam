@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { LanguageCode } from "@/features/voice/languages";
-import { findFault } from "./findFault";
+import type { LanguageCode } from "@/features/language/languages";
+import { findFault, readItems } from "./findFault";
 
 const PROMISES = [
   { quote: "একবার ₹1,00,000", meaningInEnglish: "You pay ₹1,00,000 once." },
@@ -8,7 +8,7 @@ const PROMISES = [
 ];
 
 const faultIn = (lines: string[], language: LanguageCode = "en-IN") =>
-  findFault(lines.join("\n"), { language, promises: PROMISES });
+  findFault(readItems(lines.join("\n")), { language, promises: PROMISES });
 
 describe("findFault", () => {
   it.each([
@@ -24,17 +24,12 @@ describe("findFault", () => {
     ["an empty reply", [""], /0 promises instead of 2/],
     ["a dropped promise", ["1. ₹1,00,000 once"], /1 promises instead of 2/],
     ["a wrong amount", ["1. ₹10,000", "2. 12%"], /never said/],
-    ["a blank", ["Dear [name]", "1. a", "2. b"], /blank/],
-    ["endless text", ["1. a", "2. b", "c".repeat(900)], /too long/],
-    ["Hindi in English", ["Hello", "1. एक बार", "2. साल"], /wrong language/],
+    ["a blank", ["1. [amount]", "2. b"], /blank/],
+    ["an endless promise", ["1. a", `2. ${"b".repeat(250)}`], /too long/],
+    ["Hindi in English", ["1. एक बार", "2. साल"], /wrong language/],
     [
-      "a repeated sentence",
-      ["1. a", "2. b", "I will sign after. I will sign after"],
-      /twice/,
-    ],
-    [
-      "a repeat hidden behind a greeting",
-      ["Hello, you told me this:", "you told me this:", "1. a", "2. b"],
+      "the same promise twice",
+      ["1. You pay only once", "2. You pay only once"],
       /twice/,
     ],
   ])("catches %s", (_, lines, fault) => {
@@ -43,5 +38,12 @@ describe("findFault", () => {
 
   it("catches a wrong amount written in Bengali digits", () => {
     expect(faultIn(["1. ₹১০,০০০", "2. ১২%"], "bn-IN")).toMatch(/never said/);
+  });
+});
+
+describe("readItems", () => {
+  it("drops a greeting and a closing line the model added", () => {
+    const reply = "Hello,\n  1. Pay once\n\n২) 12%\nSign after that.";
+    expect(readItems(reply)).toEqual(["1. Pay once", "২) 12%"]);
   });
 });

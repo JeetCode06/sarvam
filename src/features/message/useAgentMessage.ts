@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { LanguageCode } from "@/features/voice/languages";
+import type { LanguageCode } from "@/features/language/languages";
 import { post, VisitorError } from "@/shared/post";
 import type { OpenPromise } from "./types";
 

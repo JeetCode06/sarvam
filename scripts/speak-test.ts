@@ -1,6 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { surakshaPlus } from "@fixtures/surakshaPlus";
-import { LANGUAGE_CODES, type LanguageCode } from "@/features/voice/languages";
+import {
+  LANGUAGE_CODES,
+  type LanguageCode,
+} from "@/features/language/languages";
 import type { SpokenReport } from "@/features/voice/writeScript";
 import { createSarvamClient } from "@/server/sarvam/client";
 import { speakReport } from "@/server/speakReport";

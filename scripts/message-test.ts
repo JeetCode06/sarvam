@@ -1,4 +1,4 @@
-import { LANGUAGE_CODES } from "@/features/voice/languages";
+import { LANGUAGE_CODES } from "@/features/language/languages";
 import { createSarvamClient } from "@/server/sarvam/client";
 import { writeMessage } from "@/server/sarvam/writeMessage";
 

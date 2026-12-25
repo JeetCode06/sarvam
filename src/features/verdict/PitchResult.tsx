@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import {
+  guessLanguage,
+  type LanguageCode,
+} from "@/features/language/languages";
+import { RESULT_TEXT } from "@/features/language/text";
+import { useMeanings } from "@/features/language/useMeanings";
 import { listOpenPromises } from "@/features/message/listOpenPromises";
 import { WriteToAgent } from "@/features/message/WriteToAgent";
 import { PolicyLine } from "@/features/policy/PolicyLine";
-import { guessLanguage } from "@/features/voice/languages";
-import { ListenToResult } from "@/features/voice/ListenToResult";
-import { Button } from "@/shared/Button";
 import { findUnmentioned } from "./findUnmentioned";
-import { summarise } from "./summarise";
-import { toSpokenReport } from "./toSpokenReport";
+import { ResultHeader } from "./ResultHeader";
 import type { CheckedPromise, Policy, PolicyFact } from "./types";
 import { VerdictRow } from "./VerdictRow";
 
@@ -18,68 +20,64 @@ interface PitchResultProps {
   onStartAgain: () => void;
 }
 
+/** Opens in the language of the pitch, which the listener must understand. */
 export function PitchResult(props: Readonly<PitchResultProps>) {
-  const { transcript, checked, policy, onStartAgain } = props;
-  const [language, setLanguage] = useState(() => guessLanguage(transcript));
+  const { transcript, checked, policy } = props;
+  const pitchLanguage = guessLanguage(transcript);
+  const [language, setLanguage] = useState(pitchLanguage);
+  const { meaningsFor, load } = useMeanings(
+    checked.map(({ promise }) => promise.meaningInEnglish),
+    pitchLanguage,
+  );
   const openPromises = listOpenPromises(checked);
-  const heading = useRef<HTMLHeadingElement>(null);
 
-  // The button that was pressed is gone, so move the reader to the answer.
-  useEffect(() => heading.current?.focus(), []);
+  function choose(chosen: LanguageCode): void {
+    setLanguage(chosen);
+    void load(chosen);
+  }
 
   return (
-    <main>
-      <header className="px-6 pt-10 pb-12 sm:px-12 lg:pt-16">
-        <p className="text-2xl font-bold">Likh Ke Do</p>
-        <h1
-          ref={heading}
-          tabIndex={-1}
-          className="mt-6 max-w-4xl text-5xl leading-none font-bold outline-none sm:text-7xl"
-        >
-          {summarise(checked)}
-        </h1>
-        <details className="mt-6 max-w-prose text-lg">
-          <summary className="cursor-pointer py-2">
-            Read everything we heard
-          </summary>
-          <p className="mt-2 text-xl text-ballpoint">{transcript}</p>
-        </details>
-        <div className="mt-6">
-          <ListenToResult
-            report={toSpokenReport(checked, policy)}
-            language={language}
-            onChooseLanguage={setLanguage}
-          />
-        </div>
-        <div className="mt-4">
-          <Button look="link" onClick={onStartAgain}>
-            Try another pitch
-          </Button>
-        </div>
-      </header>
-      {checked.length > 0 && <Comparison checked={checked} />}
-      <Unmentioned facts={findUnmentioned(checked, policy)} />
-      {openPromises.length > 0 && (
-        <WriteToAgent
-          promises={openPromises}
+    <main lang={language}>
+      <ResultHeader {...props} language={language} onChooseLanguage={choose} />
+      {checked.length > 0 && (
+        <Comparison
+          checked={checked}
+          meanings={meaningsFor(language)}
           language={language}
-          onChooseLanguage={setLanguage}
         />
+      )}
+      <Unmentioned
+        facts={findUnmentioned(checked, policy)}
+        language={language}
+      />
+      {openPromises.length > 0 && (
+        <WriteToAgent promises={openPromises} language={language} />
       )}
     </main>
   );
 }
 
-function Comparison({ checked }: Readonly<{ checked: CheckedPromise[] }>) {
+interface ComparisonProps {
+  checked: CheckedPromise[];
+  meanings?: string[];
+  language: LanguageCode;
+}
+
+function Comparison({
+  checked,
+  meanings,
+  language,
+}: Readonly<ComparisonProps>) {
+  const text = RESULT_TEXT[language];
   return (
     <section>
-      <h2 className="sr-only">Each promise next to the policy</h2>
+      <h2 className="sr-only">{text.comparison}</h2>
       <div
         aria-hidden="true"
         className="hidden items-end text-xl lg:grid lg:grid-cols-2"
       >
-        <p className="px-12 pb-4">The agent said</p>
-        <p className="sheet px-12 pt-8 pb-4">The paper says</p>
+        <p className="px-12 pb-4">{text.agentSaid}</p>
+        <p className="sheet px-12 pt-8 pb-4">{text.paperSays}</p>
       </div>
       <ol>
         {checked.map((promise, index) => (
@@ -87,6 +85,8 @@ function Comparison({ checked }: Readonly<{ checked: CheckedPromise[] }>) {
             key={`${index}-${promise.promise.quote}`}
             checked={promise}
             position={index}
+            language={language}
+            meaning={meanings?.[index]}
           />
         ))}
       </ol>
@@ -94,19 +94,23 @@ function Comparison({ checked }: Readonly<{ checked: CheckedPromise[] }>) {
   );
 }
 
-function Unmentioned({ facts }: Readonly<{ facts: PolicyFact[] }>) {
+interface UnmentionedProps {
+  facts: PolicyFact[];
+  language: LanguageCode;
+}
+
+function Unmentioned({ facts, language }: Readonly<UnmentionedProps>) {
   if (facts.length === 0) {
     return null;
   }
+  const text = RESULT_TEXT[language];
   return (
     <section className="grid border-t-2 border-ink lg:grid-cols-2">
       <div className="px-6 py-10 sm:px-12">
         <h2 className="text-4xl leading-tight font-bold">
-          Nobody told you this
+          {text.unmentionedTitle}
         </h2>
-        <p className="mt-3 max-w-md text-lg">
-          These lines are in the policy, but we did not hear them in the pitch.
-        </p>
+        <p className="mt-3 max-w-md text-lg">{text.unmentionedHelp}</p>
       </div>
       <ul className="sheet px-6 py-6 sm:px-12">
         {facts.map((fact) => (
@@ -114,7 +118,7 @@ function Unmentioned({ facts }: Readonly<{ facts: PolicyFact[] }>) {
             key={fact.id}
             className="border-b border-ink/30 py-4 last:border-0"
           >
-            <PolicyLine fact={fact} />
+            <PolicyLine fact={fact} language={language} />
           </li>
         ))}
       </ul>

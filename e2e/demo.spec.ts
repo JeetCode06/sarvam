@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { bengali } from "@/features/language/text/bengali";
+import { english } from "@/features/language/text/english";
 import { CHECKED, MESSAGE, SPOKEN_TEXT, TRANSCRIPT } from "./checkedPitch";
 
 /** Our own API is faked, so these tests cost nothing to run. */
@@ -47,17 +49,15 @@ test("records a pitch, sends it as WAV and shows every verdict", async ({
   await page.getByRole("button", { name: "Stop and check" }).click();
 
   const result = page.getByRole("heading", { level: 1 });
-  await expect(result).toHaveText("The paper disagrees with 1 of 4 promises.");
+  await expect(result).toHaveText(bengali.against(1, 4));
   await expect(result).toBeFocused();
   expect(audio()?.includes("RIFF")).toBe(true);
   expect(audio()?.includes("Content-Type: audio/wav")).toBe(true);
 
-  for (const label of [
-    "The paper disagrees",
-    "The paper agrees",
-    "Not in the paper",
-    "We are not sure",
-  ]) {
+  await expectAccessible(page);
+  await page.getByRole("combobox").selectOption("en-IN");
+  await expect(result).toHaveText(english.against(1, 4));
+  for (const label of Object.values(english.verdicts)) {
     await expect(
       page.getByRole("heading", { level: 3, name: label }),
     ).toBeVisible();
@@ -75,10 +75,10 @@ test("reads the result aloud in the language of the pitch", async ({
   await page.getByRole("button", { name: "Bengali" }).click();
   await page.getByRole("button", { name: "Check this pitch" }).click();
 
-  await expect(page.getByLabel("Hear this in")).toHaveValue("bn-IN");
-  await page.getByRole("button", { name: /Listen/ }).click();
-  await expect(page.getByLabel("The result, read aloud")).toBeVisible();
-  await page.getByText("লেখাটা পড়ুন").click();
+  await expect(page.getByRole("combobox")).toHaveValue("bn-IN");
+  await page.getByRole("button", { name: bengali.listen }).click();
+  await expect(page.getByLabel(bengali.voice)).toBeVisible();
+  await page.getByText(bengali.readAlong).click();
   await expect(page.getByText(SPOKEN_TEXT)).toBeVisible();
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
@@ -90,11 +90,11 @@ test("writes a message and opens it in WhatsApp", async ({ page }) => {
   await page.getByRole("button", { name: "Type it instead" }).click();
   await page.getByRole("button", { name: "Bengali" }).click();
   await page.getByRole("button", { name: "Check this pitch" }).click();
-  await page.getByRole("button", { name: "Write the message" }).click();
+  await page.getByRole("button", { name: bengali.write }).click();
 
   await expect(page.getByRole("textbox")).toHaveValue(MESSAGE);
   await expect(
-    page.getByRole("link", { name: "Open in WhatsApp" }),
+    page.getByRole("link", { name: bengali.openWhatsApp }),
   ).toHaveAttribute(
     "href",
     `https://wa.me/?text=${encodeURIComponent(MESSAGE)}`,

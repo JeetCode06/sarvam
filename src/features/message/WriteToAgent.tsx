@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
-import { LanguagePicker } from "@/features/voice/LanguagePicker";
-import type { LanguageCode } from "@/features/voice/languages";
+import type { LanguageCode } from "@/features/language/languages";
+import { RESULT_TEXT } from "@/features/language/text";
+import type { ResultText } from "@/features/language/text/ResultText";
 import { Button, StampLink } from "@/shared/Button";
 import { Problem } from "@/shared/Problem";
 import type { OpenPromise } from "./types";
@@ -9,13 +10,15 @@ import { useAgentMessage } from "./useAgentMessage";
 interface WriteToAgentProps {
   promises: OpenPromise[];
   language: LanguageCode;
-  onChooseLanguage: (language: LanguageCode) => void;
 }
 
-export function WriteToAgent(props: Readonly<WriteToAgentProps>) {
-  const { promises, language, onChooseLanguage } = props;
+export function WriteToAgent({
+  promises,
+  language,
+}: Readonly<WriteToAgentProps>) {
   const { draft, write, edit } = useAgentMessage(promises);
   const isWriting = draft.name === "writing";
+  const text = RESULT_TEXT[language];
 
   return (
     <section
@@ -24,29 +27,19 @@ export function WriteToAgent(props: Readonly<WriteToAgentProps>) {
     >
       <div className="px-6 py-10 sm:px-12">
         <h2 id="write-title" className="text-4xl leading-tight font-bold">
-          Now ask for it in writing
+          {text.writeTitle}
         </h2>
-        <p className="mt-3 max-w-md text-lg">
-          Get a polite message that asks the agent to confirm what the policy
-          does not back. You send it yourself.
-        </p>
-        <div className="mt-6 flex flex-wrap items-end gap-4">
-          <LanguagePicker
-            label="Write it in"
-            language={language}
-            onChoose={onChooseLanguage}
-          />
-          <Button onClick={() => write(language)} disabled={isWriting}>
-            {isWriting ? "Writing" : "Write the message"}
-          </Button>
-        </div>
+        <p className="mt-3 mb-6 max-w-md text-lg">{text.writeHelp}</p>
+        <Button onClick={() => write(language)} disabled={isWriting}>
+          {isWriting ? text.writing : text.write}
+        </Button>
         <Problem message={draft.name === "empty" ? draft.problem : undefined} />
       </div>
       <div className="sheet px-6 py-10 sm:px-12">
         {draft.name === "ready" && draft.language === language ? (
-          <Draft text={draft.text} lang={language} onEdit={edit} />
+          <Draft message={draft.text} text={text} onEdit={edit} />
         ) : (
-          <p className="text-xl">Your message will appear here.</p>
+          <p className="text-xl">{text.emptyDraft}</p>
         )}
       </div>
     </section>
@@ -54,51 +47,53 @@ export function WriteToAgent(props: Readonly<WriteToAgentProps>) {
 }
 
 interface DraftProps {
-  text: string;
-  lang: string;
-  onEdit: (text: string) => void;
+  message: string;
+  text: ResultText;
+  onEdit: (message: string) => void;
 }
 
-function Draft({ text, lang, onEdit }: Readonly<DraftProps>) {
+function Draft({ message, text, onEdit }: Readonly<DraftProps>) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="text-lg">
-        Read it, and change anything you like
+        {text.editDraft}
       </label>
       <textarea
         id={id}
-        lang={lang}
         rows={11}
-        value={text}
+        value={message}
         onChange={({ target }) => onEdit(target.value)}
         className="mt-2 mb-5 block w-full border-2 border-ink bg-paper p-4 text-xl text-ballpoint"
       />
       <div className="flex flex-wrap items-center gap-6">
-        <StampLink href={`https://wa.me/?text=${encodeURIComponent(text)}`}>
-          Open in WhatsApp
+        <StampLink href={`https://wa.me/?text=${encodeURIComponent(message)}`}>
+          {text.openWhatsApp}
         </StampLink>
-        <CopyButton text={text} />
+        <CopyButton message={message} text={text} />
       </div>
     </div>
   );
 }
 
-function CopyButton({ text }: Readonly<{ text: string }>) {
-  const [label, setLabel] = useState("Copy it instead");
+function CopyButton({
+  message,
+  text,
+}: Readonly<Pick<DraftProps, "message" | "text">>) {
+  const [label, setLabel] = useState<"copy" | "copied" | "copyBlocked">("copy");
 
   async function copy(): Promise<void> {
     try {
-      await navigator.clipboard.writeText(text);
-      setLabel("Copied");
+      await navigator.clipboard.writeText(message);
+      setLabel("copied");
     } catch {
-      setLabel("Copying is blocked. Select the text instead.");
+      setLabel("copyBlocked");
     }
   }
 
   return (
     <Button look="link" onClick={copy}>
-      <span aria-live="polite">{label}</span>
+      <span aria-live="polite">{text[label]}</span>
     </Button>
   );
 }

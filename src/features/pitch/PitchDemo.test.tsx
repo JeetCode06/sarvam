@@ -8,6 +8,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { bengali } from "@/features/language/text/bengali";
 import { promiseWith } from "@/features/verdict/testPromise";
 import type { CheckedPromise } from "@/features/verdict/types";
 import { installFakeMicrophone } from "./fakeMicrophone";
@@ -63,8 +64,8 @@ describe("PitchDemo", () => {
     await press("Stop and check");
     await settle();
 
-    expect(heading()).toMatch(/disagrees with the one promise/);
-    expect(screen.getByText("The paper disagrees")).toBeDefined();
+    expect(heading()).toMatch(bengali.onlyOneAgainst);
+    expect(screen.getByText(bengali.verdicts.contradicts)).toBeDefined();
     expect(stopTrack).toHaveBeenCalled();
   });
 

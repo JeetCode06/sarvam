@@ -5,7 +5,7 @@ import {
 } from "@/features/pitch/limits";
 import type { MessageRequest } from "@/features/message/types";
 import { VERDICTS } from "@/features/verdict/types";
-import { LANGUAGE_CODES, SPEECH_STYLES } from "@/features/voice/languages";
+import { LANGUAGE_CODES, SPEECH_STYLES } from "@/features/language/languages";
 import type { SpeakRequest } from "@/features/voice/writeScript";
 import type { PitchAudio } from "./sarvam/transcribePitch";
 
@@ -50,6 +50,13 @@ const messageSchema = z.object({
     .max(MAX_FINDINGS),
 });
 
+const translateSchema = z.object({
+  language: z.enum(LANGUAGE_CODES).exclude(["en-IN"]),
+  lines: z.array(z.string().min(1).max(MAX_MEANING_LENGTH)).max(MAX_FINDINGS),
+});
+
+export type TranslateRequest = z.infer<typeof translateSchema>;
+
 export async function readAudio(request: Request): Promise<PitchAudio> {
   const form = await request.formData().catch(() => null);
   const audio = form?.get("audio");
@@ -86,6 +93,12 @@ export function readSpeakRequest(request: Request): Promise<SpeakRequest> {
 
 export function readMessageRequest(request: Request): Promise<MessageRequest> {
   return readJson(request, messageSchema, "There is nothing to ask about.");
+}
+
+export function readTranslateRequest(
+  request: Request,
+): Promise<TranslateRequest> {
+  return readJson(request, translateSchema, "We cannot translate this.");
 }
 
 async function readJson<Body>(

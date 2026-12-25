@@ -1,4 +1,4 @@
-import type { LanguageCode } from "@/features/voice/languages";
+import type { LanguageCode } from "@/features/language/languages";
 
 /** A promise the policy does not back, in the agent's words and in English. */
 export interface OpenPromise {

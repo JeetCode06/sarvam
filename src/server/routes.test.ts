@@ -2,7 +2,9 @@ import { SarvamAIError } from "sarvamai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as check } from "@/app/api/check/route";
 import { POST as writeMessage } from "@/app/api/message/route";
+import { RESULT_TEXT } from "@/features/language/text";
 import { POST as speak } from "@/app/api/speak/route";
+import { POST as translate } from "@/app/api/translate/route";
 import { POST as transcribe } from "@/app/api/transcribe/route";
 import {
   MAX_AUDIO_BYTES,
@@ -133,9 +135,10 @@ describe("POST /api/speak", () => {
       speakRequest({ language: "bn-IN", style: "formal", report }),
     );
 
-    expect(await response.json()).toEqual({ text: "10 বছর", audio: "bXAz" });
+    const text = `${RESULT_TEXT["bn-IN"].onlyOneAgainst} 10 বছর`;
+    expect(await response.json()).toEqual({ text, audio: "bXAz" });
     expect(sarvam.textToSpeech.convert).toHaveBeenCalledWith(
-      expect.objectContaining({ text: "10 বছর", language_code: "bn-IN" }),
+      expect.objectContaining({ text, language_code: "bn-IN" }),
     );
   });
 
@@ -198,7 +201,7 @@ describe("POST /api/speak", () => {
 });
 
 describe("POST /api/message", () => {
-  const GOOD = "নমস্কার।\n1. একবার ₹1,00,000\nলিখে দিন।";
+  const GOOD = "1. একবার ₹1,00,000";
   const promises = [
     { quote: "একবার ₹1,00,000", meaningInEnglish: "You pay ₹1,00,000 once." },
   ];
@@ -208,21 +211,28 @@ describe("POST /api/message", () => {
     choices: [{ message: { content } }],
   });
 
-  it("returns the message", async () => {
-    sarvam.chat.completionsV2.mockResolvedValue(reply(GOOD));
+  it("puts the list between the fixed opening and closing lines", async () => {
+    sarvam.chat.completionsV2.mockResolvedValue(reply(`নমস্কার!\n${GOOD}`));
 
-    expect(await (await ask()).json()).toEqual({ message: GOOD });
+    const { message } = (await (await ask()).json()) as { message: string };
+    const { messageOpening, messageRequest, messageClosing } =
+      RESULT_TEXT["bn-IN"];
+    expect(message.split("\n\n")).toEqual([
+      messageOpening,
+      GOOD,
+      `${messageRequest} ${messageClosing}`,
+    ]);
   });
 
-  it("asks again when the first message has a wrong amount", async () => {
+  it("asks again when the first list has a wrong amount", async () => {
     sarvam.chat.completionsV2
       .mockResolvedValueOnce(reply("1. ₹10,000"))
       .mockResolvedValueOnce(reply(GOOD));
 
-    expect(await (await ask()).json()).toEqual({ message: GOOD });
+    expect(await (await ask()).text()).toContain(GOOD);
   });
 
-  it("gives up after three bad messages", async () => {
+  it("gives up after three bad lists", async () => {
     sarvam.chat.completionsV2.mockResolvedValue(reply(null));
 
     expect((await ask()).status).toBe(500);
@@ -234,5 +244,35 @@ describe("POST /api/message", () => {
 
     expect(response.status).toBe(400);
     expect(sarvam.chat.completionsV2).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/translate", () => {
+  const ask = (body: object) => translate(textRequest(JSON.stringify(body)));
+
+  it("translates each line by itself and keeps the order", async () => {
+    sarvam.text.translate.mockImplementation(({ input }: { input: string }) =>
+      Promise.resolve({ translated_text: `<${input}>` }),
+    );
+
+    const response = await ask({ language: "ta-IN", lines: ["a", "b"] });
+
+    expect(await response.json()).toEqual({ lines: ["<a>", "<b>"] });
+  });
+
+  it("fails if one line comes back with a changed number", async () => {
+    sarvam.text.translate.mockResolvedValue({ translated_text: "7" });
+
+    const response = await ask({ language: "ta-IN", lines: ["10 years"] });
+
+    expect(response.status).toBe(500);
+  });
+
+  it.each([
+    ["English", { language: "en-IN", lines: ["a"] }],
+    ["too many lines", { language: "ta-IN", lines: Array(41).fill("a") }],
+  ])("refuses %s without calling Sarvam", async (_, body) => {
+    expect((await ask(body)).status).toBe(400);
+    expect(sarvam.text.translate).not.toHaveBeenCalled();
   });
 });

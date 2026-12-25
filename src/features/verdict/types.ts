@@ -1,3 +1,5 @@
+import type { LanguageCode } from "@/features/language/languages";
+
 /**
  * Numbers an agent can promise. Each has its own name and unit, so rupees can
  * never be compared with years.
@@ -33,9 +35,13 @@ export interface SpokenItem {
   amount: number | null;
 }
 
+/** The same line in Indian languages. English is the original. */
+export type Translations = Record<Exclude<LanguageCode, "en-IN">, string>;
+
 export interface PolicyFact {
   id: string;
   line: string;
+  translations?: Translations;
   page: number;
   number?: { name: NumberName; value: number };
 }
