@@ -55,6 +55,7 @@ export const english: PageText = {
       once: "One-time premium: ₹#.",
       unknown: "Each premium: ₹#.",
     },
+    laterPremium: "From the second year: ₹#.",
     everyYear: "Premiums must be paid every year for # years.",
     forYears: "Premiums must be paid for # years.",
     paidOnce: "The premium is paid only once.",

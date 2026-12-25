@@ -24,6 +24,7 @@ const EMPTY = {
   plan_type: null,
   returns: null,
   premium: null,
+  later_premium: null,
   premium_frequency: null,
   years_to_pay: null,
   life_cover: null,
@@ -114,6 +115,28 @@ describe("POST /api/policy", () => {
       "planName",
       "premium",
     ]);
+  });
+
+  it("uses a sheet with blank amounts for what it does say", async () => {
+    finishWith({ plan_type: "market_linked" }, { plan_type: from(1) });
+
+    const { terms } = await (await send(samplePdf())).json();
+
+    expect(terms.planType).toEqual({ value: "market_linked", page: 1 });
+  });
+
+  it.each([
+    [14_760, { value: 14_760, page: 1 }],
+    [14_231, undefined],
+  ])("reads %i as the premium of later years", async (later, expected) => {
+    finishWith(
+      { premium: 14_231, later_premium: later },
+      { premium: from(1), later_premium: from(1) },
+    );
+
+    const { terms } = await (await send(samplePdf())).json();
+
+    expect(terms.laterPremium).toEqual(expected);
   });
 
   it("says so when the file is not a policy", async () => {

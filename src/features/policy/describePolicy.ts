@@ -35,14 +35,18 @@ function describeReturns({ returns }: PolicyTerms): PolicyFact | undefined {
 
 /**
  * Agents talk about a year. A monthly amount cannot be compared with that by
- * code, so only a yearly or single premium counts as a number.
+ * code, so only a yearly or single premium counts as a number. It must also
+ * stay the same every year.
  */
 function describePremium(terms: PolicyTerms): PolicyFact | undefined {
   const frequency = terms.frequency?.value ?? "unknown";
-  const fact = write("premium", terms.premium, ({ premium }, rupees) =>
-    fill(premium[frequency], rupees),
-  );
-  const isComparable = frequency === "yearly" || frequency === "once";
+  const later = terms.laterPremium?.value;
+  const fact = write("premium", terms.premium, (lines, rupees) => {
+    const line = fill(lines.premium[frequency], rupees);
+    return later ? `${line} ${fill(lines.laterPremium, later)}` : line;
+  });
+  const isComparable =
+    !later && (frequency === "yearly" || frequency === "once");
   return isComparable
     ? withNumber(fact, "rupeesPerPayment", terms.premium)
     : fact;

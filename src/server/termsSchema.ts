@@ -25,6 +25,7 @@ export const termsSchema: z.ZodType<PolicyTerms> = z.object({
   planType: termOf(z.enum(PLAN_TYPES)),
   returns: termOf(z.enum(RETURN_TYPES)),
   premium: termOf(rupeesSchema),
+  laterPremium: termOf(rupeesSchema),
   frequency: termOf(z.enum(FREQUENCIES)),
   yearsToPay: termOf(yearsSchema),
   lifeCover: termOf(rupeesSchema),

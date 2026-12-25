@@ -26,6 +26,8 @@ export interface PolicyTerms {
   planType?: Term<PlanType>;
   returns?: Term<ReturnType>;
   premium?: Term<number>;
+  /** Only when the policy prints a different premium for later years. */
+  laterPremium?: Term<number>;
   frequency?: Term<Frequency>;
   yearsToPay?: Term<number>;
   lifeCover?: Term<number>;

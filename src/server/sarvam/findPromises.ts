@@ -31,7 +31,7 @@ For each statement return:
 - amount: the number for that kind in plain units, so 1 lakh is 100000. Use null for wording.
 Each item makes one claim and holds at most one number. If a sentence makes two claims, return two items with the same quote. For example, "no risk, and a life cover of 5 lakh" is one wording item about risk and one rupeesOfLifeCover item.
 
-List each statement once. If the agent corrects himself, keep only the final version. Skip greetings, advice and pressure to sign.`;
+List each statement once. If the agent corrects himself, keep only the final version. Skip greetings, advice, pressure to sign, and the name of the company or plan.`;
 
 export async function findPromises(
   client: Pick<SarvamAIClient, "chat">,

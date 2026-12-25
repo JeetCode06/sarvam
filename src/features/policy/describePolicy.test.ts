@@ -48,6 +48,20 @@ describe("describePolicy", () => {
     expect(fact?.number).toBeUndefined();
   });
 
+  it("shows both premiums when later years cost more", () => {
+    // Printed by a real term plan. Either amount is honest.
+    const [fact] = factsOf({
+      premium: onPage(14_231),
+      laterPremium: onPage(14_760),
+      frequency: onPage("yearly"),
+    });
+
+    expect(fact?.line).toBe(
+      "Yearly premium: ₹14,231. From the second year: ₹14,760.",
+    );
+    expect(fact?.number).toBeUndefined();
+  });
+
   it("does not guess how often a premium is due", () => {
     const [fact] = factsOf({ premium: onPage(4250) });
 

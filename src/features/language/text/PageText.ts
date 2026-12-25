@@ -38,6 +38,8 @@ export interface PolicyLines {
   plan: Record<PlanType, string>;
   returns: Record<ReturnType, string>;
   premium: Record<Frequency | "unknown", string>;
+  /** Added to the premium line when later years cost a different amount. */
+  laterPremium: string;
   everyYear: string;
   forYears: string;
   paidOnce: string;
