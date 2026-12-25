@@ -17,6 +17,7 @@ export const telugu: ResultText = {
     not_in_paper: "కాగితంలో లేదు",
     not_sure: "మాకు కచ్చితంగా తెలియదు",
   },
+  translating: "అనువాదం జరుగుతోంది…",
   askInWriting: "పాలసీలో దీని ప్రస్తావన లేదు. దీన్ని రాసి ఇవ్వమని అడగండి.",
   readYourself: "దీన్ని మేము సరిగ్గా పోల్చలేకపోయాం. పాలసీని మీరే చూడండి.",
   page: (page) => `పేజీ ${page}`,

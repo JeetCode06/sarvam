@@ -86,4 +86,24 @@ describe("PitchResult", () => {
 
     expect(screen.getByText(MEANING)).toBeDefined();
   });
+
+  it("tries again when the reader picks a language that failed", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("", { status: 500 }));
+    fetchMock.mockResolvedValueOnce(Response.json({ lines: ["ஒரு முறை"] }));
+
+    await choose("ta-IN");
+    await choose("bn-IN");
+    await choose("ta-IN");
+
+    expect(screen.getByText("ஒரு முறை")).toBeDefined();
+  });
+
+  it("says a translation is coming instead of showing English", async () => {
+    fetchMock.mockReturnValue(new Promise(() => undefined));
+
+    await choose("ta-IN");
+
+    expect(screen.getByText(tamil.translating)).toBeDefined();
+    expect(screen.queryByText(MEANING)).toBeNull();
+  });
 });

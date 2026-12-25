@@ -18,6 +18,7 @@ export const english: ResultText = {
     not_in_paper: "Not in the paper",
     not_sure: "We are not sure",
   },
+  translating: "Translating…",
   askInWriting: "The policy never mentions this. Ask for it in writing.",
   readYourself:
     "We could not match this with confidence. Read the policy yourself.",

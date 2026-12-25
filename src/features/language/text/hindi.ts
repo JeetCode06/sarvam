@@ -20,6 +20,7 @@ export const hindi: ResultText = {
     not_in_paper: "कागज़ में नहीं है",
     not_sure: "हमें पक्का नहीं पता",
   },
+  translating: "अनुवाद हो रहा है…",
   askInWriting: "पॉलिसी में इसका कोई ज़िक्र नहीं है। इसे लिखकर माँगिए।",
   readYourself: "हम इसे ठीक से मिला नहीं पाए। पॉलिसी ख़ुद देख लीजिए।",
   page: (page) => `पन्ना ${page}`,

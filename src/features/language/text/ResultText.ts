@@ -16,6 +16,7 @@ export interface ResultText {
   agentSaid: string;
   paperSays: string;
   verdicts: Record<Verdict, string>;
+  translating: string;
   askInWriting: string;
   readYourself: string;
   page: (page: number) => string;

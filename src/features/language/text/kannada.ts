@@ -17,6 +17,7 @@ export const kannada: ResultText = {
     not_in_paper: "ಕಾಗದದಲ್ಲಿ ಇಲ್ಲ",
     not_sure: "ನಮಗೆ ಖಚಿತವಿಲ್ಲ",
   },
+  translating: "ಅನುವಾದ ನಡೆಯುತ್ತಿದೆ…",
   askInWriting: "ಪಾಲಿಸಿಯಲ್ಲಿ ಇದರ ಉಲ್ಲೇಖವಿಲ್ಲ. ಇದನ್ನು ಬರೆದು ಕೊಡಲು ಕೇಳಿ.",
   readYourself: "ಇದನ್ನು ನಮಗೆ ಸರಿಯಾಗಿ ಹೋಲಿಸಲು ಆಗಲಿಲ್ಲ. ಪಾಲಿಸಿಯನ್ನು ನೀವೇ ಓದಿ.",
   page: (page) => `ಪುಟ ${page}`,

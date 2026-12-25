@@ -33,6 +33,24 @@ describe("groupItems", () => {
     );
   });
 
+  it.each([
+    "You pay ₹1,00,000 only once.",
+    "You pay ₹1,00,000 just one time.",
+    "There is a single payment of ₹1,00,000.",
+  ])("does not add one year to %j", (paid) => {
+    const items = [
+      { ...item("a", "rupeesPerPayment", 100_000), meaningInEnglish: paid },
+      { ...item("a", "yearsToPay", 1), meaningInEnglish: "Pay for one year." },
+    ];
+
+    expect(groupItems(items)).toEqual([
+      promiseWith(
+        { yearsToPay: 1, rupeesPerPayment: 100_000 },
+        { quote: "a", meaningInEnglish: paid },
+      ),
+    ]);
+  });
+
   it("keeps a wording claim apart from a number in the same sentence", () => {
     const quote = "কোনো risk নেই, সাথে ₹10,00,000-এর life cover";
     const items = [

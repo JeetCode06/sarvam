@@ -20,6 +20,7 @@ export const marathi: ResultText = {
     not_in_paper: "कागदावर नाही",
     not_sure: "आम्हाला खात्री नाही",
   },
+  translating: "भाषांतर होत आहे…",
   askInWriting: "पॉलिसीत याचा उल्लेख नाही. हे लिहून मागा.",
   readYourself: "हे आम्हाला नीट जुळवता आलं नाही. पॉलिसी स्वतः वाचा.",
   page: (page) => `पान ${page}`,

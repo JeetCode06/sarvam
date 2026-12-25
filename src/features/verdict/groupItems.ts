@@ -18,7 +18,7 @@ export function groupItems(items: SpokenItem[]): AgentPromise[] {
       numberPromises.set(item.quote, promise);
     }
     if (known) {
-      addMeaning(known, item.meaningInEnglish);
+      addMeaning(known, item);
     } else {
       promises.push(promise);
     }
@@ -40,8 +40,22 @@ function startPromise({ quote, meaningInEnglish }: SpokenItem): AgentPromise {
   return { quote, meaningInEnglish, numbers: { ...NO_NUMBERS } };
 }
 
-function addMeaning(promise: AgentPromise, meaning: string): void {
-  if (!promise.meaningInEnglish.includes(meaning)) {
+/**
+ * The model counts paying once as one year, and says so in words the agent
+ * never used. The sentence about the amount already says it better.
+ */
+function repeatsPayingOnce(promise: AgentPromise, item: SpokenItem): boolean {
+  return (
+    item.kind === "yearsToPay" &&
+    item.amount === 1 &&
+    /\b(?:once|one time|single payment)\b/i.test(promise.meaningInEnglish)
+  );
+}
+
+function addMeaning(promise: AgentPromise, item: SpokenItem): void {
+  const { meaningInEnglish: meaning } = item;
+  const isKnown = promise.meaningInEnglish.includes(meaning);
+  if (!isKnown && !repeatsPayingOnce(promise, item)) {
     promise.meaningInEnglish += ` ${meaning}`;
   }
 }

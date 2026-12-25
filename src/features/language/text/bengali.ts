@@ -18,6 +18,7 @@ export const bengali: ResultText = {
     not_in_paper: "কাগজে নেই",
     not_sure: "আমরা নিশ্চিত নই",
   },
+  translating: "অনুবাদ হচ্ছে…",
   askInWriting: "পলিসিতে এর কোনো উল্লেখ নেই। এটা লিখে দিতে বলুন।",
   readYourself: "এটা আমরা ঠিকমতো মেলাতে পারিনি। পলিসিটা নিজে দেখে নিন।",
   page: (page) => `পাতা ${page}`,

@@ -20,6 +20,7 @@ export const gujarati: ResultText = {
     not_in_paper: "કાગળમાં નથી",
     not_sure: "અમને ખાતરી નથી",
   },
+  translating: "અનુવાદ થઈ રહ્યો છે…",
   askInWriting: "પોલિસીમાં આનો ઉલ્લેખ નથી. આ લખીને માંગો.",
   readYourself: "અમે આ બરાબર મેળવી શક્યા નથી. પોલિસી જાતે જોઈ લો.",
   page: (page) => `પાનું ${page}`,

@@ -14,6 +14,18 @@ describe("changesNumbers", () => {
   });
 
   it.each([
+    ["one lakh rupees, only once", "एक बार ₹1,00,000"],
+    ["the family gets 10 lakh rupees", "₹10,00,000"],
+    ["ten years", "10 বছর"],
+  ])("knows that %j can be written as %j", (original, translated) => {
+    expect(changesNumbers(original, translated)).toBe(false);
+  });
+
+  it("still catches a wrong amount when the original is in words", () => {
+    expect(changesNumbers("one lakh rupees", "₹10,00,000")).toBe(true);
+  });
+
+  it.each([
     ["different years", "7 साल, ₹1,00,000"],
     ["a wrong number in Bengali digits", "৭ বছর"],
     ["a lost zero", "10 साल, ₹10,000"],

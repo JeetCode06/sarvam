@@ -20,6 +20,7 @@ export const punjabi: ResultText = {
     not_in_paper: "ਕਾਗਜ਼ ਵਿੱਚ ਨਹੀਂ ਹੈ",
     not_sure: "ਸਾਨੂੰ ਪੱਕਾ ਨਹੀਂ ਪਤਾ",
   },
+  translating: "ਅਨੁਵਾਦ ਹੋ ਰਿਹਾ ਹੈ…",
   askInWriting: "ਪਾਲਿਸੀ ਵਿੱਚ ਇਸ ਦਾ ਕੋਈ ਜ਼ਿਕਰ ਨਹੀਂ ਹੈ। ਇਹ ਲਿਖ ਕੇ ਮੰਗੋ।",
   readYourself: "ਅਸੀਂ ਇਸ ਨੂੰ ਠੀਕ ਤਰ੍ਹਾਂ ਮਿਲਾ ਨਹੀਂ ਸਕੇ। ਪਾਲਿਸੀ ਆਪ ਦੇਖ ਲਓ।",
   page: (page) => `ਪੰਨਾ ${page}`,
