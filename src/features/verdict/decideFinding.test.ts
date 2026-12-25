@@ -29,6 +29,25 @@ describe("decideFinding", () => {
     });
   });
 
+  it("does not accuse when typed words could mean seven or sixty", () => {
+    // Seen live: "sath hazar", meant as 60,000, was read as 7,000.
+    const facts = surakshaPlus.facts.map((fact) =>
+      fact.number?.name === "rupeesPerPayment"
+        ? { ...fact, number: { ...fact.number, value: 60_000 } }
+        : fact,
+    );
+    const typed = promiseWith(
+      { rupeesPerPayment: 7000 },
+      { quote: "sath hazar rupaye saal ka" },
+    );
+    const finding = decideFinding(typed, prism("contradicts"), {
+      ...surakshaPlus,
+      facts,
+    });
+
+    expect(finding).toEqual({ verdict: "not_sure", facts: [] });
+  });
+
   it("does not clear an agent when Prism is confident of a lie", () => {
     expect(
       decideFinding(PAY_TEN_YEARS, prism("contradicts"), surakshaPlus).verdict,

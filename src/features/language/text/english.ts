@@ -19,10 +19,55 @@ export const english: PageText = {
     listening: "Writing down what you said",
     comparing: "Comparing it with the policy",
     privacy:
-      "Your pitch is sent to Sarvam to be transcribed and checked. This site does not store it. The policy is made up, and this is not legal or financial advice.",
+      "Your pitch is sent to Sarvam to be transcribed and checked. This site does not store it. This is not legal or financial advice.",
     madeUp: "made up",
   },
+  upload: {
+    title: "Check your own policy",
+    help: "Upload the PDF or photos of your policy, up to 8 pages. The Customer Information Sheet that comes with every policy is enough.",
+    cover:
+      "Cover names, phone numbers and policy numbers first. Sarvam reads the file and may keep it for up to 45 days. This site does not store it.",
+    choose: "Choose a PDF or photos",
+    reading: "Reading your policy",
+    compare: "This is what we read. Compare it with your paper.",
+    sample: "Go back to the example policy",
+    download: "No policy at hand? Download a sample",
+  },
+  policyLines: {
+    plan: {
+      market_linked:
+        "This is a unit-linked life insurance plan. Your money is invested in the market. It is not a bank deposit.",
+      savings:
+        "This is a life insurance savings plan. It is not a bank deposit.",
+      term: "This is a term insurance plan. It pays your family if you die while the policy runs.",
+    },
+    returns: {
+      market:
+        "Returns depend on the market and are not guaranteed. You can lose money.",
+      bonus: "Bonuses depend on the insurer's profits and are not guaranteed.",
+      guaranteed: "The amounts written in the policy are guaranteed.",
+    },
+    premium: {
+      yearly: "Yearly premium: ₹#.",
+      half_yearly: "Premium every 6 months: ₹#.",
+      quarterly: "Premium every 3 months: ₹#.",
+      monthly: "Monthly premium: ₹#.",
+      once: "One-time premium: ₹#.",
+      unknown: "Each premium: ₹#.",
+    },
+    everyYear: "Premiums must be paid every year for # years.",
+    forYears: "Premiums must be paid for # years.",
+    paidOnce: "The premium is paid only once.",
+    lifeCover: "Sum assured on death: ₹#.",
+    lockIn: "Money cannot be withdrawn during the first # years.",
+  },
   problems: {
+    policyUnreadable:
+      "We could not read this file. Use a clear PDF without a password, or photos.",
+    policyTooLong:
+      "The file is over 8 pages or too large. Upload only the Customer Information Sheet.",
+    notAPolicy:
+      "We found no policy details in this file. Upload the Customer Information Sheet.",
     nothingHeard:
       "We could not hear any words. Move closer to the microphone and try again.",
     unreadable: "We could not read that recording. Try again.",
@@ -55,7 +100,7 @@ export const english: PageText = {
     not_sure: "We are not sure",
   },
   translating: "Translating…",
-  askInWriting: "The policy never mentions this. Ask for it in writing.",
+  askInWriting: "We did not find this in the policy. Ask for it in writing.",
   readYourself:
     "We could not match this with confidence. Read the policy yourself.",
   page: (page) => `Page ${page}`,

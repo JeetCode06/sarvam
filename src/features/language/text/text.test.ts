@@ -1,6 +1,7 @@
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_PITCHES } from "@/features/pitch/examples";
+import { MAX_POLICY_PAGES } from "@/features/policy/limits";
 import { changesNumbers } from "@/features/voice/changesNumbers";
 import { guessLanguage, LANGUAGE_CODES, type LanguageCode } from "../languages";
 import { PAGE_TEXT } from "./index";
@@ -10,6 +11,13 @@ const INDIAN_LANGUAGES = LANGUAGE_CODES.filter((code) => code !== "en-IN");
 /** Marathi and Hindi share a script. */
 const scriptOf = (language: LanguageCode) =>
   language === "mr-IN" ? "hi-IN" : language;
+
+function policyLinesOf(language: LanguageCode): string[] {
+  const { plan, returns, premium, ...rest } = PAGE_TEXT[language].policyLines;
+  return [plan, returns, premium, rest].flatMap((lines) =>
+    Object.values(lines),
+  );
+}
 
 function wordsIn(language: LanguageCode): string[] {
   const text = PAGE_TEXT[language];
@@ -22,6 +30,8 @@ function wordsIn(language: LanguageCode): string[] {
     ...Object.values(text.problems),
     ...Object.values(text.start).filter((value) => typeof value === "string"),
     text.start.secondsLeft(12),
+    ...Object.values(text.upload),
+    ...policyLinesOf(language),
     text.page(4),
     text.against(2, 7),
   ];
@@ -51,6 +61,22 @@ describe.each(INDIAN_LANGUAGES)("the page in %s", (language) => {
 
     expect(guessLanguage(pitch)).toBe(scriptOf(language));
     expect(digits(pitch)).toEqual(digits(EXAMPLE_PITCHES["en-IN"]));
+  });
+
+  it("keeps the numbers and the blanks of every policy line", () => {
+    const marks = (line: string) => line.match(/#|\d+/g)?.toSorted() ?? [];
+
+    expect(policyLinesOf(language).map(marks)).toEqual(
+      policyLinesOf("en-IN").map(marks),
+    );
+  });
+
+  it("states the same limits for an upload as the English", () => {
+    const { upload, problems } = PAGE_TEXT[language];
+
+    expect(upload.help).toContain(String(MAX_POLICY_PAGES));
+    expect(upload.cover).toContain("45");
+    expect(problems.policyTooLong).toContain(String(MAX_POLICY_PAGES));
   });
 
   it("gives each verdict its own words", () => {

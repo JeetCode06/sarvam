@@ -13,7 +13,7 @@ import { translateLines } from "./sarvam/translateLines";
 /** Reads out the heading on the page, then the details in the chosen style. */
 export async function speakReport(
   client: Pick<SarvamAIClient, "text" | "textToSpeech">,
-  { language, style, report }: SpeakRequest,
+  { language, style, report }: Omit<SpeakRequest, "terms">,
   policy: Policy,
 ): Promise<SpokenSummary> {
   const script = writeScript(report, policy);

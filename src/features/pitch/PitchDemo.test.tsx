@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { surakshaPlus } from "@fixtures/surakshaPlus";
+import { SURAKSHA_TERMS, surakshaPlus } from "@fixtures/surakshaPlus";
 import {
   act,
   cleanup,
@@ -65,7 +65,7 @@ describe("PitchDemo", () => {
     fetchMock
       .mockResolvedValueOnce(reply({ transcript: "শুধু একবার" }))
       .mockResolvedValueOnce(reply({ checked: [PAY_ONCE] }));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await press("Record your pitch");
     await press("Stop and check");
@@ -79,7 +79,7 @@ describe("PitchDemo", () => {
   it("stops by itself when time runs out", async () => {
     installFakeMicrophone();
     fetchMock.mockReturnValue(new Promise(() => undefined));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await press("Record your pitch");
     for (let second = 0; second < MAX_PITCH_SECONDS; second += 1) {
@@ -92,7 +92,7 @@ describe("PitchDemo", () => {
 
   it("sends nothing when the visitor switches to typing", async () => {
     const { stopTrack } = installFakeMicrophone();
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await press("Record your pitch");
     await press("Type it instead");
@@ -107,7 +107,7 @@ describe("PitchDemo", () => {
     const stream = await getUserMedia();
     const permission = Promise.withResolvers();
     getUserMedia.mockReturnValue(permission.promise);
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await press("Record your pitch");
     await press("Type it instead");
@@ -119,7 +119,7 @@ describe("PitchDemo", () => {
 
   it("does not pay for a silent recording", async () => {
     installFakeMicrophone(new Float32Array(100));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await press("Record your pitch");
     await press("Stop and check");
@@ -132,7 +132,7 @@ describe("PitchDemo", () => {
   it("says so when Saaras hears no words", async () => {
     installFakeMicrophone();
     fetchMock.mockResolvedValue(reply({ transcript: "" }));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await press("Record your pitch");
     await press("Stop and check");
@@ -148,7 +148,7 @@ describe("PitchDemo", () => {
   ])("explains %s", async (name, message) => {
     const { getUserMedia } = installFakeMicrophone();
     getUserMedia.mockRejectedValue(new DOMException("", name));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await press("Record your pitch");
 
@@ -157,13 +157,16 @@ describe("PitchDemo", () => {
 
   it("checks typed text without transcribing it", async () => {
     fetchMock.mockResolvedValue(reply({ checked: [] }));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await typePitch("  Hello aunty  ");
 
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith("/api/check", {
       method: "POST",
-      body: '{"transcript":"Hello aunty"}',
+      body: JSON.stringify({
+        transcript: "Hello aunty",
+        terms: SURAKSHA_TERMS,
+      }),
     });
     expect(heading()).toMatch(/no promises/);
 
@@ -173,7 +176,7 @@ describe("PitchDemo", () => {
 
   it("forgets the typed pitch once it has been checked", async () => {
     fetchMock.mockResolvedValue(reply({ checked: [] }));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await typePitch("Hello aunty");
     await press("Try another pitch");
@@ -184,7 +187,7 @@ describe("PitchDemo", () => {
   it("opens in the browser's language, and keeps it for the result", async () => {
     vi.stubGlobal("navigator", { languages: ["fr", "ta-IN", "en"] });
     fetchMock.mockResolvedValue(reply({ checked: [] }));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await press(tamil.start.typeInstead);
     await press(tamil.start.fillExample);
@@ -197,7 +200,7 @@ describe("PitchDemo", () => {
 
   it("keeps the language the reader picked, whatever the agent speaks", async () => {
     fetchMock.mockResolvedValue(reply({ checked: [] }));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await pickLanguage("bn-IN");
     await press(bengali.start.typeInstead);
@@ -212,7 +215,7 @@ describe("PitchDemo", () => {
 
   it("words a problem again when the reader switches language", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await typePitch("Hello aunty");
     await pickLanguage("bn-IN");
@@ -220,8 +223,31 @@ describe("PitchDemo", () => {
     expect(screen.getByText(bengali.problems.offline)).toBeDefined();
   });
 
+  it("checks the pitch against the visitor's own policy", async () => {
+    const own = {
+      insurer: "Himgiri Jeevan",
+      planName: "Wealth Shield",
+      yearsToPay: { value: 7, page: 1 },
+    };
+    fetchMock.mockResolvedValueOnce(reply({ terms: own }));
+    fetchMock.mockResolvedValueOnce(reply({ checked: [] }));
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    const file = new File(["pdf"], "a.pdf", { type: "application/pdf" });
+
+    await act(async () =>
+      fireEvent.change(screen.getByLabelText("Choose a PDF or photos"), {
+        target: { files: [file] },
+      }),
+    );
+    await typePitch("Hello aunty");
+
+    const [, request] = fetchMock.mock.calls[1] ?? [];
+    expect(JSON.parse(request.body).terms).toEqual(own);
+    expect(screen.getByText(/paid for 7 years/)).toBeDefined();
+  });
+
   it("does not send a pitch made of spaces", async () => {
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await typePitch("   ");
 
@@ -238,7 +264,7 @@ describe("PitchDemo", () => {
     ["a crash page", () => new Response("<html>", { status: 500 }), /our side/],
   ])("shows %s", async (_, response, message) => {
     fetchMock.mockResolvedValue(response());
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await typePitch("Hello aunty");
 
@@ -248,7 +274,7 @@ describe("PitchDemo", () => {
 
   it("says so when the visitor is offline", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    render(<PitchDemo policy={surakshaPlus} />);
+    render(<PitchDemo example={SURAKSHA_TERMS} />);
 
     await typePitch("Hello aunty");
 

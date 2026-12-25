@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { LanguagePicker } from "@/features/language/LanguagePicker";
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
+import type { PolicyTerms } from "@/features/policy/terms";
 import { ListenToResult } from "@/features/voice/ListenToResult";
 import { Button } from "@/shared/Button";
 import { summarise } from "./summarise";
@@ -12,13 +13,14 @@ interface ResultHeaderProps {
   transcript: string;
   checked: CheckedPromise[];
   policy: Policy;
+  terms: PolicyTerms;
   language: LanguageCode;
   onChooseLanguage: (language: LanguageCode) => void;
   onStartAgain: () => void;
 }
 
 export function ResultHeader(props: Readonly<ResultHeaderProps>) {
-  const { transcript, checked, policy, language } = props;
+  const { transcript, checked, policy, terms, language } = props;
   const text = PAGE_TEXT[language];
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -45,6 +47,7 @@ export function ResultHeader(props: Readonly<ResultHeaderProps>) {
       <div className="mt-6">
         <ListenToResult
           report={toSpokenReport(checked, policy)}
+          terms={terms}
           language={language}
         />
       </div>

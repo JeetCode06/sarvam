@@ -6,13 +6,14 @@ import {
 import type { MessageRequest } from "@/features/message/types";
 import { VERDICTS } from "@/features/verdict/types";
 import { LANGUAGE_CODES, SPEECH_STYLES } from "@/features/language/languages";
+import type { PolicyTerms } from "@/features/policy/terms";
 import type { SpeakRequest } from "@/features/voice/writeScript";
+import { BadRequestError } from "./BadRequestError";
+import { termsSchema } from "./termsSchema";
 import type { PitchAudio } from "./sarvam/transcribePitch";
 
-/** The visitor sent something we cannot use. The message is shown to them. */
-export class BadRequestError extends Error {}
-
-const transcriptSchema = z.object({
+const checkSchema = z.object({
+  terms: termsSchema,
   transcript: z.string().trim().min(1).max(MAX_TRANSCRIPT_LENGTH),
 });
 
@@ -23,6 +24,7 @@ const factIdsSchema = z.array(z.string().max(50)).max(MAX_FINDINGS);
 const speakSchema = z.object({
   language: z.enum(LANGUAGE_CODES),
   style: z.enum(SPEECH_STYLES),
+  terms: termsSchema,
   report: z.object({
     findings: z
       .array(
@@ -78,13 +80,17 @@ export async function readAudio(request: Request): Promise<PitchAudio> {
   };
 }
 
-export async function readTranscript(request: Request): Promise<string> {
-  const { transcript } = await readJson(
+export interface CheckRequest {
+  transcript: string;
+  terms: PolicyTerms;
+}
+
+export function readCheckRequest(request: Request): Promise<CheckRequest> {
+  return readJson(
     request,
-    transcriptSchema,
-    `Send a pitch of 1 to ${MAX_TRANSCRIPT_LENGTH} characters.`,
+    checkSchema,
+    `Send a policy and a pitch of 1 to ${MAX_TRANSCRIPT_LENGTH} characters.`,
   );
-  return transcript;
 }
 
 export function readSpeakRequest(request: Request): Promise<SpeakRequest> {

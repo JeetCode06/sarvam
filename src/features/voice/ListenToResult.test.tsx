@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { SURAKSHA_TERMS } from "@fixtures/surakshaPlus";
 import {
   act,
   cleanup,
@@ -16,7 +17,7 @@ const report = { findings: [], unmentionedIds: [] };
 const fetchMock = vi.fn();
 
 const show = (language: LanguageCode = "bn-IN") => (
-  <ListenToResult report={report} language={language} />
+  <ListenToResult report={report} terms={SURAKSHA_TERMS} language={language} />
 );
 
 const listen = () =>
@@ -48,6 +49,7 @@ describe("ListenToResult", () => {
       language: "bn-IN",
       style: "everyday",
       report,
+      terms: SURAKSHA_TERMS,
     });
     expect(player()?.getAttribute("src")).toBe("data:audio/mpeg;base64,bXAz");
     expect(screen.getByText("কাগজ বলছে")).toBeDefined();

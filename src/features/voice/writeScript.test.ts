@@ -22,7 +22,7 @@ describe("writeScript", () => {
 
     expect(script).toEqual([
       "The agent told you: You pay 1,00,000 rupees only once. But the insurance policy says: Premiums must be paid every year for 10 years.",
-      "The agent told you: You get a free health checkup. The insurance policy never mentions this.",
+      "The agent told you: You get a free health checkup. We did not find this in the insurance policy.",
       "The agent did not tell you this: Money cannot be withdrawn during the first 5 years.",
       "Before you sign, ask the agent to give you every promise in writing.",
     ]);

@@ -1,6 +1,7 @@
 import type { LanguageCode, SpeechStyle } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
 import type { PageText } from "@/features/language/text/PageText";
+import type { PolicyTerms } from "@/features/policy/terms";
 import { Button } from "@/shared/Button";
 import { Problem } from "@/shared/Problem";
 import { useSpokenSummary } from "./useSpokenSummary";
@@ -8,14 +9,16 @@ import type { SpokenReport } from "./writeScript";
 
 interface ListenToResultProps {
   report: SpokenReport;
+  terms: PolicyTerms;
   language: LanguageCode;
 }
 
 export function ListenToResult({
   report,
+  terms,
   language,
 }: Readonly<ListenToResultProps>) {
-  const { voice, speak } = useSpokenSummary(report);
+  const { voice, speak } = useSpokenSummary(report, terms);
   const isLoading = voice.name === "loading";
   const text = PAGE_TEXT[language];
 

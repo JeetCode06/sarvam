@@ -144,6 +144,33 @@ test("explains what to do when the server refuses", async ({ page }) => {
   ).toBeEnabled();
 });
 
+test("uses the visitor's own policy", async ({ page }) => {
+  await fakeApi(page);
+  await page.route("**/api/policy", (route) =>
+    route.fulfill({
+      json: {
+        terms: {
+          insurer: "Himgiri Jeevan",
+          planName: "Himgiri Wealth Shield",
+          premium: { value: 60_000, page: 1 },
+          frequency: { value: "yearly", page: 1 },
+        },
+      },
+    }),
+  );
+  await page.goto("/");
+
+  await page
+    .getByLabel(english.upload.choose)
+    .setInputFiles("public/sample-policy.pdf");
+
+  await expect(page.getByText("Himgiri Wealth Shield")).toBeVisible();
+  await expect(page.getByText("Yearly premium: ₹60,000.")).toBeVisible();
+  await expect(page.getByText(english.upload.compare)).toBeVisible();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+});
+
 test("fits every language on the start page", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Type it instead" }).click();

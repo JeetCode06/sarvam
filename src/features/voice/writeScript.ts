@@ -1,3 +1,4 @@
+import type { PolicyTerms } from "@/features/policy/terms";
 import type { Policy, Verdict } from "@/features/verdict/types";
 import { groupDigits } from "@/shared/groupDigits";
 import type { LanguageCode, SpeechStyle } from "@/features/language/languages";
@@ -17,6 +18,7 @@ export interface SpeakRequest {
   language: LanguageCode;
   style: SpeechStyle;
   report: SpokenReport;
+  terms: PolicyTerms;
 }
 
 export interface SpokenSummary {
@@ -48,7 +50,7 @@ export function writeScript(report: SpokenReport, policy: Policy): string[] {
     ),
     ...ofKind("not_in_paper").map(
       ({ meaningInEnglish }) =>
-        `The agent told you: ${meaningInEnglish} The insurance policy never mentions this.`,
+        `The agent told you: ${meaningInEnglish} We did not find this in the insurance policy.`,
     ),
     ...ofKind("not_sure").map(
       ({ meaningInEnglish }) =>

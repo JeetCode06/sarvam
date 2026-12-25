@@ -1,3 +1,4 @@
+import { SURAKSHA_TERMS } from "@fixtures/surakshaPlus";
 import { SarvamAIError } from "sarvamai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as check } from "@/app/api/check/route";
@@ -84,7 +85,11 @@ describe("POST /api/check", () => {
       choices: [{ message: { content: '{"promises":[]}' } }],
     });
 
-    const response = await check(textRequest('{"transcript":"Hello aunty"}'));
+    const response = await check(
+      textRequest(
+        JSON.stringify({ transcript: "Hello aunty", terms: SURAKSHA_TERMS }),
+      ),
+    );
 
     expect(await response.json()).toEqual({ checked: [] });
   });
@@ -94,7 +99,9 @@ describe("POST /api/check", () => {
     ["no text", {}],
     ["very long text", { transcript: "a".repeat(MAX_TRANSCRIPT_LENGTH + 1) }],
   ])("refuses %s without calling Sarvam", async (_, body) => {
-    const response = await check(textRequest(JSON.stringify(body)));
+    const response = await check(
+      textRequest(JSON.stringify({ terms: SURAKSHA_TERMS, ...body })),
+    );
 
     expect(response.status).toBe(400);
     expect(sarvam.chat.completionsV2).not.toHaveBeenCalled();
@@ -107,7 +114,11 @@ describe("POST /api/check", () => {
   it("does not leak the details of an unexpected failure", async () => {
     sarvam.chat.completionsV2.mockRejectedValue(new Error("secret"));
 
-    const response = await check(textRequest('{"transcript":"Hello aunty"}'));
+    const response = await check(
+      textRequest(
+        JSON.stringify({ transcript: "Hello aunty", terms: SURAKSHA_TERMS }),
+      ),
+    );
 
     expect(response.status).toBe(500);
     expect(await response.text()).not.toContain("secret");
@@ -125,7 +136,8 @@ describe("POST /api/speak", () => {
     ],
     unmentionedIds: [],
   };
-  const speakRequest = (body: object) => textRequest(JSON.stringify(body));
+  const speakRequest = (body: object) =>
+    textRequest(JSON.stringify({ terms: SURAKSHA_TERMS, ...body }));
 
   beforeEach(() => {
     sarvam.text.translate.mockResolvedValue({ translated_text: "10 বছর" });

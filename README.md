@@ -8,19 +8,22 @@ Built for the Sarvam Year-End Hackathon. Work in progress.
 
 ## How it works
 
-1. **Saaras** turns the recording into text, including mixed Bengali, Hindi and English.
-2. **DeepSeek V4.1 Flash**, through Sarvam's Token Factory, lists each promise with the agent's exact words.
-3. Plain code compares the numbers, such as years and rupees.
-4. **Sarvam Prism** compares the wording, and double-checks the numbers. If Prism is below 90% probability, or the two checks disagree, the app says it is not sure.
-5. **Mayura** translates the result into the language the visitor picks, in everyday words or with fewer English ones. If the translation contains a number that the original does not, the app refuses to read it out.
-6. **Bulbul** reads it aloud, for people who cannot read the policy themselves.
-7. **Sarvam 105B** writes out the agent's promises for a polite message that asks him to confirm them in writing. The app rejects a list that drops a promise, changes an amount, repeats itself or is in the wrong language. The greeting, the request and the closing line are fixed text, and the visitor sends the message themselves.
+1. **Document AI** reads the visitor's own policy, as a PDF or photos, and gives the page for each fact. A fact with no place in the document is left out. Without an upload, the app uses a made-up policy.
+2. **Saaras** turns the recording into text, including mixed Bengali, Hindi and English.
+3. **DeepSeek V4.1 Flash**, through Sarvam's Token Factory, lists each promise with the agent's exact words.
+4. Plain code compares the numbers, such as years and rupees.
+5. **Sarvam Prism** compares the wording, and double-checks the numbers. If Prism is below 90% probability, or the two checks disagree, the app says it is not sure.
+6. **Mayura** translates the result into the language the visitor picks, in everyday words or with fewer English ones. If the translation contains a number that the original does not, the app refuses to read it out.
+7. **Bulbul** reads it aloud, for people who cannot read the policy themselves.
+8. **Sarvam 105B** writes out the agent's promises for a polite message that asks him to confirm them in writing. The app rejects a list that drops a promise, changes an amount, repeats itself or is in the wrong language. The greeting, the request and the closing line are fixed text, and the visitor sends the message themselves.
 
 A promise is dropped if its words are not in the transcript, and a contradiction is only shown with the policy line behind it.
 
 ## Try to fool us
 
 The demo comes with a made-up policy. Play the agent, sell it in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type the pitch, or fill in the example. The whole site works in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada and English.
+
+To check a real policy, upload its Customer Information Sheet, up to 8 pages and 4 MB. `public/sample-policy.pdf` is a made-up one to try. Cover personal details first: this app does not store the file, but Sarvam may keep it for up to 45 days.
 
 ## Set up
 
@@ -56,8 +59,8 @@ The browser tests need a one-time `npx playwright install chromium`.
 | `src/features/language` | Every word on the page, one file per language      |
 | `src/features/voice`    | What the voice says, and the player                |
 | `src/features/message`  | The message to the agent                           |
-| `src/features/policy`   | How policy lines are shown                         |
+| `src/features/policy`   | Uploading a policy and turning it into plain lines |
 | `src/server`            | Request checks, errors and every Sarvam call       |
-| `fixtures`              | The made-up policy                                 |
+| `fixtures`              | The example policy                                 |
 
-The policy in this project is made up. This is not legal or financial advice.
+The policies in this project are made up. This is not legal or financial advice.

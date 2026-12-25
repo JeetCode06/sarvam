@@ -7,16 +7,20 @@ import { PAGE_TEXT } from "@/features/language/text";
 import type { StartText } from "@/features/language/text/PageText";
 import { useReaderLanguage } from "@/features/language/useReaderLanguage";
 import { PolicySheet } from "@/features/policy/PolicySheet";
+import type { PolicyTerms } from "@/features/policy/terms";
+import { usePolicy } from "@/features/policy/usePolicy";
 import { PitchResult } from "@/features/verdict/PitchResult";
-import type { Policy } from "@/features/verdict/types";
 import { Button } from "@/shared/Button";
 import { Problem } from "@/shared/Problem";
 import { RecordPitch } from "./RecordPitch";
 import { TypePitch } from "./TypePitch";
 import { usePitchCheck, type Stage } from "./usePitchCheck";
 
-export function PitchDemo({ policy }: Readonly<{ policy: Policy }>) {
-  const { stage, checkRecording, checkText, startAgain } = usePitchCheck();
+export function PitchDemo({ example }: Readonly<{ example: PolicyTerms }>) {
+  const chosen = usePolicy(example);
+  const { stage, checkRecording, checkText, startAgain } = usePitchCheck(
+    chosen.terms,
+  );
   const { language, languageAfter, choose } = useReaderLanguage();
   // Kept here so that a failed check does not lose what was typed.
   const [typed, setTyped] = useState<string>();
@@ -31,9 +35,7 @@ export function PitchDemo({ policy }: Readonly<{ policy: Policy }>) {
   if (stage.name === "done") {
     return (
       <PitchResult
-        transcript={stage.transcript}
-        checked={stage.checked}
-        policy={policy}
+        {...stage}
         language={languageAfter(stage.transcript)}
         onChooseLanguage={choose}
         onStartAgain={tryAnother}
@@ -63,7 +65,7 @@ export function PitchDemo({ policy }: Readonly<{ policy: Policy }>) {
         </div>
         <p className="mt-12 max-w-md">{start.privacy}</p>
       </div>
-      <PolicySheet policy={policy} language={language} />
+      <PolicySheet chosen={chosen} language={language} />
     </main>
   );
 }

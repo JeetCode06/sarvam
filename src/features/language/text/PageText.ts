@@ -1,3 +1,4 @@
+import type { Frequency, PlanType, ReturnType } from "@/features/policy/terms";
 import type { Verdict } from "@/features/verdict/types";
 import type { ProblemName } from "@/shared/problems";
 
@@ -20,6 +21,30 @@ export interface StartText {
   madeUp: string;
 }
 
+/** Choosing a policy of your own instead of the example. */
+export interface UploadText {
+  title: string;
+  help: string;
+  cover: string;
+  choose: string;
+  reading: string;
+  compare: string;
+  sample: string;
+  download: string;
+}
+
+/** What a policy says, in plain words. A # stands for the number. */
+export interface PolicyLines {
+  plan: Record<PlanType, string>;
+  returns: Record<ReturnType, string>;
+  premium: Record<Frequency | "unknown", string>;
+  everyYear: string;
+  forYears: string;
+  paidOnce: string;
+  lifeCover: string;
+  lockIn: string;
+}
+
 /**
  * Every word the visitor reads, and the parts of the message to the agent that
  * never change. Each language has its own file.
@@ -27,6 +52,8 @@ export interface StartText {
 export interface PageText {
   language: string;
   start: StartText;
+  upload: UploadText;
+  policyLines: PolicyLines;
   problems: Record<ProblemName, string>;
   noPromises: string;
   nothingAgainst: string;

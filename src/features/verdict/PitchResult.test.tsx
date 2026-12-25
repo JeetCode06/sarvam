@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { surakshaPlus } from "@fixtures/surakshaPlus";
+import { SURAKSHA_TERMS, surakshaPlus } from "@fixtures/surakshaPlus";
 import {
   act,
   cleanup,
@@ -44,7 +44,7 @@ function Result({ openIn }: Readonly<{ openIn: LanguageCode }>) {
     <PitchResult
       transcript="শুধু একবার premium দেবেন"
       checked={CHECKED}
-      policy={surakshaPlus}
+      terms={SURAKSHA_TERMS}
       language={language}
       onChooseLanguage={setLanguage}
       onStartAgain={vi.fn()}

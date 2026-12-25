@@ -1,6 +1,6 @@
-import { surakshaPlus } from "@fixtures/surakshaPlus";
+import { SURAKSHA_TERMS } from "@fixtures/surakshaPlus";
 import { PitchDemo } from "@/features/pitch/PitchDemo";
 
 export default function HomePage() {
-  return <PitchDemo policy={surakshaPlus} />;
+  return <PitchDemo example={SURAKSHA_TERMS} />;
 }

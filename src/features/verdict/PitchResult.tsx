@@ -6,23 +6,26 @@ import { PAGE_TEXT } from "@/features/language/text";
 import { useMeanings } from "@/features/language/useMeanings";
 import { listOpenPromises } from "@/features/message/listOpenPromises";
 import { WriteToAgent } from "@/features/message/WriteToAgent";
+import { describePolicy } from "@/features/policy/describePolicy";
+import type { PolicyTerms } from "@/features/policy/terms";
 import { PolicyLine } from "@/features/policy/PolicyLine";
 import { findUnmentioned } from "./findUnmentioned";
 import { ResultHeader } from "./ResultHeader";
-import type { CheckedPromise, Policy, PolicyFact } from "./types";
+import type { CheckedPromise, PolicyFact } from "./types";
 import { VerdictRow } from "./VerdictRow";
 
 interface PitchResultProps {
   transcript: string;
   checked: CheckedPromise[];
-  policy: Policy;
+  terms: PolicyTerms;
   language: LanguageCode;
   onChooseLanguage: (language: LanguageCode) => void;
   onStartAgain: () => void;
 }
 
 export function PitchResult(props: Readonly<PitchResultProps>) {
-  const { transcript, checked, policy, language } = props;
+  const { transcript, checked, terms, language } = props;
+  const policy = describePolicy(terms);
   const meanings = useMeanings(
     checked.map(({ promise }) => promise.meaningInEnglish),
     guessLanguage(transcript),
@@ -32,7 +35,7 @@ export function PitchResult(props: Readonly<PitchResultProps>) {
 
   return (
     <main lang={language}>
-      <ResultHeader {...props} />
+      <ResultHeader {...props} policy={policy} />
       {checked.length > 0 && (
         <Comparison checked={checked} meanings={meanings} language={language} />
       )}

@@ -1,6 +1,6 @@
 import { SarvamAIError } from "sarvamai";
 import { describeSarvamError } from "@/shared/describeSarvamError";
-import { BadRequestError } from "./readRequest";
+import { BadRequestError } from "./BadRequestError";
 
 const BAD_REQUEST = 400;
 const TOO_MANY_REQUESTS = 429;
@@ -20,7 +20,7 @@ export async function respond(work: () => Promise<object>): Promise<Response> {
     return Response.json(await work());
   } catch (error) {
     if (error instanceof BadRequestError) {
-      return refuse(error.message, BAD_REQUEST);
+      return refuse(error.message, error.status);
     }
     console.error(error);
     return refuse(describeSarvamError(error), statusFor(error));

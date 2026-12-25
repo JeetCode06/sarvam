@@ -10,6 +10,8 @@ export class VisitorError extends Error {
 const BAD_REQUEST = 400;
 
 const PROBLEMS: Record<number, ProblemName> = {
+  413: "policyTooLong",
+  422: "notAPolicy",
   429: "tooManyTries",
   503: "busy",
 };
