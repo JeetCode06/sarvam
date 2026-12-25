@@ -25,6 +25,7 @@ describe("decideFinding", () => {
 
     expect(decideFinding(misread, prism("matches"), surakshaPlus)).toEqual({
       verdict: "not_sure",
+      facts: [],
     });
   });
 
@@ -43,6 +44,9 @@ describe("decideFinding", () => {
   it("uses Prism when there is no number to compare", () => {
     expect(
       decideFinding(promiseWith(), prism("contradicts"), surakshaPlus),
-    ).toMatchObject({ verdict: "contradicts", fact: { id: "years_to_pay" } });
+    ).toMatchObject({
+      verdict: "contradicts",
+      facts: [{ id: "years_to_pay" }],
+    });
   });
 });

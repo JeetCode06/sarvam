@@ -18,7 +18,7 @@ describe("checkWording", () => {
   it("shows the policy line behind a contradiction", () => {
     expect(check({})).toMatchObject({
       verdict: "contradicts",
-      fact: { page: 4 },
+      facts: [{ page: 4 }],
     });
   });
 
@@ -27,7 +27,10 @@ describe("checkWording", () => {
   });
 
   it("says it is not sure just below 0.9", () => {
-    expect(check({ probability: 0.89 })).toEqual({ verdict: "not_sure" });
+    expect(check({ probability: 0.89 })).toEqual({
+      verdict: "not_sure",
+      facts: [],
+    });
   });
 
   it("never claims a contradiction without a line to show", () => {
@@ -38,6 +41,7 @@ describe("checkWording", () => {
   it("shows no line when the paper is silent", () => {
     expect(check({ verdict: "not_in_paper" })).toEqual({
       verdict: "not_in_paper",
+      facts: [],
     });
   });
 });

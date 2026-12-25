@@ -7,21 +7,41 @@ import { NO_NUMBERS, type AgentPromise, type SpokenItem } from "./types";
  */
 export function groupItems(items: SpokenItem[]): AgentPromise[] {
   const promises: AgentPromise[] = [];
-  const numbersByQuote = new Map<string, AgentPromise["numbers"]>();
+  const numberPromises = new Map<string, AgentPromise>();
 
-  for (const { quote, meaningInEnglish, kind, amount } of items) {
-    const isNumber = kind !== "wording" && amount !== null;
-    const known = isNumber ? numbersByQuote.get(quote) : undefined;
-    const numbers = known ?? { ...NO_NUMBERS };
+  for (const item of items) {
+    const known = isNumber(item) ? numberPromises.get(item.quote) : undefined;
+    const promise = known ?? startPromise(item);
 
-    if (isNumber) {
-      numbers[kind] = amount;
-      numbersByQuote.set(quote, numbers);
+    if (isNumber(item)) {
+      promise.numbers[item.kind] = item.amount;
+      numberPromises.set(item.quote, promise);
     }
-    if (!known) {
-      promises.push({ quote, meaningInEnglish, numbers });
+    if (known) {
+      addMeaning(known, item.meaningInEnglish);
+    } else {
+      promises.push(promise);
     }
   }
 
   return promises;
+}
+
+type NumberItem = SpokenItem & {
+  kind: keyof AgentPromise["numbers"];
+  amount: number;
+};
+
+function isNumber(item: SpokenItem): item is NumberItem {
+  return item.kind !== "wording" && item.amount !== null;
+}
+
+function startPromise({ quote, meaningInEnglish }: SpokenItem): AgentPromise {
+  return { quote, meaningInEnglish, numbers: { ...NO_NUMBERS } };
+}
+
+function addMeaning(promise: AgentPromise, meaning: string): void {
+  if (!promise.meaningInEnglish.includes(meaning)) {
+    promise.meaningInEnglish += ` ${meaning}`;
+  }
 }

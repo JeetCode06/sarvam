@@ -4,7 +4,13 @@ import sonarjs from "eslint-plugin-sonarjs";
 
 const config = [
   {
-    ignores: [".next/**", "coverage/**", "recordings/**", "next-env.d.ts"],
+    ignores: [
+      ".next/**",
+      "coverage/**",
+      "playwright-report/**",
+      "recordings/**",
+      "next-env.d.ts",
+    ],
   },
   ...nextVitals,
   ...nextTypescript,

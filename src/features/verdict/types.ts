@@ -57,8 +57,8 @@ export interface Judgement {
 
 export interface Finding {
   verdict: Verdict;
-  /** The policy line that supports the verdict. */
-  fact?: PolicyFact;
+  /** The policy lines that support the verdict. */
+  facts: PolicyFact[];
 }
 
 export interface CheckedPromise extends Finding {

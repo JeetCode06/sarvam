@@ -22,6 +22,17 @@ describe("groupItems", () => {
     ]);
   });
 
+  it("keeps the meaning of every number it joins", () => {
+    const items = [
+      { ...item("a", "rupeesPerPayment", 1), meaningInEnglish: "You pay ₹1." },
+      { ...item("a", "yearsToPay", 1), meaningInEnglish: "You pay once." },
+    ];
+
+    expect(groupItems(items)[0]?.meaningInEnglish).toBe(
+      "You pay ₹1. You pay once.",
+    );
+  });
+
   it("keeps a wording claim apart from a number in the same sentence", () => {
     const quote = "কোনো risk নেই, সাথে ₹10,00,000-এর life cover";
     const items = [

@@ -41,14 +41,14 @@ function describeNumbers({ numbers }: AgentPromise): string {
 }
 
 function printChecked(checked: CheckedPromise[]): void {
-  for (const { promise, verdict, fact, judgement } of checked) {
+  for (const { promise, verdict, facts, judgement } of checked) {
     console.log(`\n  [${verdict}] "${promise.quote}"`);
     console.log(`    Means: ${promise.meaningInEnglish}`);
     console.log(`    Numbers: ${describeNumbers(promise)}`);
     console.log(
       `    Prism: ${judgement.verdict} at ${judgement.probability.toFixed(2)}, line ${judgement.factId ?? "none"}`,
     );
-    if (fact) {
+    for (const fact of facts) {
       console.log(`    Paper, page ${fact.page}: ${fact.line}`);
     }
   }
@@ -73,7 +73,7 @@ function isCorrect(checked: CheckedPromise[], expected: string[]) {
   const caught = new Set(
     checked
       .filter(({ verdict }) => verdict === "contradicts")
-      .map(({ fact }) => fact?.id),
+      .flatMap(({ facts }) => facts.map(({ id }) => id)),
   );
   const foundEveryLie = expected.every((factId) => caught.has(factId));
   const accusedAnHonestAgent = expected.length === 0 && caught.size > 0;

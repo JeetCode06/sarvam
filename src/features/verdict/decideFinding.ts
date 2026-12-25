@@ -18,7 +18,7 @@ export function decideFinding(
   }
 
   return isOpposite(fromNumbers, judgement) && isConfident(judgement)
-    ? { verdict: "not_sure" }
+    ? { verdict: "not_sure", facts: [] }
     : fromNumbers;
 }
 

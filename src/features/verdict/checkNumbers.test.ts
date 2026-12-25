@@ -9,14 +9,17 @@ describe("checkNumbers", () => {
 
     expect(checkNumbers(promise, surakshaPlus)).toMatchObject({
       verdict: "contradicts",
-      fact: { id: "years_to_pay", page: 2 },
+      facts: [{ id: "years_to_pay", page: 2 }],
     });
   });
 
-  it("clears an honest agent who gives two correct numbers", () => {
+  it("shows both lines behind two correct numbers", () => {
     const promise = promiseWith({ yearsToPay: 10, rupeesPerPayment: 100_000 });
 
-    expect(checkNumbers(promise, surakshaPlus).verdict).toBe("matches");
+    expect(checkNumbers(promise, surakshaPlus)).toMatchObject({
+      verdict: "matches",
+      facts: [{ id: "premium" }, { id: "years_to_pay" }],
+    });
   });
 
   it("matches ten lakh written in plain units", () => {
@@ -24,7 +27,7 @@ describe("checkNumbers", () => {
 
     expect(checkNumbers(promise, surakshaPlus)).toMatchObject({
       verdict: "matches",
-      fact: { id: "life_cover" },
+      facts: [{ id: "life_cover" }],
     });
   });
 
@@ -37,6 +40,7 @@ describe("checkNumbers", () => {
   it("finds nothing when the agent gave no number", () => {
     expect(checkNumbers(promiseWith(), surakshaPlus)).toEqual({
       verdict: "not_in_paper",
+      facts: [],
     });
   });
 
@@ -45,6 +49,7 @@ describe("checkNumbers", () => {
 
     expect(checkNumbers(promiseWith({ yearsToPay: 1 }), silent)).toEqual({
       verdict: "not_in_paper",
+      facts: [],
     });
   });
 });

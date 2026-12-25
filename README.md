@@ -2,7 +2,7 @@
 
 "Likh ke do" means "give it to me in writing".
 
-Insurance agents make spoken promises that the policy does not keep. This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in the policy.
+Insurance agents make spoken promises that the policy does not keep. This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in the policy. It also lists the policy lines the agent left out.
 
 Built for the Sarvam Year-End Hackathon. Work in progress.
 
@@ -15,6 +15,10 @@ Built for the Sarvam Year-End Hackathon. Work in progress.
 
 A promise is dropped if its words are not in the transcript, and a contradiction is only shown with the policy line behind it.
 
+## Try to fool us
+
+The demo comes with a made-up policy. Play the agent, sell it in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type the pitch, or fill in one of the examples.
+
 ## Set up
 
 You need Node 22.13 or newer and a [Sarvam API key](https://indus.sarvam.ai/key-management).
@@ -25,14 +29,27 @@ cp .env.example .env
 npm run dev
 ```
 
-Put your key in `.env` before you start the app.
+Put your key in `.env` before you start the app, then open http://localhost:3000.
 
 ## Commands
 
-| Command            | What it does                              |
-| ------------------ | ----------------------------------------- |
-| `npm run check`    | Format, lint, types, tests and build      |
-| `npm run hello`    | One call to check that your API key works |
-| `npm run lie-test` | Checks real recordings, using live calls  |
+| Command            | What it does                                  |
+| ------------------ | --------------------------------------------- |
+| `npm run check`    | Format, lint, types, tests and build          |
+| `npm run e2e`      | Full flow in a real browser, with a faked API |
+| `npm run hello`    | One call to check that your API key works     |
+| `npm run lie-test` | Checks real recordings, using live calls      |
+
+The browser tests need a one-time `npx playwright install chromium`.
+
+## Where things are
+
+| Folder                 | What is in it                                      |
+| ---------------------- | -------------------------------------------------- |
+| `src/features/pitch`   | Recording, typing and sending the pitch            |
+| `src/features/verdict` | The rules for each verdict, and the results screen |
+| `src/features/policy`  | How policy lines are shown                         |
+| `src/server`           | Request checks, errors and every Sarvam call       |
+| `fixtures`             | The made-up policy                                 |
 
 The policy in this project is made up. This is not legal or financial advice.

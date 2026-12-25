@@ -69,7 +69,10 @@ describe("checkPitch", () => {
     const { checked } = await checkPitch(client, TRANSCRIPT, surakshaPlus);
 
     expect(
-      checked.map(({ verdict, fact }) => [verdict, fact?.id]),
+      checked.map(({ verdict, facts }) => [
+        verdict,
+        ...facts.map(({ id }) => id),
+      ]),
     ).toStrictEqual([
       ["contradicts", "years_to_pay"],
       ["contradicts", "returns"],

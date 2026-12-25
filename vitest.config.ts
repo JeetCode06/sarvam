@@ -12,7 +12,7 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     coverage: {
       include: ["src/features/**", "src/server/**", "src/shared/**"],
-      exclude: ["**/testPromise.ts"],
+      exclude: ["**/testPromise.ts", "**/fakeMicrophone.ts"],
       thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
     },
   },

@@ -20,7 +20,49 @@
     color: var(--color-ink);
   }
 
-  h1 {
+  h1,
+  h2 {
     font-stretch: 75%;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-stamp);
+    outline-offset: 3px;
+  }
+
+  mark {
+    background: var(--color-copy);
+    box-decoration-break: clone;
+    color: inherit;
+    padding: 0.1em 0.2em;
+  }
+}
+
+/* The white original, torn from the pink copy along a perforated edge. */
+@utility sheet {
+  background: var(--color-paper);
+  border-top: 3px dotted var(--color-copy);
+
+  @media (width >= 64rem) {
+    border-top: 0;
+    border-left: 6px dotted var(--color-copy);
+  }
+}
+
+/* A red pen line drawn through a promise the paper contradicts. */
+@utility struck {
+  background: linear-gradient(var(--color-correction) 0 0) 0 60% / 100% 2px
+    no-repeat;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: strike 500ms ease-out backwards;
+    animation-delay: calc(300ms + var(--row, 0) * 250ms);
+  }
+}
+
+@keyframes strike {
+  from {
+    background-size: 0 2px;
   }
 }

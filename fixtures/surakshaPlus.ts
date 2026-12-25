@@ -7,7 +7,7 @@ export const surakshaPlus: Policy = {
   facts: [
     {
       id: "product",
-      line: "This is a unit-linked life insurance plan. It is not a bank deposit.",
+      line: "This is a unit-linked life insurance plan. Your money is invested in the market. It is not a bank deposit.",
       page: 1,
     },
     {

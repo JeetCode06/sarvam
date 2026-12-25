@@ -3,6 +3,7 @@ import type { SarvamAIClient } from "sarvamai";
 export interface PitchAudio {
   data: Uint8Array;
   filename: string;
+  contentType?: string;
 }
 
 /** Sarvam's instant transcription accepts at most 30 seconds of audio. */
