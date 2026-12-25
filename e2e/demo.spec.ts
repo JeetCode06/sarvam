@@ -76,9 +76,9 @@ test("reads the result aloud in the language of the pitch", async ({
   await page.getByRole("button", { name: "Check this pitch" }).click();
 
   await expect(page.getByLabel("Hear this in")).toHaveValue("bn-IN");
-  await page.getByRole("button", { name: "Listen" }).click();
+  await page.getByRole("button", { name: /Listen/ }).click();
   await expect(page.getByLabel("The result, read aloud")).toBeVisible();
-  await page.getByText("Read what it says").click();
+  await page.getByText("লেখাটা পড়ুন").click();
   await expect(page.getByText(SPOKEN_TEXT)).toBeVisible();
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);

@@ -6,6 +6,9 @@ import type { MessageRequest } from "./types";
 /** Longer messages make a link that WhatsApp may refuse to open. */
 const MAX_CHARACTERS = 900;
 
+/** Shorter pieces, such as "every year", may fairly appear twice. */
+const MIN_REPEAT_LENGTH = 15;
+
 /** Checks a message the model wrote. Returns what is wrong with it, if anything. */
 export function findFault(
   message: string,
@@ -45,9 +48,9 @@ function isInLanguage(message: string, language: LanguageCode): boolean {
 }
 
 function repeatsItself(message: string): boolean {
-  const sentences = message
-    .split(/[.।:\n]/)
-    .map((sentence) => sentence.trim())
-    .filter((sentence) => /\p{Letter}/u.test(sentence));
-  return new Set(sentences).size < sentences.length;
+  const phrases = message
+    .split(/[.,।:\n]/)
+    .map((phrase) => phrase.trim())
+    .filter(({ length }) => length >= MIN_REPEAT_LENGTH);
+  return new Set(phrases).size < phrases.length;
 }

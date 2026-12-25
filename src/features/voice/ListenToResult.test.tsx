@@ -27,7 +27,7 @@ function Listener() {
 
 const listen = () =>
   act(async () =>
-    fireEvent.click(screen.getByRole("button", { name: "Listen" })),
+    fireEvent.click(screen.getByRole("button", { name: /Listen/ })),
   );
 const player = () => screen.queryByLabelText("The result, read aloud");
 
@@ -56,7 +56,9 @@ describe("ListenToResult", () => {
       report,
     });
     expect(player()?.getAttribute("src")).toBe("data:audio/mpeg;base64,bXAz");
-    expect(screen.getByText("কাগজ বলছে").lang).toBe("bn-IN");
+    expect(
+      screen.getByText("কাগজ বলছে").closest("[lang]")?.getAttribute("lang"),
+    ).toBe("bn-IN");
   });
 
   it("removes the old voice when the language changes", async () => {
@@ -70,7 +72,7 @@ describe("ListenToResult", () => {
     expect(player()).toBeNull();
   });
 
-  it("switches to fewer English words and back", async () => {
+  it("offers fewer English words, in the listener's own language", async () => {
     fetchMock.mockImplementation(() =>
       Promise.resolve(Response.json({ text: "a", audio: "bXAz" })),
     );
@@ -78,8 +80,8 @@ describe("ListenToResult", () => {
       act(async () => fireEvent.click(screen.getByRole("button", { name })));
     await listen();
 
-    await press(/fewer English words/);
-    await press(/everyday words/);
+    await press(/কম ইংরেজি শব্দে শুনুন/);
+    await press(/রোজকার কথায় শুনুন/);
 
     const styles = fetchMock.mock.calls.map(
       ([, request]) => JSON.parse(request.body).style,
@@ -95,7 +97,7 @@ describe("ListenToResult", () => {
 
     await listen();
 
-    expect(screen.queryByText(/fewer English words/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /formal/ })).toBeNull();
   });
 
   it("cannot be pressed twice while it loads", async () => {
@@ -103,7 +105,7 @@ describe("ListenToResult", () => {
 
     await listen();
 
-    const button = screen.getByRole("button", { name: "Preparing the voice" });
+    const button = screen.getByRole("button", { name: "আওয়াজ তৈরি হচ্ছে" });
     expect(button.hasAttribute("disabled")).toBe(true);
   });
 
@@ -115,6 +117,6 @@ describe("ListenToResult", () => {
     await listen();
 
     expect(screen.getByRole("alert").textContent).toBe("Sarvam is busy");
-    expect(screen.getByRole("button", { name: "Listen" })).toBeDefined();
+    expect(screen.getByRole("button", { name: /Listen/ })).toBeDefined();
   });
 });

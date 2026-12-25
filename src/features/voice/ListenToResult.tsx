@@ -1,5 +1,6 @@
 import { Button } from "@/shared/Button";
 import { Problem } from "@/shared/Problem";
+import { VOICE_LABELS } from "./labels";
 import { LanguagePicker } from "./LanguagePicker";
 import type { LanguageCode, SpeechStyle } from "./languages";
 import { useSpokenSummary } from "./useSpokenSummary";
@@ -15,6 +16,7 @@ export function ListenToResult(props: Readonly<ListenToResultProps>) {
   const { report, language, onChooseLanguage } = props;
   const { voice, speak } = useSpokenSummary(report);
   const isLoading = voice.name === "loading";
+  const labels = VOICE_LABELS[language];
 
   return (
     <section aria-label="Hear the result" className="max-w-xl">
@@ -25,18 +27,20 @@ export function ListenToResult(props: Readonly<ListenToResultProps>) {
           onChoose={onChooseLanguage}
         />
         <Button
+          lang={language}
           onClick={() => speak(language, "everyday")}
           disabled={isLoading}
         >
-          {isLoading ? "Preparing the voice" : "Listen"}
+          {isLoading ? labels.preparing : labels.listen}
         </Button>
       </div>
       {voice.name === "ready" && voice.language === language && (
         <>
-          <Player audio={voice.audio} text={voice.text} lang={language} />
+          <Player audio={voice.audio} text={voice.text} language={language} />
           {language !== "en-IN" && (
             <StyleSwitch
               style={voice.style}
+              language={language}
               onSwitch={(style) => speak(language, style)}
             />
           )}
@@ -49,19 +53,24 @@ export function ListenToResult(props: Readonly<ListenToResultProps>) {
 
 interface StyleSwitchProps {
   style: SpeechStyle;
+  language: LanguageCode;
   onSwitch: (style: SpeechStyle) => void;
 }
 
-function StyleSwitch({ style, onSwitch }: Readonly<StyleSwitchProps>) {
+function StyleSwitch({
+  style,
+  language,
+  onSwitch,
+}: Readonly<StyleSwitchProps>) {
   const isFormal = style === "formal";
+  const { toEveryday, toFormal } = VOICE_LABELS[language];
   return (
     <Button
       look="link"
+      lang={language}
       onClick={() => onSwitch(isFormal ? "everyday" : "formal")}
     >
-      {isFormal
-        ? "Hear it in everyday words"
-        : "Hard to follow? Hear it with fewer English words"}
+      {isFormal ? toEveryday : toFormal}
     </Button>
   );
 }
@@ -70,8 +79,8 @@ function StyleSwitch({ style, onSwitch }: Readonly<StyleSwitchProps>) {
 function Player({
   audio,
   text,
-  lang,
-}: Readonly<{ audio: string; text: string; lang: string }>) {
+  language,
+}: Readonly<{ audio: string; text: string; language: LanguageCode }>) {
   return (
     <div className="mt-5">
       <audio
@@ -81,11 +90,11 @@ function Player({
         aria-label="The result, read aloud"
         className="w-full"
       />
-      <details className="mt-3 text-lg">
-        <summary className="cursor-pointer py-2">Read what it says</summary>
-        <p lang={lang} className="mt-2 text-xl">
-          {text}
-        </p>
+      <details lang={language} className="mt-3 text-lg">
+        <summary className="cursor-pointer py-2">
+          {VOICE_LABELS[language].readAlong}
+        </summary>
+        <p className="mt-2 text-xl">{text}</p>
       </details>
     </div>
   );

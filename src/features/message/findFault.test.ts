@@ -32,6 +32,11 @@ describe("findFault", () => {
       ["1. a", "2. b", "I will sign after. I will sign after"],
       /twice/,
     ],
+    [
+      "a repeat hidden behind a greeting",
+      ["Hello, you told me this:", "you told me this:", "1. a", "2. b"],
+      /twice/,
+    ],
   ])("catches %s", (_, lines, fault) => {
     expect(faultIn(lines)).toMatch(fault);
   });
