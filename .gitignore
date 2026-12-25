@@ -1,2 +1,10 @@
 .env
+.env*.local
 node_modules/
+.next/
+next-env.d.ts
+coverage/
+*.tsbuildinfo
+
+# Real voices stay private
+recordings/

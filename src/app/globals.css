@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Colours of an Indian bill book: white original, pink carbon copy. */
+@theme {
+  --color-copy: #f7c6d0;
+  --color-paper: #ffffff;
+  --color-ballpoint: #1f3a93;
+  --color-correction: #b3122b;
+  --color-stamp: #5a2a82;
+  --color-ink: #1c1a2e;
+
+  --font-sans:
+    "Anek Latin Variable", "Anek Bangla Variable", "Anek Devanagari Variable",
+    sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-copy);
+    color: var(--color-ink);
+  }
+
+  h1 {
+    font-stretch: 75%;
+  }
+}
