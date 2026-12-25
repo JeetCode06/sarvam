@@ -8,7 +8,9 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { LanguageCode } from "@/features/language/languages";
 import { bengali } from "@/features/language/text/bengali";
+import { tamil } from "@/features/language/text/tamil";
 import { promiseWith } from "@/features/verdict/testPromise";
 import type { CheckedPromise } from "@/features/verdict/types";
 import { installFakeMicrophone } from "./fakeMicrophone";
@@ -27,6 +29,11 @@ const reply = (body: object, status = 200) => Response.json(body, { status });
 
 const press = (name: string) =>
   act(async () => fireEvent.click(screen.getByRole("button", { name })));
+
+const pickLanguage = (value: LanguageCode) =>
+  act(async () =>
+    fireEvent.change(screen.getByRole("combobox"), { target: { value } }),
+  );
 
 /** Lets waiting promises finish, without moving the clock. */
 const settle = () => act(() => vi.advanceTimersByTimeAsync(0));
@@ -164,6 +171,55 @@ describe("PitchDemo", () => {
     expect(heading()).toBe("Likh Ke Do");
   });
 
+  it("forgets the typed pitch once it has been checked", async () => {
+    fetchMock.mockResolvedValue(reply({ checked: [] }));
+    render(<PitchDemo policy={surakshaPlus} />);
+
+    await typePitch("Hello aunty");
+    await press("Try another pitch");
+
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("");
+  });
+
+  it("opens in the browser's language, and keeps it for the result", async () => {
+    vi.stubGlobal("navigator", { languages: ["fr", "ta-IN", "en"] });
+    fetchMock.mockResolvedValue(reply({ checked: [] }));
+    render(<PitchDemo policy={surakshaPlus} />);
+
+    await press(tamil.start.typeInstead);
+    await press(tamil.start.fillExample);
+    await press(tamil.start.check);
+    await settle();
+
+    expect(screen.getByRole("main").lang).toBe("ta-IN");
+    expect(heading()).toBe(tamil.noPromises);
+  });
+
+  it("keeps the language the reader picked, whatever the agent speaks", async () => {
+    fetchMock.mockResolvedValue(reply({ checked: [] }));
+    render(<PitchDemo policy={surakshaPlus} />);
+
+    await pickLanguage("bn-IN");
+    await press(bengali.start.typeInstead);
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "नमस्ते आंटी" },
+    });
+    await press(bengali.start.check);
+    await settle();
+
+    expect(heading()).toBe(bengali.noPromises);
+  });
+
+  it("words a problem again when the reader switches language", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<PitchDemo policy={surakshaPlus} />);
+
+    await typePitch("Hello aunty");
+    await pickLanguage("bn-IN");
+
+    expect(screen.getByText(bengali.problems.offline)).toBeDefined();
+  });
+
   it("does not send a pitch made of spaces", async () => {
     render(<PitchDemo policy={surakshaPlus} />);
 
@@ -173,7 +229,7 @@ describe("PitchDemo", () => {
   });
 
   it.each([
-    ["our own message", () => reply({ error: "Sarvam is busy" }, 502), /busy/],
+    ["a busy Sarvam", () => reply({ error: "" }, 503), /Sarvam is busy/],
     [
       "the host's rate limit page",
       () => new Response("<html>", { status: 429 }),
@@ -187,6 +243,7 @@ describe("PitchDemo", () => {
     await typePitch("Hello aunty");
 
     expect(screen.getByText(message)).toBeDefined();
+    expect(screen.getByDisplayValue("Hello aunty")).toBeDefined();
   });
 
   it("says so when the visitor is offline", async () => {

@@ -1,18 +1,17 @@
 import { useState } from "react";
-import { post, VisitorError } from "@/shared/post";
+import { post, problemIn } from "@/shared/post";
+import type { ProblemName } from "@/shared/problems";
 import type { LanguageCode, SpeechStyle } from "@/features/language/languages";
 import type { SpokenReport, SpokenSummary } from "./writeScript";
 
 type Voice =
-  | { name: "idle"; problem?: string }
+  | { name: "idle"; problem?: ProblemName }
   | { name: "loading" }
   | ({
       name: "ready";
       language: LanguageCode;
       style: SpeechStyle;
     } & SpokenSummary);
-
-const UNKNOWN_PROBLEM = "We could not read this aloud. Try again.";
 
 /** Fetches the result as speech in the language the visitor picks. */
 export function useSpokenSummary(report: SpokenReport) {
@@ -30,9 +29,7 @@ export function useSpokenSummary(report: SpokenReport) {
       );
       setVoice({ name: "ready", language, style, ...summary });
     } catch (error) {
-      const problem =
-        error instanceof VisitorError ? error.message : UNKNOWN_PROBLEM;
-      setVoice({ name: "idle", problem });
+      setVoice({ name: "idle", problem: problemIn(error) });
     }
   }
 

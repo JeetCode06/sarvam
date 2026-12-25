@@ -2,7 +2,7 @@ import type { SarvamAIClient } from "sarvamai";
 import { findFault, readItems } from "@/features/message/findFault";
 import type { MessageRequest } from "@/features/message/types";
 import { LANGUAGE_NAMES } from "@/features/language/languages";
-import { RESULT_TEXT } from "@/features/language/text";
+import { PAGE_TEXT } from "@/features/language/text";
 
 /** The version of 105B tuned for natural, everyday replies. */
 const MODEL = "sarvam-105b-conversations";
@@ -25,7 +25,7 @@ export async function writeMessage(
   request: MessageRequest,
 ): Promise<string> {
   const { messageOpening, messageRequest, messageClosing } =
-    RESULT_TEXT[request.language];
+    PAGE_TEXT[request.language];
   const items = await writeItems(client, request);
   return [
     messageOpening,

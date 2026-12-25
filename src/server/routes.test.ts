@@ -2,7 +2,7 @@ import { SarvamAIError } from "sarvamai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as check } from "@/app/api/check/route";
 import { POST as writeMessage } from "@/app/api/message/route";
-import { RESULT_TEXT } from "@/features/language/text";
+import { PAGE_TEXT } from "@/features/language/text";
 import { POST as speak } from "@/app/api/speak/route";
 import { POST as translate } from "@/app/api/translate/route";
 import { POST as transcribe } from "@/app/api/transcribe/route";
@@ -62,8 +62,10 @@ describe("POST /api/transcribe", () => {
   });
 
   it.each([
+    [400, 400],
     [429, 429],
-    [503, 502],
+    [503, 503],
+    [403, 502],
   ])("turns Sarvam's %i into %i", async (statusCode, expected) => {
     sarvam.speechToText.transcribe.mockRejectedValue(
       new SarvamAIError({ statusCode }),
@@ -135,7 +137,7 @@ describe("POST /api/speak", () => {
       speakRequest({ language: "bn-IN", style: "formal", report }),
     );
 
-    const text = `${RESULT_TEXT["bn-IN"].onlyOneAgainst} 10 বছর`;
+    const text = `${PAGE_TEXT["bn-IN"].onlyOneAgainst} 10 বছর`;
     expect(await response.json()).toEqual({ text, audio: "bXAz" });
     expect(sarvam.textToSpeech.convert).toHaveBeenCalledWith(
       expect.objectContaining({ text, language_code: "bn-IN" }),
@@ -216,7 +218,7 @@ describe("POST /api/message", () => {
 
     const { message } = (await (await ask()).json()) as { message: string };
     const { messageOpening, messageRequest, messageClosing } =
-      RESULT_TEXT["bn-IN"];
+      PAGE_TEXT["bn-IN"];
     expect(message.split("\n\n")).toEqual([
       messageOpening,
       GOOD,

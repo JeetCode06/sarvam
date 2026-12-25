@@ -7,6 +7,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bengali } from "@/features/language/text/bengali";
 import { english } from "@/features/language/text/english";
@@ -14,6 +15,7 @@ import { tamil } from "@/features/language/text/tamil";
 import type { LanguageCode } from "@/features/language/languages";
 import { PitchResult } from "./PitchResult";
 import { promiseWith } from "./testPromise";
+import type { CheckedPromise } from "./types";
 
 const MEANING = "You pay only once.";
 const fetchMock = vi.fn();
@@ -23,27 +25,36 @@ const choose = (value: LanguageCode) =>
     fireEvent.change(screen.getByRole("combobox"), { target: { value } }),
   );
 
+const CHECKED: CheckedPromise[] = [
+  {
+    promise: promiseWith(
+      { yearsToPay: 1 },
+      { quote: "শুধু একবার", meaningInEnglish: MEANING },
+    ),
+    judgement: { verdict: "contradicts", probability: 1, factId: null },
+    verdict: "contradicts",
+    facts: surakshaPlus.facts.filter(({ id }) => id === "years_to_pay"),
+  },
+];
+
+/** Stands in for the start page, which remembers the reader's language. */
+function Result({ openIn }: Readonly<{ openIn: LanguageCode }>) {
+  const [language, setLanguage] = useState(openIn);
+  return (
+    <PitchResult
+      transcript="শুধু একবার premium দেবেন"
+      checked={CHECKED}
+      policy={surakshaPlus}
+      language={language}
+      onChooseLanguage={setLanguage}
+      onStartAgain={vi.fn()}
+    />
+  );
+}
+
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockReset();
-  render(
-    <PitchResult
-      transcript="শুধু একবার premium দেবেন"
-      checked={[
-        {
-          promise: promiseWith(
-            { yearsToPay: 1 },
-            { quote: "শুধু একবার", meaningInEnglish: MEANING },
-          ),
-          judgement: { verdict: "contradicts", probability: 1, factId: null },
-          verdict: "contradicts",
-          facts: surakshaPlus.facts.filter(({ id }) => id === "years_to_pay"),
-        },
-      ]}
-      policy={surakshaPlus}
-      onStartAgain={vi.fn()}
-    />,
-  );
 });
 
 afterEach(() => {
@@ -52,7 +63,9 @@ afterEach(() => {
 });
 
 describe("PitchResult", () => {
-  it("opens in the language of the pitch, with no English in the way", () => {
+  it("shows no English to a reader of the pitch's language", () => {
+    render(<Result openIn="bn-IN" />);
+
     expect(screen.getByRole("main").lang).toBe("bn-IN");
     expect(screen.getByText(bengali.verdicts.contradicts)).toBeDefined();
     expect(screen.getByText(/10 বছর ধরে/)).toBeDefined();
@@ -60,6 +73,7 @@ describe("PitchResult", () => {
   });
 
   it("shows the English meaning without paying for a translation", async () => {
+    render(<Result openIn="bn-IN" />);
     await choose("en-IN");
 
     expect(screen.getByText(english.verdicts.contradicts)).toBeDefined();
@@ -70,6 +84,7 @@ describe("PitchResult", () => {
   it("translates the meaning once for a third language", async () => {
     fetchMock.mockResolvedValue(Response.json({ lines: ["ஒரு முறை"] }));
 
+    render(<Result openIn="bn-IN" />);
     await choose("ta-IN");
     await choose("bn-IN");
     await choose("ta-IN");
@@ -82,6 +97,7 @@ describe("PitchResult", () => {
   it("falls back to the English meaning when translation fails", async () => {
     fetchMock.mockResolvedValue(new Response("", { status: 500 }));
 
+    render(<Result openIn="bn-IN" />);
     await choose("ta-IN");
 
     expect(screen.getByText(MEANING)).toBeDefined();
@@ -91,6 +107,7 @@ describe("PitchResult", () => {
     fetchMock.mockResolvedValueOnce(new Response("", { status: 500 }));
     fetchMock.mockResolvedValueOnce(Response.json({ lines: ["ஒரு முறை"] }));
 
+    render(<Result openIn="bn-IN" />);
     await choose("ta-IN");
     await choose("bn-IN");
     await choose("ta-IN");
@@ -101,9 +118,18 @@ describe("PitchResult", () => {
   it("says a translation is coming instead of showing English", async () => {
     fetchMock.mockReturnValue(new Promise(() => undefined));
 
+    render(<Result openIn="bn-IN" />);
     await choose("ta-IN");
 
     expect(screen.getByText(tamil.translating)).toBeDefined();
     expect(screen.queryByText(MEANING)).toBeNull();
+  });
+
+  it("translates at once when it opens in another language", async () => {
+    fetchMock.mockResolvedValue(Response.json({ lines: ["ஒரு முறை"] }));
+
+    await act(async () => render(<Result openIn="ta-IN" />));
+
+    expect(screen.getByText("ஒரு முறை")).toBeDefined();
   });
 });

@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { LanguageCode } from "@/features/language/languages";
-import { RESULT_TEXT } from "@/features/language/text";
-import type { ResultText } from "@/features/language/text/ResultText";
+import { PAGE_TEXT } from "@/features/language/text";
+import type { PageText } from "@/features/language/text/PageText";
 import { Button, StampLink } from "@/shared/Button";
 import { Problem } from "@/shared/Problem";
 import type { OpenPromise } from "./types";
@@ -18,7 +18,7 @@ export function WriteToAgent({
 }: Readonly<WriteToAgentProps>) {
   const { draft, write, edit } = useAgentMessage(promises);
   const isWriting = draft.name === "writing";
-  const text = RESULT_TEXT[language];
+  const text = PAGE_TEXT[language];
 
   return (
     <section
@@ -33,7 +33,10 @@ export function WriteToAgent({
         <Button onClick={() => write(language)} disabled={isWriting}>
           {isWriting ? text.writing : text.write}
         </Button>
-        <Problem message={draft.name === "empty" ? draft.problem : undefined} />
+        <Problem
+          name={draft.name === "empty" ? draft.problem : undefined}
+          language={language}
+        />
       </div>
       <div className="sheet px-6 py-10 sm:px-12">
         {draft.name === "ready" && draft.language === language ? (
@@ -48,7 +51,7 @@ export function WriteToAgent({
 
 interface DraftProps {
   message: string;
-  text: ResultText;
+  text: PageText;
   onEdit: (message: string) => void;
 }
 

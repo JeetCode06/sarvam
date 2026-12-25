@@ -1,10 +1,10 @@
-import type { ResultText } from "@/features/language/text/ResultText";
+import type { PageText } from "@/features/language/text/PageText";
 import type { Finding } from "./types";
 
 /** One sentence about the whole pitch. It speaks of the paper, not the agent. */
 export function summarise(
   findings: Pick<Finding, "verdict">[],
-  text: ResultText,
+  text: PageText,
 ): string {
   const total = findings.length;
   const count = findings.filter(

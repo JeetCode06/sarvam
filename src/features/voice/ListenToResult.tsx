@@ -1,6 +1,6 @@
 import type { LanguageCode, SpeechStyle } from "@/features/language/languages";
-import { RESULT_TEXT } from "@/features/language/text";
-import type { ResultText } from "@/features/language/text/ResultText";
+import { PAGE_TEXT } from "@/features/language/text";
+import type { PageText } from "@/features/language/text/PageText";
 import { Button } from "@/shared/Button";
 import { Problem } from "@/shared/Problem";
 import { useSpokenSummary } from "./useSpokenSummary";
@@ -17,7 +17,7 @@ export function ListenToResult({
 }: Readonly<ListenToResultProps>) {
   const { voice, speak } = useSpokenSummary(report);
   const isLoading = voice.name === "loading";
-  const text = RESULT_TEXT[language];
+  const text = PAGE_TEXT[language];
 
   return (
     <div className="max-w-xl">
@@ -36,14 +36,17 @@ export function ListenToResult({
           )}
         </>
       )}
-      <Problem message={voice.name === "idle" ? voice.problem : undefined} />
+      <Problem
+        name={voice.name === "idle" ? voice.problem : undefined}
+        language={language}
+      />
     </div>
   );
 }
 
 interface StyleSwitchProps {
   style: SpeechStyle;
-  text: ResultText;
+  text: PageText;
   onSwitch: (style: SpeechStyle) => void;
 }
 
@@ -62,7 +65,7 @@ function StyleSwitch({ style, text, onSwitch }: Readonly<StyleSwitchProps>) {
 interface PlayerProps {
   audio: string;
   words: string;
-  text: ResultText;
+  text: PageText;
 }
 
 /** The words are shown too, for anyone who cannot hear the voice. */

@@ -3,7 +3,7 @@ import {
   guessLanguage,
   type LanguageCode,
 } from "@/features/language/languages";
-import { RESULT_TEXT } from "@/features/language/text";
+import { PAGE_TEXT } from "@/features/language/text";
 import { PolicyLine } from "@/features/policy/PolicyLine";
 import { groupDigits } from "@/shared/groupDigits";
 import type { CheckedPromise, Verdict } from "./types";
@@ -55,7 +55,7 @@ function PaperSide({
   language,
 }: Readonly<Pick<VerdictRowProps, "checked" | "language">>) {
   const isWrong = verdict === "contradicts";
-  const text = RESULT_TEXT[language];
+  const text = PAGE_TEXT[language];
   const help: Partial<Record<Verdict, string>> = {
     not_in_paper: text.askInWriting,
     not_sure: text.readYourself,

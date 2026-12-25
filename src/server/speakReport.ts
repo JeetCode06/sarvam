@@ -5,7 +5,7 @@ import {
   type SpeakRequest,
   type SpokenSummary,
 } from "@/features/voice/writeScript";
-import { RESULT_TEXT } from "@/features/language/text";
+import { PAGE_TEXT } from "@/features/language/text";
 import { summarise } from "@/features/verdict/summarise";
 import { speakText } from "./sarvam/speakText";
 import { translateLines } from "./sarvam/translateLines";
@@ -18,6 +18,6 @@ export async function speakReport(
 ): Promise<SpokenSummary> {
   const script = writeScript(report, policy);
   const details = await translateLines(client, script, { language, style });
-  const text = `${summarise(report.findings, RESULT_TEXT[language])} ${details}`;
+  const text = `${summarise(report.findings, PAGE_TEXT[language])} ${details}`;
   return { text, audio: await speakText(client, text, language) };
 }

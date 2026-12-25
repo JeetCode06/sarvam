@@ -3,7 +3,8 @@ import { surakshaPlusTranslations as inWords } from "./surakshaPlusTranslations"
 
 /** A made-up plan from a made-up insurer, used for the demo and tests. */
 export const surakshaPlus: Policy = {
-  insurer: "Bharosa Jeevan (made up)",
+  insurer: "Bharosa Jeevan",
+  isMadeUp: true,
   planName: "Suraksha Plus",
   facts: [
     {

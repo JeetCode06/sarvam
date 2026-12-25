@@ -20,7 +20,10 @@ export function installFakeMicrophone(samples = new Float32Array([0.5])) {
     }
   }
 
-  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+  vi.stubGlobal("navigator", {
+    languages: ["en-IN"],
+    mediaDevices: { getUserMedia },
+  });
   vi.stubGlobal("MediaRecorder", FakeRecorder);
   vi.stubGlobal(
     "OfflineAudioContext",

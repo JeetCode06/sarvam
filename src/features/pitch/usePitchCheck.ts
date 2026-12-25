@@ -1,36 +1,29 @@
 import { useState } from "react";
 import type { CheckedPromise } from "@/features/verdict/types";
-import { VisitorError } from "@/shared/post";
+import { problemIn, VisitorError } from "@/shared/post";
+import type { ProblemName } from "@/shared/problems";
 import { check, transcribe } from "./pitchApi";
 import { encodeWav, isSilent, readSamples } from "./wav";
 
 export type Stage =
-  | { name: "ready"; problem?: string }
+  | { name: "ready"; problem?: ProblemName }
   | { name: "listening" }
   | { name: "comparing"; transcript: string }
   | { name: "done"; transcript: string; checked: CheckedPromise[] };
 
-const NOTHING_HEARD =
-  "We could not hear any words. Move closer to the microphone and try again.";
-const UNREADABLE = "We could not read that recording. Try again.";
-
 async function hearPitch(recording: Blob): Promise<string> {
   const samples = await readSamples(recording).catch(() => {
-    throw new VisitorError(UNREADABLE);
+    throw new VisitorError("unreadable");
   });
   if (isSilent(samples)) {
-    throw new VisitorError(NOTHING_HEARD);
+    throw new VisitorError("nothingHeard");
   }
 
   const transcript = await transcribe(encodeWav(samples));
   if (!transcript) {
-    throw new VisitorError(NOTHING_HEARD);
+    throw new VisitorError("nothingHeard");
   }
   return transcript;
-}
-
-function describeProblem(error: unknown): string {
-  return error instanceof VisitorError ? error.message : UNREADABLE;
 }
 
 /** Takes a pitch from a recording or typed text through to the verdicts. */
@@ -47,7 +40,7 @@ export function usePitchCheck() {
     try {
       await work();
     } catch (error) {
-      setStage({ name: "ready", problem: describeProblem(error) });
+      setStage({ name: "ready", problem: problemIn(error) });
     }
   }
 

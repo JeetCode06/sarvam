@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { LanguagePicker } from "@/features/language/LanguagePicker";
 import type { LanguageCode } from "@/features/language/languages";
-import { RESULT_TEXT } from "@/features/language/text";
+import { PAGE_TEXT } from "@/features/language/text";
 import { ListenToResult } from "@/features/voice/ListenToResult";
 import { Button } from "@/shared/Button";
 import { summarise } from "./summarise";
@@ -19,7 +19,7 @@ interface ResultHeaderProps {
 
 export function ResultHeader(props: Readonly<ResultHeaderProps>) {
   const { transcript, checked, policy, language } = props;
-  const text = RESULT_TEXT[language];
+  const text = PAGE_TEXT[language];
   const heading = useRef<HTMLHeadingElement>(null);
 
   // The button that was pressed is gone, so move the reader to the answer.

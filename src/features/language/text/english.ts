@@ -1,7 +1,43 @@
-import type { ResultText } from "./ResultText";
+import type { PageText } from "./PageText";
 
-export const english: ResultText = {
+export const english: PageText = {
   language: "Language",
+  start: {
+    purpose:
+      "“Give it to me in writing.” Check what an insurance agent says against what the policy says.",
+    invite:
+      "Try to fool us. Play the agent, sell this policy in under 30 seconds, and slip in a lie or two.",
+    record: "Record your pitch",
+    allowMicrophone: "Allow the microphone",
+    secondsLeft: (seconds) => `Recording. ${seconds} seconds left.`,
+    stop: "Stop and check",
+    typeInstead: "Type it instead",
+    recordInstead: "Record it instead",
+    typeLabel: "What the agent says, in any Indian language or English",
+    fillExample: "Fill in an example",
+    check: "Check this pitch",
+    listening: "Writing down what you said",
+    comparing: "Comparing it with the policy",
+    privacy:
+      "Your pitch is sent to Sarvam to be transcribed and checked. This site does not store it. The policy is made up, and this is not legal or financial advice.",
+    madeUp: "made up",
+  },
+  problems: {
+    nothingHeard:
+      "We could not hear any words. Move closer to the microphone and try again.",
+    unreadable: "We could not read that recording. Try again.",
+    microphoneBlocked:
+      "The microphone is blocked. Allow it in your browser's site settings, or type the pitch instead.",
+    noMicrophone: "We found no microphone. You can type the pitch instead.",
+    microphoneBusy:
+      "Another app is using the microphone. Close it, or type the pitch instead.",
+    cannotRecord:
+      "This browser cannot record here. You can type the pitch instead.",
+    offline: "We could not reach the server. Check your internet connection.",
+    tooManyTries: "That was a lot of tries. Wait a few minutes and try again.",
+    busy: "Sarvam is busy right now. Try again in a minute.",
+    ours: "Something went wrong on our side. Try again.",
+  },
   noPromises: "We heard no promises about the policy.",
   nothingAgainst: "The paper does not disagree with anything we heard.",
   onlyOneAgainst: "The paper disagrees with the one promise we heard.",

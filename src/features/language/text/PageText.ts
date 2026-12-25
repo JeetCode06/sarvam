@@ -1,11 +1,33 @@
 import type { Verdict } from "@/features/verdict/types";
+import type { ProblemName } from "@/shared/problems";
+
+/** The start page, up to the moment the verdicts arrive. */
+export interface StartText {
+  purpose: string;
+  invite: string;
+  record: string;
+  allowMicrophone: string;
+  secondsLeft: (seconds: number) => string;
+  stop: string;
+  typeInstead: string;
+  recordInstead: string;
+  typeLabel: string;
+  fillExample: string;
+  check: string;
+  listening: string;
+  comparing: string;
+  privacy: string;
+  madeUp: string;
+}
 
 /**
- * Every word on the results page, and the parts of the message to the agent
- * that never change. Each language has its own file.
+ * Every word the visitor reads, and the parts of the message to the agent that
+ * never change. Each language has its own file.
  */
-export interface ResultText {
+export interface PageText {
   language: string;
+  start: StartText;
+  problems: Record<ProblemName, string>;
   noPromises: string;
   nothingAgainst: string;
   onlyOneAgainst: string;

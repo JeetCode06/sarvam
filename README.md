@@ -20,7 +20,7 @@ A promise is dropped if its words are not in the transcript, and a contradiction
 
 ## Try to fool us
 
-The demo comes with a made-up policy. Play the agent, sell it in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type the pitch, or fill in one of the examples.
+The demo comes with a made-up policy. Play the agent, sell it in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type the pitch, or fill in the example. The whole site works in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada and English.
 
 ## Set up
 
@@ -49,15 +49,15 @@ The browser tests need a one-time `npx playwright install chromium`.
 
 ## Where things are
 
-| Folder                  | What is in it                                        |
-| ----------------------- | ---------------------------------------------------- |
-| `src/features/pitch`    | Recording, typing and sending the pitch              |
-| `src/features/verdict`  | The rules for each verdict, and the results screen   |
-| `src/features/language` | The words on the results page, one file per language |
-| `src/features/voice`    | What the voice says, and the player                  |
-| `src/features/message`  | The message to the agent                             |
-| `src/features/policy`   | How policy lines are shown                           |
-| `src/server`            | Request checks, errors and every Sarvam call         |
-| `fixtures`              | The made-up policy                                   |
+| Folder                  | What is in it                                      |
+| ----------------------- | -------------------------------------------------- |
+| `src/features/pitch`    | Recording, typing and sending the pitch            |
+| `src/features/verdict`  | The rules for each verdict, and the results screen |
+| `src/features/language` | Every word on the page, one file per language      |
+| `src/features/voice`    | What the voice says, and the player                |
+| `src/features/message`  | The message to the agent                           |
+| `src/features/policy`   | How policy lines are shown                         |
+| `src/server`            | Request checks, errors and every Sarvam call       |
+| `fixtures`              | The made-up policy                                 |
 
 The policy in this project is made up. This is not legal or financial advice.

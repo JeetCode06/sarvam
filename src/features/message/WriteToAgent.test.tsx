@@ -79,13 +79,11 @@ describe("WriteToAgent", () => {
   });
 
   it("shows what went wrong", async () => {
-    fetchMock.mockResolvedValue(
-      Response.json({ error: "Sarvam is busy" }, { status: 502 }),
-    );
+    fetchMock.mockResolvedValue(Response.json({ error: "" }, { status: 503 }));
     render(show());
 
     await press(bengali.write);
 
-    expect(screen.getByRole("alert").textContent).toBe("Sarvam is busy");
+    expect(screen.getByRole("alert").textContent).toBe(bengali.problems.busy);
   });
 });

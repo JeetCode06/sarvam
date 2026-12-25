@@ -1,26 +1,32 @@
-import { useState, type SubmitEvent } from "react";
+import type { SubmitEvent } from "react";
+import type { LanguageCode } from "@/features/language/languages";
+import { PAGE_TEXT } from "@/features/language/text";
 import { Button } from "@/shared/Button";
 import { EXAMPLE_PITCHES } from "./examples";
 import { MAX_TRANSCRIPT_LENGTH } from "./limits";
 
 interface TypePitchProps {
-  onTyped: (pitch: string) => void;
+  language: LanguageCode;
+  pitch: string;
+  onChange: (pitch: string) => void;
+  onSubmit: (pitch: string) => void;
 }
 
-export function TypePitch({ onTyped }: Readonly<TypePitchProps>) {
-  const [pitch, setPitch] = useState("");
+export function TypePitch(props: Readonly<TypePitchProps>) {
+  const { language, pitch, onChange, onSubmit } = props;
+  const { start: text } = PAGE_TEXT[language];
 
   function submit(event: SubmitEvent): void {
     event.preventDefault();
     if (pitch.trim()) {
-      onTyped(pitch.trim());
+      onSubmit(pitch.trim());
     }
   }
 
   return (
     <form onSubmit={submit} className="max-w-xl">
       <label htmlFor="pitch" className="text-lg">
-        What the agent says, in any Indian language or English
+        {text.typeLabel}
       </label>
       <textarea
         id="pitch"
@@ -28,26 +34,15 @@ export function TypePitch({ onTyped }: Readonly<TypePitchProps>) {
         rows={6}
         maxLength={MAX_TRANSCRIPT_LENGTH}
         value={pitch}
-        onChange={(event) => setPitch(event.target.value)}
+        onChange={(event) => onChange(event.target.value)}
         className="mt-2 mb-3 block w-full border-2 border-ink bg-paper p-4 text-xl text-ballpoint"
       />
-      <Examples onChoose={setPitch} />
-      <Button type="submit">Check this pitch</Button>
-    </form>
-  );
-}
-
-function Examples({
-  onChoose,
-}: Readonly<{ onChoose: (pitch: string) => void }>) {
-  return (
-    <div className="mb-5 flex flex-wrap items-baseline gap-x-5">
-      <span className="text-lg">Fill in an example:</span>
-      {EXAMPLE_PITCHES.map(({ language, text }) => (
-        <Button key={language} look="link" onClick={() => onChoose(text)}>
-          {language}
+      <div className="mb-5">
+        <Button look="link" onClick={() => onChange(EXAMPLE_PITCHES[language])}>
+          {text.fillExample}
         </Button>
-      ))}
-    </div>
+      </div>
+      <Button type="submit">{text.check}</Button>
+    </form>
   );
 }

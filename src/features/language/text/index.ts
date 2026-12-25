@@ -6,11 +6,11 @@ import { hindi } from "./hindi";
 import { kannada } from "./kannada";
 import { marathi } from "./marathi";
 import { punjabi } from "./punjabi";
-import type { ResultText } from "./ResultText";
+import type { PageText } from "./PageText";
 import { tamil } from "./tamil";
 import { telugu } from "./telugu";
 
-export const RESULT_TEXT: Record<LanguageCode, ResultText> = {
+export const PAGE_TEXT: Record<LanguageCode, PageText> = {
   "hi-IN": hindi,
   "bn-IN": bengali,
   "mr-IN": marathi,

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   closeMicrophone,
-  describeMicrophoneProblem,
+  microphoneProblem,
   openMicrophone,
 } from "./openMicrophone";
+import type { ProblemName } from "@/shared/problems";
 import { useCountdown } from "./useCountdown";
 
 type Status = "idle" | "asking" | "recording";
@@ -11,7 +12,7 @@ type Status = "idle" | "asking" | "recording";
 /** Records from the microphone and stops by itself when time runs out. */
 export function useRecorder(onRecorded: (recording: Blob) => void) {
   const [status, setStatus] = useState<Status>("idle");
-  const [problem, setProblem] = useState<string>();
+  const [problem, setProblem] = useState<ProblemName>();
   const recorder = useRef<MediaRecorder>(null);
   const hasLeft = useRef(false);
   const { secondsLeft, restart } = useCountdown(status === "recording");
@@ -55,7 +56,7 @@ export function useRecorder(onRecorded: (recording: Blob) => void) {
       setStatus("recording");
     } catch (error) {
       setStatus("idle");
-      setProblem(describeMicrophoneProblem(error));
+      setProblem(microphoneProblem(error));
     }
   }
 

@@ -1,31 +1,40 @@
-/** A failure whose message is written for the visitor. */
-export class VisitorError extends Error {}
+import type { ProblemName } from "./problems";
 
-const TOO_MANY_REQUESTS = 429;
+/** A failure the visitor can be told about, in their own language. */
+export class VisitorError extends Error {
+  constructor(readonly problem: ProblemName) {
+    super(problem);
+  }
+}
 
+const BAD_REQUEST = 400;
+
+const PROBLEMS: Record<number, ProblemName> = {
+  429: "tooManyTries",
+  503: "busy",
+};
+
+/** Asks our own server. "refused" says what a 400 means for this request. */
 export async function post<Reply>(
   path: string,
   body: BodyInit,
+  refused: ProblemName = "ours",
 ): Promise<Reply> {
   const response = await fetch(path, { method: "POST", body }).catch(() => {
-    throw new VisitorError(
-      "We could not reach the server. Check your internet connection.",
-    );
+    throw new VisitorError("offline");
   });
   // The host's own error pages are not JSON.
   const reply: unknown = await response.json().catch(() => null);
 
+  if (response.status === BAD_REQUEST) {
+    throw new VisitorError(refused);
+  }
   if (!response.ok || reply === null) {
-    throw new VisitorError(readError(reply, response.status));
+    throw new VisitorError(PROBLEMS[response.status] ?? "ours");
   }
   return reply as Reply;
 }
 
-function readError(reply: unknown, status: number): string {
-  if (reply && typeof reply === "object" && "error" in reply) {
-    return String(reply.error);
-  }
-  return status === TOO_MANY_REQUESTS
-    ? "That was a lot of tries. Wait a few minutes and try again."
-    : "Something went wrong on our side. Try again.";
+export function problemIn(error: unknown): ProblemName {
+  return error instanceof VisitorError ? error.problem : "ours";
 }

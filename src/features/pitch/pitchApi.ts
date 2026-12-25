@@ -7,6 +7,7 @@ export async function transcribe(wav: Blob): Promise<string> {
   const { transcript } = await post<{ transcript: string }>(
     "/api/transcribe",
     body,
+    "unreadable",
   );
   return transcript;
 }

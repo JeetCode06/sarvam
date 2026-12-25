@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { LANGUAGE_CODES, LANGUAGE_NAMES, type LanguageCode } from "./languages";
-import { RESULT_TEXT } from "./text";
+import { PAGE_TEXT } from "./text";
 
 interface LanguagePickerProps {
   language: LanguageCode;
@@ -15,7 +15,7 @@ export function LanguagePicker({
   return (
     <div className="flex items-center gap-3">
       <label htmlFor={id} className="text-lg">
-        {RESULT_TEXT[language].language}
+        {PAGE_TEXT[language].language}
       </label>
       <select
         id={id}

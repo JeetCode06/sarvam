@@ -48,6 +48,7 @@ export interface PolicyFact {
 
 export interface Policy {
   insurer: string;
+  isMadeUp?: boolean;
   planName: string;
   facts: PolicyFact[];
 }

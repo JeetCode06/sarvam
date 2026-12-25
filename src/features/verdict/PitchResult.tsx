@@ -1,9 +1,8 @@
-import { useState } from "react";
 import {
   guessLanguage,
   type LanguageCode,
 } from "@/features/language/languages";
-import { RESULT_TEXT } from "@/features/language/text";
+import { PAGE_TEXT } from "@/features/language/text";
 import { useMeanings } from "@/features/language/useMeanings";
 import { listOpenPromises } from "@/features/message/listOpenPromises";
 import { WriteToAgent } from "@/features/message/WriteToAgent";
@@ -17,34 +16,25 @@ interface PitchResultProps {
   transcript: string;
   checked: CheckedPromise[];
   policy: Policy;
+  language: LanguageCode;
+  onChooseLanguage: (language: LanguageCode) => void;
   onStartAgain: () => void;
 }
 
-/** Opens in the language of the pitch, which the listener must understand. */
 export function PitchResult(props: Readonly<PitchResultProps>) {
-  const { transcript, checked, policy } = props;
-  const pitchLanguage = guessLanguage(transcript);
-  const [language, setLanguage] = useState(pitchLanguage);
-  const { meaningsFor, load } = useMeanings(
+  const { transcript, checked, policy, language } = props;
+  const meanings = useMeanings(
     checked.map(({ promise }) => promise.meaningInEnglish),
-    pitchLanguage,
+    guessLanguage(transcript),
+    language,
   );
   const openPromises = listOpenPromises(checked);
 
-  function choose(chosen: LanguageCode): void {
-    setLanguage(chosen);
-    void load(chosen);
-  }
-
   return (
     <main lang={language}>
-      <ResultHeader {...props} language={language} onChooseLanguage={choose} />
+      <ResultHeader {...props} />
       {checked.length > 0 && (
-        <Comparison
-          checked={checked}
-          meanings={meaningsFor(language)}
-          language={language}
-        />
+        <Comparison checked={checked} meanings={meanings} language={language} />
       )}
       <Unmentioned
         facts={findUnmentioned(checked, policy)}
@@ -68,7 +58,7 @@ function Comparison({
   meanings,
   language,
 }: Readonly<ComparisonProps>) {
-  const text = RESULT_TEXT[language];
+  const text = PAGE_TEXT[language];
   return (
     <section>
       <h2 className="sr-only">{text.comparison}</h2>
@@ -103,7 +93,7 @@ function Unmentioned({ facts, language }: Readonly<UnmentionedProps>) {
   if (facts.length === 0) {
     return null;
   }
-  const text = RESULT_TEXT[language];
+  const text = PAGE_TEXT[language];
   return (
     <section className="grid border-t-2 border-ink lg:grid-cols-2">
       <div className="px-6 py-10 sm:px-12">
