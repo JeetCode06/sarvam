@@ -33,7 +33,7 @@ const client = createSarvamClient();
 async function saveVoice(language: LanguageCode): Promise<void> {
   const { text, audio } = await speakReport(
     client,
-    { language, report },
+    { language, style: "everyday", report },
     surakshaPlus,
   );
   await writeFile(`${FOLDER}/${language}.mp3`, Buffer.from(audio, "base64"));

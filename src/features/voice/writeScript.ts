@@ -1,6 +1,6 @@
-import { summarise } from "@/features/verdict/summarise";
 import type { Policy, Verdict } from "@/features/verdict/types";
 import { groupDigits } from "@/shared/groupDigits";
+import type { LanguageCode, SpeechStyle } from "./languages";
 
 export interface SpokenFinding {
   verdict: Verdict;
@@ -11,6 +11,12 @@ export interface SpokenFinding {
 export interface SpokenReport {
   findings: SpokenFinding[];
   unmentionedIds: string[];
+}
+
+export interface SpeakRequest {
+  language: LanguageCode;
+  style: SpeechStyle;
+  report: SpokenReport;
 }
 
 export interface SpokenSummary {
@@ -51,7 +57,19 @@ export function writeScript(report: SpokenReport, policy: Policy): string[] {
     ...report.unmentionedIds.map((id) => `Nobody told you this: ${read([id])}`),
   ].map(groupDigits);
 
-  return [summarise(report.findings), ...keepWhatFits(lines), CLOSING];
+  return [openWith(report.findings), ...keepWhatFits(lines), CLOSING];
+}
+
+/** Shorter than the heading on screen, so it translates into plain words. */
+function openWith(findings: SpokenFinding[]): string {
+  const against = findings.filter(({ verdict }) => verdict === "contradicts");
+  if (findings.length === 0) {
+    return "We heard no promises about the policy.";
+  }
+  if (against.length === 0) {
+    return "Nothing we heard goes against the policy.";
+  }
+  return `${against.length} of the ${findings.length} promises do not match the policy.`;
 }
 
 function keepWhatFits(lines: string[]): string[] {

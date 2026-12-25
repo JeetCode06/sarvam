@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { listOpenPromises } from "@/features/message/listOpenPromises";
+import { WriteToAgent } from "@/features/message/WriteToAgent";
 import { PolicyLine } from "@/features/policy/PolicyLine";
 import { guessLanguage } from "@/features/voice/languages";
 import { ListenToResult } from "@/features/voice/ListenToResult";
@@ -18,6 +20,8 @@ interface PitchResultProps {
 
 export function PitchResult(props: Readonly<PitchResultProps>) {
   const { transcript, checked, policy, onStartAgain } = props;
+  const [language, setLanguage] = useState(() => guessLanguage(transcript));
+  const openPromises = listOpenPromises(checked);
   const heading = useRef<HTMLHeadingElement>(null);
 
   // The button that was pressed is gone, so move the reader to the answer.
@@ -43,7 +47,8 @@ export function PitchResult(props: Readonly<PitchResultProps>) {
         <div className="mt-6">
           <ListenToResult
             report={toSpokenReport(checked, policy)}
-            firstLanguage={guessLanguage(transcript)}
+            language={language}
+            onChooseLanguage={setLanguage}
           />
         </div>
         <div className="mt-4">
@@ -54,6 +59,13 @@ export function PitchResult(props: Readonly<PitchResultProps>) {
       </header>
       {checked.length > 0 && <Comparison checked={checked} />}
       <Unmentioned facts={findUnmentioned(checked, policy)} />
+      {openPromises.length > 0 && (
+        <WriteToAgent
+          promises={openPromises}
+          language={language}
+          onChooseLanguage={setLanguage}
+        />
+      )}
     </main>
   );
 }

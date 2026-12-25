@@ -12,8 +12,9 @@ Built for the Sarvam Year-End Hackathon. Work in progress.
 2. **DeepSeek V4.1 Flash**, through Sarvam's Token Factory, lists each promise with the agent's exact words.
 3. Plain code compares the numbers, such as years and rupees.
 4. **Sarvam Prism** compares the wording, and double-checks the numbers. If Prism is below 90% probability, or the two checks disagree, the app says it is not sure.
-5. **Mayura** translates the result into the language the visitor picks. If the translation contains a number that the original does not, the app refuses to read it out.
+5. **Mayura** translates the result into the language the visitor picks, in everyday words or with fewer English ones. If the translation contains a number that the original does not, the app refuses to read it out.
 6. **Bulbul** reads it aloud, for people who cannot read the policy themselves.
+7. **Sarvam 105B** writes a polite message asking the agent to confirm his promises in writing. The app rejects a message that drops a promise, changes an amount, repeats itself or is in the wrong language, and the visitor sends it themselves.
 
 A promise is dropped if its words are not in the transcript, and a contradiction is only shown with the policy line behind it.
 
@@ -35,13 +36,14 @@ Put your key in `.env` before you start the app, then open http://localhost:3000
 
 ## Commands
 
-| Command              | What it does                                        |
-| -------------------- | --------------------------------------------------- |
-| `npm run check`      | Format, lint, types, tests and build                |
-| `npm run e2e`        | Full flow in a real browser, with a faked API       |
-| `npm run hello`      | One call to check that your API key works           |
-| `npm run lie-test`   | Checks real recordings, using live calls            |
-| `npm run speak-test` | Saves the voice in every language, using live calls |
+| Command                | What it does                                           |
+| ---------------------- | ------------------------------------------------------ |
+| `npm run check`        | Format, lint, types, tests and build                   |
+| `npm run e2e`          | Full flow in a real browser, with a faked API          |
+| `npm run hello`        | One call to check that your API key works              |
+| `npm run lie-test`     | Checks real recordings, using live calls               |
+| `npm run speak-test`   | Saves the voice in every language, using live calls    |
+| `npm run message-test` | Writes the message in every language, using live calls |
 
 The browser tests need a one-time `npx playwright install chromium`.
 
@@ -52,6 +54,7 @@ The browser tests need a one-time `npx playwright install chromium`.
 | `src/features/pitch`   | Recording, typing and sending the pitch            |
 | `src/features/verdict` | The rules for each verdict, and the results screen |
 | `src/features/voice`   | What the voice says, and the player                |
+| `src/features/message` | The message to the agent                           |
 | `src/features/policy`  | How policy lines are shown                         |
 | `src/server`           | Request checks, errors and every Sarvam call       |
 | `fixtures`             | The made-up policy                                 |

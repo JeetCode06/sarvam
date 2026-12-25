@@ -1,8 +1,10 @@
+import { toWesternDigits } from "@/shared/toWesternDigits";
+
 const LAKH = 100_000;
 const CRORE = 10_000_000;
 
 function numbersIn(text: string): number[] {
-  const found = text.match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
+  const found = toWesternDigits(text).match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
   return found.map((digits) => Number(digits.replaceAll(",", "")));
 }
 

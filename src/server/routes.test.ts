@@ -1,6 +1,7 @@
 import { SarvamAIError } from "sarvamai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as check } from "@/app/api/check/route";
+import { POST as writeMessage } from "@/app/api/message/route";
 import { POST as speak } from "@/app/api/speak/route";
 import { POST as transcribe } from "@/app/api/transcribe/route";
 import {
@@ -128,7 +129,9 @@ describe("POST /api/speak", () => {
   });
 
   it("translates the result and reads it aloud", async () => {
-    const response = await speak(speakRequest({ language: "bn-IN", report }));
+    const response = await speak(
+      speakRequest({ language: "bn-IN", style: "formal", report }),
+    );
 
     expect(await response.json()).toEqual({ text: "10 বছর", audio: "bXAz" });
     expect(sarvam.textToSpeech.convert).toHaveBeenCalledWith(
@@ -136,8 +139,16 @@ describe("POST /api/speak", () => {
     );
   });
 
+  it("asks Mayura for the style the visitor picked", async () => {
+    await speak(speakRequest({ language: "bn-IN", style: "formal", report }));
+
+    expect(sarvam.text.translate).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: "formal" }),
+    );
+  });
+
   it("does not translate English", async () => {
-    await speak(speakRequest({ language: "en-IN", report }));
+    await speak(speakRequest({ language: "en-IN", style: "everyday", report }));
 
     expect(sarvam.text.translate).not.toHaveBeenCalled();
   });
@@ -145,7 +156,9 @@ describe("POST /api/speak", () => {
   it("stays silent when the translation changes a number", async () => {
     sarvam.text.translate.mockResolvedValue({ translated_text: "7 বছর" });
 
-    const response = await speak(speakRequest({ language: "bn-IN", report }));
+    const response = await speak(
+      speakRequest({ language: "bn-IN", style: "formal", report }),
+    );
 
     expect(response.status).toBe(500);
     expect(sarvam.textToSpeech.convert).not.toHaveBeenCalled();
@@ -154,18 +167,22 @@ describe("POST /api/speak", () => {
   it("reports a reply with no audio", async () => {
     sarvam.textToSpeech.convert.mockResolvedValue({ audios: [] });
 
-    const response = await speak(speakRequest({ language: "bn-IN", report }));
+    const response = await speak(
+      speakRequest({ language: "bn-IN", style: "formal", report }),
+    );
 
     expect(response.status).toBe(500);
   });
 
   it.each([
-    ["an unknown language", { language: "fr-FR", report }],
-    ["no report", { language: "hi-IN" }],
+    ["an unknown language", { language: "fr-FR", style: "formal", report }],
+    ["no report", { language: "hi-IN", style: "formal" }],
+    ["an unknown style", { language: "hi-IN", style: "rude", report }],
     [
       "a very long promise",
       {
         language: "hi-IN",
+        style: "formal",
         report: {
           ...report,
           findings: [
@@ -177,5 +194,45 @@ describe("POST /api/speak", () => {
   ])("refuses %s without calling Sarvam", async (_, body) => {
     expect((await speak(speakRequest(body))).status).toBe(400);
     expect(sarvam.text.translate).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/message", () => {
+  const GOOD = "নমস্কার।\n1. একবার ₹1,00,000\nলিখে দিন।";
+  const promises = [
+    { quote: "একবার ₹1,00,000", meaningInEnglish: "You pay ₹1,00,000 once." },
+  ];
+  const ask = (body: object = { language: "bn-IN", promises }) =>
+    writeMessage(textRequest(JSON.stringify(body)));
+  const reply = (content: string | null) => ({
+    choices: [{ message: { content } }],
+  });
+
+  it("returns the message", async () => {
+    sarvam.chat.completionsV2.mockResolvedValue(reply(GOOD));
+
+    expect(await (await ask()).json()).toEqual({ message: GOOD });
+  });
+
+  it("asks again when the first message has a wrong amount", async () => {
+    sarvam.chat.completionsV2
+      .mockResolvedValueOnce(reply("1. ₹10,000"))
+      .mockResolvedValueOnce(reply(GOOD));
+
+    expect(await (await ask()).json()).toEqual({ message: GOOD });
+  });
+
+  it("gives up after three bad messages", async () => {
+    sarvam.chat.completionsV2.mockResolvedValue(reply(null));
+
+    expect((await ask()).status).toBe(500);
+    expect(sarvam.chat.completionsV2).toHaveBeenCalledTimes(3);
+  });
+
+  it("refuses an empty list without calling Sarvam", async () => {
+    const response = await ask({ language: "bn-IN", promises: [] });
+
+    expect(response.status).toBe(400);
+    expect(sarvam.chat.completionsV2).not.toHaveBeenCalled();
   });
 });

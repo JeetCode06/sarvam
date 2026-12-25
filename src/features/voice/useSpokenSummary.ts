@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { post, VisitorError } from "@/shared/post";
-import type { LanguageCode } from "./languages";
+import type { LanguageCode, SpeechStyle } from "./languages";
 import type { SpokenReport, SpokenSummary } from "./writeScript";
 
 type Voice =
   | { name: "idle"; problem?: string }
   | { name: "loading" }
-  | ({ name: "ready"; language: LanguageCode } & SpokenSummary);
+  | ({
+      name: "ready";
+      language: LanguageCode;
+      style: SpeechStyle;
+    } & SpokenSummary);
 
 const UNKNOWN_PROBLEM = "We could not read this aloud. Try again.";
 
@@ -14,14 +18,17 @@ const UNKNOWN_PROBLEM = "We could not read this aloud. Try again.";
 export function useSpokenSummary(report: SpokenReport) {
   const [voice, setVoice] = useState<Voice>({ name: "idle" });
 
-  async function speak(language: LanguageCode): Promise<void> {
+  async function speak(
+    language: LanguageCode,
+    style: SpeechStyle,
+  ): Promise<void> {
     setVoice({ name: "loading" });
     try {
       const summary = await post<SpokenSummary>(
         "/api/speak",
-        JSON.stringify({ language, report }),
+        JSON.stringify({ language, style, report }),
       );
-      setVoice({ name: "ready", language, ...summary });
+      setVoice({ name: "ready", language, style, ...summary });
     } catch (error) {
       const problem =
         error instanceof VisitorError ? error.message : UNKNOWN_PROBLEM;
@@ -29,5 +36,5 @@ export function useSpokenSummary(report: SpokenReport) {
     }
   }
 
-  return { voice, speak, clear: () => setVoice({ name: "idle" }) };
+  return { voice, speak };
 }

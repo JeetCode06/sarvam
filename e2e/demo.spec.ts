@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { CHECKED, SPOKEN_TEXT, TRANSCRIPT } from "./checkedPitch";
+import { CHECKED, MESSAGE, SPOKEN_TEXT, TRANSCRIPT } from "./checkedPitch";
 
 /** Our own API is faked, so these tests cost nothing to run. */
 async function fakeApi(page: Page): Promise<{ audio: () => Buffer | null }> {
@@ -14,6 +14,9 @@ async function fakeApi(page: Page): Promise<{ audio: () => Buffer | null }> {
   );
   await page.route("**/api/speak", (route) =>
     route.fulfill({ json: { text: SPOKEN_TEXT, audio: "" } }),
+  );
+  await page.route("**/api/message", (route) =>
+    route.fulfill({ json: { message: MESSAGE } }),
   );
   return { audio: () => audio };
 }
@@ -77,6 +80,25 @@ test("reads the result aloud in the language of the pitch", async ({
   await expect(page.getByLabel("The result, read aloud")).toBeVisible();
   await page.getByText("Read what it says").click();
   await expect(page.getByText(SPOKEN_TEXT)).toBeVisible();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+});
+
+test("writes a message and opens it in WhatsApp", async ({ page }) => {
+  await fakeApi(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Type it instead" }).click();
+  await page.getByRole("button", { name: "Bengali" }).click();
+  await page.getByRole("button", { name: "Check this pitch" }).click();
+  await page.getByRole("button", { name: "Write the message" }).click();
+
+  await expect(page.getByRole("textbox")).toHaveValue(MESSAGE);
+  await expect(
+    page.getByRole("link", { name: "Open in WhatsApp" }),
+  ).toHaveAttribute(
+    "href",
+    `https://wa.me/?text=${encodeURIComponent(MESSAGE)}`,
+  );
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 });

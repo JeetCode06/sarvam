@@ -1,21 +1,32 @@
-import type { SarvamAIClient } from "sarvamai";
+import type { SarvamAI, SarvamAIClient } from "sarvamai";
 import { changesNumbers } from "@/features/voice/changesNumbers";
-import type { LanguageCode } from "@/features/voice/languages";
+import type { LanguageCode, SpeechStyle } from "@/features/voice/languages";
 
 /** The most Mayura accepts in one request. */
 const MAX_CHARACTERS = 1000;
 
+/** Mayura's more casual modes leave too many words in English. */
+const MODES: Record<SpeechStyle, SarvamAI.TranslateMode> = {
+  everyday: "classic-colloquial",
+  formal: "formal",
+};
+
+interface Target {
+  language: LanguageCode;
+  style: SpeechStyle;
+}
+
 export async function translateLines(
   client: Pick<SarvamAIClient, "text">,
   lines: string[],
-  language: LanguageCode,
+  target: Target,
 ): Promise<string> {
-  if (language === "en-IN") {
+  if (target.language === "en-IN") {
     return lines.join(" ");
   }
 
   const translated = await Promise.all(
-    packLines(lines).map((text) => translate(client, text, language)),
+    packLines(lines).map((text) => translate(client, text, target)),
   );
   return translated.join(" ");
 }
@@ -23,14 +34,14 @@ export async function translateLines(
 async function translate(
   client: Pick<SarvamAIClient, "text">,
   input: string,
-  language: LanguageCode,
+  { language, style }: Target,
 ): Promise<string> {
   const { translated_text } = await client.text.translate({
     input,
     source_language_code: "en-IN",
     target_language_code: language,
     model: "mayura:v1",
-    mode: "modern-colloquial",
+    mode: MODES[style],
   });
   if (changesNumbers(input, translated_text)) {
     throw new Error(`Mayura changed a number: ${translated_text}`);

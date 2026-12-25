@@ -15,6 +15,7 @@ describe("changesNumbers", () => {
 
   it.each([
     ["different years", "7 साल, ₹1,00,000"],
+    ["a wrong number in Bengali digits", "৭ বছর"],
     ["a lost zero", "10 साल, ₹10,000"],
   ])("catches %s", (_, translated) => {
     expect(changesNumbers(ORIGINAL, translated)).toBe(true);

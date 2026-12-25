@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { translateLines } from "./translateLines";
 
+const HINDI = { language: "hi-IN", style: "everyday" } as const;
+
 const echoClient = () => {
   const translate = vi.fn(({ input }: { input: string }) =>
     Promise.resolve({ translated_text: input }),
@@ -12,7 +14,7 @@ describe("translateLines", () => {
   it("sends short lines in one request", async () => {
     const { client, translate } = echoClient();
 
-    expect(await translateLines(client, ["One.", "Two."], "hi-IN")).toBe(
+    expect(await translateLines(client, ["One.", "Two."], HINDI)).toBe(
       "One. Two.",
     );
     expect(translate).toHaveBeenCalledTimes(1);
@@ -22,7 +24,7 @@ describe("translateLines", () => {
     const { client, translate } = echoClient();
     const lines = ["a", "b", "c"].map((letter) => letter.repeat(600));
 
-    expect(await translateLines(client, lines, "hi-IN")).toBe(lines.join(" "));
+    expect(await translateLines(client, lines, HINDI)).toBe(lines.join(" "));
     expect(translate).toHaveBeenCalledTimes(3);
   });
 });

@@ -1,78 +1,68 @@
-import { useState } from "react";
 import { Button } from "@/shared/Button";
 import { Problem } from "@/shared/Problem";
-import { LANGUAGE_CODES, LANGUAGE_NAMES, type LanguageCode } from "./languages";
+import { LanguagePicker } from "./LanguagePicker";
+import type { LanguageCode, SpeechStyle } from "./languages";
 import { useSpokenSummary } from "./useSpokenSummary";
 import type { SpokenReport } from "./writeScript";
 
 interface ListenToResultProps {
   report: SpokenReport;
-  firstLanguage: LanguageCode;
+  language: LanguageCode;
+  onChooseLanguage: (language: LanguageCode) => void;
 }
 
-export function ListenToResult({
-  report,
-  firstLanguage,
-}: Readonly<ListenToResultProps>) {
-  const [language, setLanguage] = useState(firstLanguage);
-  const { voice, speak, clear } = useSpokenSummary(report);
+export function ListenToResult(props: Readonly<ListenToResultProps>) {
+  const { report, language, onChooseLanguage } = props;
+  const { voice, speak } = useSpokenSummary(report);
   const isLoading = voice.name === "loading";
-
-  function choose(chosen: LanguageCode): void {
-    setLanguage(chosen);
-    clear();
-  }
 
   return (
     <section aria-label="Hear the result" className="max-w-xl">
       <div className="flex flex-wrap items-end gap-4">
         <LanguagePicker
+          label="Hear this in"
           language={language}
-          onChoose={choose}
-          isDisabled={isLoading}
+          onChoose={onChooseLanguage}
         />
-        <Button onClick={() => speak(language)} disabled={isLoading}>
+        <Button
+          onClick={() => speak(language, "everyday")}
+          disabled={isLoading}
+        >
           {isLoading ? "Preparing the voice" : "Listen"}
         </Button>
       </div>
-      {voice.name === "ready" && (
-        <Player audio={voice.audio} text={voice.text} lang={voice.language} />
+      {voice.name === "ready" && voice.language === language && (
+        <>
+          <Player audio={voice.audio} text={voice.text} lang={language} />
+          {language !== "en-IN" && (
+            <StyleSwitch
+              style={voice.style}
+              onSwitch={(style) => speak(language, style)}
+            />
+          )}
+        </>
       )}
       <Problem message={voice.name === "idle" ? voice.problem : undefined} />
     </section>
   );
 }
 
-interface LanguagePickerProps {
-  language: LanguageCode;
-  onChoose: (language: LanguageCode) => void;
-  isDisabled: boolean;
+interface StyleSwitchProps {
+  style: SpeechStyle;
+  onSwitch: (style: SpeechStyle) => void;
 }
 
-function LanguagePicker({
-  language,
-  onChoose,
-  isDisabled,
-}: Readonly<LanguagePickerProps>) {
+function StyleSwitch({ style, onSwitch }: Readonly<StyleSwitchProps>) {
+  const isFormal = style === "formal";
   return (
-    <div>
-      <label htmlFor="voice-language" className="block text-lg">
-        Hear this in
-      </label>
-      <select
-        id="voice-language"
-        value={language}
-        disabled={isDisabled}
-        onChange={({ target }) => onChoose(target.value as LanguageCode)}
-        className="mt-1 h-15 border-2 border-ink bg-paper px-3 text-xl"
-      >
-        {LANGUAGE_CODES.map((code) => (
-          <option key={code} value={code}>
-            {LANGUAGE_NAMES[code]}
-          </option>
-        ))}
-      </select>
-    </div>
+    <Button
+      look="link"
+      onClick={() => onSwitch(isFormal ? "everyday" : "formal")}
+    >
+      {isFormal
+        ? "Hear it in everyday words"
+        : "Hard to follow? Hear it with fewer English words"}
+    </Button>
   );
 }
 

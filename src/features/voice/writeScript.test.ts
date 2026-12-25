@@ -21,7 +21,7 @@ describe("writeScript", () => {
     const script = scriptFor([CHECKUP, PAY_ONCE], ["lock_in"]);
 
     expect(script).toEqual([
-      "The paper disagrees with 1 of 2 promises.",
+      "1 of the 2 promises do not match the policy.",
       "You were told: You pay 1,00,000 rupees only once. But the policy says: Premiums must be paid every year for 10 years.",
       "You were told: You get a free health checkup. The policy never mentions this.",
       "Nobody told you this: Money cannot be withdrawn during the first 5 years.",
@@ -36,7 +36,14 @@ describe("writeScript", () => {
   });
 
   it("does not read out promises that match", () => {
-    expect(scriptFor([{ ...CHECKUP, verdict: "matches" }])).toHaveLength(2);
+    const script = scriptFor([{ ...CHECKUP, verdict: "matches" }]);
+
+    expect(script).toHaveLength(2);
+    expect(script[0]).toBe("Nothing we heard goes against the policy.");
+  });
+
+  it("says so when there were no promises", () => {
+    expect(scriptFor([])[0]).toBe("We heard no promises about the policy.");
   });
 
   it("says so when it leaves something out", () => {

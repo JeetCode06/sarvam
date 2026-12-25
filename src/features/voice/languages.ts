@@ -12,6 +12,14 @@ export const LANGUAGE_CODES = [
 
 export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 
+/**
+ * Everyday speech mixes in English words such as "policy" and "sign". Formal
+ * speech avoids them, for people who do not know the English ones.
+ */
+export const SPEECH_STYLES = ["everyday", "formal"] as const;
+
+export type SpeechStyle = (typeof SPEECH_STYLES)[number];
+
 /** Each language is listed in its own script, for people who read only that. */
 export const LANGUAGE_NAMES: Record<LanguageCode, string> = {
   "hi-IN": "हिन्दी (Hindi)",
