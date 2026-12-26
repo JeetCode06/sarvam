@@ -2,7 +2,6 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { bengali } from "@/features/language/text/bengali";
 import { LANGUAGE_CODES } from "@/features/language/languages";
-import { PAGE_TEXT } from "@/features/language/text";
 import { english } from "@/features/language/text/english";
 import { tamil } from "@/features/language/text/tamil";
 import { CHECKED, MESSAGE, SPOKEN_TEXT, TRANSCRIPT } from "./checkedPitch";
@@ -32,7 +31,7 @@ async function checkBengaliExample(page: Page): Promise<void> {
   await page.getByRole("combobox").selectOption("bn-IN");
   await page.getByRole("button", { name: start.typeInstead }).click();
   await page.getByRole("button", { name: start.fillExample }).click();
-  await page.getByRole("button", { name: start.check }).click();
+  await page.getByRole("button", { name: start.check, exact: true }).click();
 }
 
 async function expectAccessible(page: Page): Promise<void> {
@@ -51,25 +50,25 @@ test("records a pitch, sends it as WAV and shows every verdict", async ({
   page,
 }) => {
   const { audio } = await fakeApi(page);
-  await page.goto("/");
+  await page.goto("/#demo");
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 
-  await page.getByRole("button", { name: "Record your pitch" }).click();
+  await page.getByRole("button", { name: english.start.record }).click();
   await expect(page.getByText(/2[0-7] seconds left/)).toBeVisible();
   await expectAccessible(page);
   await page.getByRole("button", { name: "Stop and check" }).click();
 
   const result = page.getByRole("heading", { level: 1 });
-  await expect(result).toHaveText(bengali.against(1, 4));
+  await expect(result).toHaveText(english.against(1, 4));
   await expect(result).toBeFocused();
   expect(audio()?.includes("RIFF")).toBe(true);
   expect(audio()?.includes("Content-Type: audio/wav")).toBe(true);
 
   await expectAccessible(page);
-  await page.getByRole("combobox").selectOption("en-IN");
-  await expect(result).toHaveText(english.against(1, 4));
-  for (const label of Object.values(english.verdicts)) {
+  await page.getByRole("combobox").selectOption("bn-IN");
+  await expect(result).toHaveText(bengali.against(1, 4));
+  for (const label of Object.values(bengali.verdicts)) {
     await expect(
       page.getByRole("heading", { level: 3, name: label }),
     ).toBeVisible();
@@ -82,7 +81,7 @@ test("reads the result aloud in the language of the pitch", async ({
   page,
 }) => {
   await fakeApi(page);
-  await page.goto("/");
+  await page.goto("/#demo");
   await checkBengaliExample(page);
 
   await expect(page.getByRole("combobox")).toHaveValue("bn-IN");
@@ -96,7 +95,7 @@ test("reads the result aloud in the language of the pitch", async ({
 
 test("writes a message and opens it in WhatsApp", async ({ page }) => {
   await fakeApi(page);
-  await page.goto("/");
+  await page.goto("/#demo");
   await checkBengaliExample(page);
   await page.getByRole("button", { name: bengali.write }).click();
 
@@ -113,14 +112,16 @@ test("writes a message and opens it in WhatsApp", async ({ page }) => {
 
 test("checks a typed example using only the keyboard", async ({ page }) => {
   await fakeApi(page);
-  await page.goto("/");
+  await page.goto("/#demo");
 
-  await page.getByRole("button", { name: "Type it instead" }).focus();
+  await page.getByRole("button", { name: english.start.typeInstead }).focus();
   await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "Fill in an example" }).focus();
+  await page.getByRole("button", { name: english.start.fillExample }).focus();
   await page.keyboard.press("Enter");
   await expectAccessible(page);
-  await page.getByRole("button", { name: "Check this pitch" }).focus();
+  await page
+    .getByRole("button", { name: english.start.check, exact: true })
+    .focus();
   await page.keyboard.press("Enter");
 
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
@@ -130,9 +131,9 @@ test("explains what to do when the server refuses", async ({ page }) => {
   await page.route("**/api/transcribe", (route) =>
     route.fulfill({ status: 429, body: "Too many requests" }),
   );
-  await page.goto("/");
+  await page.goto("/#demo");
 
-  await page.getByRole("button", { name: "Record your pitch" }).click();
+  await page.getByRole("button", { name: english.start.record }).click();
   await expect(page.getByText(/2[0-7] seconds left/)).toBeVisible();
   await page.getByRole("button", { name: "Stop and check" }).click();
 
@@ -140,11 +141,11 @@ test("explains what to do when the server refuses", async ({ page }) => {
     page.getByRole("alert").filter({ hasText: "That was a lot of tries" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Record your pitch" }),
+    page.getByRole("button", { name: english.start.record }),
   ).toBeEnabled();
 });
 
-test("checks an uploaded conversation", async ({ page }) => {
+test("checks the call in the demo", async ({ page }) => {
   const question = "এতে risk নেই তো?";
   await fakeApi(page);
   await page.route("**/api/call", (route) =>
@@ -157,18 +158,21 @@ test("checks an uploaded conversation", async ({ page }) => {
       },
     }),
   );
-  await page.goto("/");
+  await page.route("**/demo-call.mp3", (route) =>
+    route.fulfill({ path: "e2e/tone.wav" }),
+  );
+  await page.goto("/#demo");
 
-  await page.getByLabel(english.call.choose).setInputFiles("e2e/tone.wav");
+  await page.getByRole("button", { name: english.demo.check }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    bengali.against(1, 4),
+    english.against(1, 4),
   );
   await expect(page.getByText(question).last()).toBeVisible();
-  await page.getByText(bengali.readTranscript).click();
+  await page.getByText(english.readTranscript).click();
   await expect(page.getByRole("term")).toHaveText([
-    bengali.call.customer,
-    bengali.call.agent,
+    english.call.customer,
+    english.call.agent,
   ]);
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
@@ -188,7 +192,13 @@ test("uses the visitor's own policy", async ({ page }) => {
       },
     }),
   );
+  await page.route("**/api/call", (route) =>
+    route.fulfill({ json: { turns: [{ isAgent: true, text: TRANSCRIPT }] } }),
+  );
   await page.goto("/");
+  await expectAccessible(page);
+  await page.getByRole("link", { name: english.choices.own.open }).click();
+  await expectAccessible(page);
 
   await page
     .getByLabel(english.upload.choose)
@@ -199,19 +209,28 @@ test("uses the visitor's own policy", async ({ page }) => {
   await expect(page.getByText(english.upload.compare)).toBeVisible();
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
+
+  await page.getByLabel(english.call.choose).setInputFiles("e2e/tone.wav");
+  const result = page.getByRole("heading", { level: 1 });
+  await expect(result).toHaveText(bengali.against(1, 4));
+  await page.getByRole("link", { name: bengali.modes.demo }).click();
+  await expect(result).toHaveText(english.demo.title);
+  await page.goBack();
+  await expect(result).toHaveText(bengali.against(1, 4));
 });
 
-test("fits every language on the start page", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Type it instead" }).click();
+for (const address of ["/", "/#demo", "/#own"]) {
+  test(`fits every language on ${address}`, async ({ page }) => {
+    await page.goto(address);
 
-  for (const code of LANGUAGE_CODES) {
-    await page.getByRole("combobox").selectOption(code);
-    await expect(page.getByText(PAGE_TEXT[code].start.privacy)).toBeVisible();
-    await expectAccessible(page);
-    await expectNoSidewaysScroll(page);
-  }
-});
+    for (const code of LANGUAGE_CODES) {
+      await page.getByRole("combobox").selectOption(code);
+      await expect(page.locator(`[lang="${code}"]`).first()).toBeVisible();
+      await expectAccessible(page);
+      await expectNoSidewaysScroll(page);
+    }
+  });
+}
 
 test.describe("on a Tamil phone", () => {
   test.use({ locale: "ta-IN" });

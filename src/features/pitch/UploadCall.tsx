@@ -11,7 +11,7 @@ interface UploadCallProps {
 export function UploadCall({ language, onPick }: Readonly<UploadCallProps>) {
   const { call } = PAGE_TEXT[language];
   return (
-    <section className="mt-10 max-w-md">
+    <section className="mt-4 max-w-md">
       <h2 className="text-2xl font-semibold">{call.title}</h2>
       <p className="mt-2 text-lg">{call.help}</p>
       {/* Phones save recordings as audio or as video without a picture. */}

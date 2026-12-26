@@ -7,7 +7,7 @@ export const english: PageText = {
       "“Give it to me in writing.” Check what an insurance agent says against what the policy says.",
     invite:
       "Try to fool us. Play the agent, sell this policy in under 30 seconds, and slip in a lie or two.",
-    record: "Record your pitch",
+    record: "Speak and record",
     allowMicrophone: "Allow the microphone",
     secondsLeft: (seconds) => `Recording. ${seconds} seconds left.`,
     stop: "Stop and check",
@@ -15,12 +15,36 @@ export const english: PageText = {
     recordInstead: "Record it instead",
     typeLabel: "What the agent says, in any Indian language or English",
     fillExample: "Fill in an example",
-    check: "Check this pitch",
+    check: "Check this",
     listening: "Writing down what you said",
     comparing: "Comparing it with the policy",
     privacy:
-      "Your pitch is sent to Sarvam to be transcribed and checked. This site does not store it. This is not legal or financial advice.",
+      "What you give us is sent to Sarvam to be transcribed and checked. This site does not store it. This is not legal or financial advice.",
     madeUp: "made up",
+  },
+  modes: { demo: "Demo", own: "Your own policy" },
+  choices: {
+    demo: {
+      title: "See the demo",
+      help: "A made-up policy and a sales call are ready. Listen, read, and see what we catch.",
+      open: "Open the demo",
+    },
+    own: {
+      title: "Check your own policy",
+      help: "Upload your policy, then a recording of the agent. You can also say or type what the agent told you.",
+      open: "Use my own policy",
+    },
+  },
+  demo: {
+    title: "A sales call, ready to check",
+    help: "The agent is selling the policy on this page. Listen first, then let us check what he said.",
+    call: "The sales call",
+    check: "Check this call",
+    readPolicy: "Read the full policy (PDF)",
+  },
+  own: {
+    title: "What did the agent say?",
+    policyFirst: "Add your policy first. Then tell us what the agent said.",
   },
   call: {
     title: "Have a recording of the agent?",
@@ -38,7 +62,6 @@ export const english: PageText = {
     choose: "Choose a PDF or photos",
     reading: "Reading your policy",
     compare: "This is what we read. Compare it with your paper.",
-    sample: "Go back to the example policy",
     download: "No policy at hand? Download a sample",
   },
   policyLines: {
@@ -99,7 +122,7 @@ export const english: PageText = {
   against: (count, total) =>
     `The paper disagrees with ${count} of ${total} promises.`,
   readTranscript: "Read everything we heard",
-  tryAnother: "Try another pitch",
+  tryAnother: "Check something else",
   comparison: "Each promise next to the policy",
   agentSaid: "The agent said",
   paperSays: "The paper says",

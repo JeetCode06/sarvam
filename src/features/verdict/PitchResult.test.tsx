@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bengali } from "@/features/language/text/bengali";
 import { english } from "@/features/language/text/english";
 import { tamil } from "@/features/language/text/tamil";
+import { LanguagePicker } from "@/features/language/LanguagePicker";
 import type { LanguageCode } from "@/features/language/languages";
 import { agentAlone } from "@/features/pitch/turns";
 import { PitchResult } from "./PitchResult";
@@ -42,19 +43,22 @@ const CHECKED: CheckedPromise[] = [
 function Result({ openIn }: Readonly<{ openIn: LanguageCode }>) {
   const [language, setLanguage] = useState(openIn);
   return (
-    <PitchResult
-      turns={agentAlone("শুধু একবার premium দেবেন")}
-      checked={CHECKED}
-      terms={SURAKSHA_TERMS}
-      language={language}
-      onChooseLanguage={setLanguage}
-      onStartAgain={vi.fn()}
-    />
+    <div lang={language}>
+      <LanguagePicker language={language} onChoose={setLanguage} />
+      <PitchResult
+        turns={agentAlone("শুধু একবার premium দেবেন")}
+        checked={CHECKED}
+        terms={SURAKSHA_TERMS}
+        language={language}
+        onStartAgain={vi.fn()}
+      />
+    </div>
   );
 }
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("scrollTo", vi.fn());
   fetchMock.mockReset();
 });
 
@@ -67,7 +71,6 @@ describe("PitchResult", () => {
   it("shows no English to a reader of the pitch's language", () => {
     render(<Result openIn="bn-IN" />);
 
-    expect(screen.getByRole("main").lang).toBe("bn-IN");
     expect(screen.getByText(bengali.verdicts.contradicts)).toBeDefined();
     expect(screen.getByText(/10 বছর ধরে/)).toBeDefined();
     expect(screen.queryByText(MEANING)).toBeNull();
@@ -84,7 +87,6 @@ describe("PitchResult", () => {
         checked={CHECKED}
         terms={SURAKSHA_TERMS}
         language="bn-IN"
-        onChooseLanguage={vi.fn()}
         onStartAgain={vi.fn()}
       />,
     );

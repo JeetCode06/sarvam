@@ -9,17 +9,17 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { english } from "@/features/language/text/english";
-import { installFakeMicrophone } from "./fakeMicrophone";
+import { installFakeMicrophone } from "@/features/pitch/fakeMicrophone";
 import {
   MAX_CALL_FILE_BYTES,
   MAX_CALL_MINUTES,
   MAX_PITCH_SECONDS,
-} from "./limits";
-import { PitchDemo } from "./PitchDemo";
-import type { Turn } from "./turns";
-import { SAMPLE_RATE } from "./wav";
+} from "@/features/pitch/limits";
+import { Home } from "./Home";
+import type { Turn } from "@/features/pitch/turns";
+import { SAMPLE_RATE } from "@/features/pitch/wav";
 
-const { call, problems } = english;
+const { call, demo, problems, upload: policy } = english;
 const TURNS: Turn[] = [
   { isAgent: false, text: "Is it guaranteed?" },
   { isAgent: true, text: "Yes, of course." },
@@ -31,18 +31,28 @@ const speech = (seconds: number) =>
   new Float32Array(seconds * SAMPLE_RATE).fill(0.5);
 const recording = () => new File(["audio"], "call.m4a", { type: "audio/mp4" });
 
-async function upload(file = recording()): Promise<void> {
-  render(<PitchDemo example={SURAKSHA_TERMS} />);
-  await act(async () =>
-    fireEvent.change(screen.getByLabelText(call.choose), {
+const pick = (label: string, file: File) =>
+  act(async () =>
+    fireEvent.change(screen.getByLabelText(label), {
       target: { files: [file] },
     }),
   );
+
+/** A policy has to be there before a recording can be checked. */
+async function upload(file = recording()): Promise<void> {
+  window.location.hash = "own";
+  render(<Home demoTerms={SURAKSHA_TERMS} />);
+  const pdf = new File(["pdf"], "a.pdf", { type: "application/pdf" });
+  await pick(policy.choose, pdf);
+  fetchMock.mockClear();
+  await pick(call.choose, file);
 }
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("scrollTo", vi.fn());
   fetchMock.mockReset();
+  fetchMock.mockResolvedValueOnce(reply({ terms: SURAKSHA_TERMS }));
   installFakeMicrophone(speech(MAX_PITCH_SECONDS + 5));
 });
 
@@ -74,7 +84,7 @@ describe("uploading a recorded conversation", () => {
     fetchMock.mockReturnValueOnce(new Promise(() => undefined));
 
     await upload();
-    expect(screen.getByRole("status").textContent).toBe(call.sorting);
+    expect(screen.getByText(call.sorting)).toBeDefined();
 
     await act(async () => heard.resolve(reply({ turns: TURNS })));
     expect(screen.getByText("Is it guaranteed?")).toBeDefined();
@@ -117,10 +127,55 @@ describe("uploading a recorded conversation", () => {
     [reply({ error: "" }, 429), problems.tooManyTries],
     [reply({ error: "" }, 500), problems.ours],
   ])("explains what went wrong, case %#", async (response, message) => {
-    fetchMock.mockResolvedValue(response);
+    fetchMock.mockResolvedValueOnce(response);
 
     await upload();
 
     expect(screen.getByText(message)).toBeDefined();
+  });
+});
+
+describe("the call in the demo", () => {
+  async function checkDemoCall(): Promise<void> {
+    window.location.hash = "demo";
+    render(<Home demoTerms={SURAKSHA_TERMS} />);
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: demo.check })),
+    );
+  }
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it("is checked like any other call", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("audio"));
+    fetchMock.mockResolvedValueOnce(reply({ turns: TURNS }));
+    fetchMock.mockResolvedValueOnce(reply({ checked: [] }));
+
+    await checkDemoCall();
+
+    expect(fetchMock.mock.calls.map(([path]) => path)).toEqual([
+      "/demo-call.mp3",
+      "/api/call",
+      "/api/check",
+    ]);
+    expect(screen.getByText("Yes, of course.")).toBeDefined();
+  });
+
+  it("says so when the visitor is offline", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await checkDemoCall();
+
+    expect(screen.getByText(problems.offline)).toBeDefined();
+  });
+
+  it("says so when the file cannot be fetched", async () => {
+    fetchMock.mockResolvedValue(new Response("", { status: 404 }));
+
+    await checkDemoCall();
+
+    expect(screen.getByText(problems.offline)).toBeDefined();
   });
 });

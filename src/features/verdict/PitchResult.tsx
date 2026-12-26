@@ -21,7 +21,6 @@ interface PitchResultProps {
   checked: CheckedPromise[];
   terms: PolicyTerms;
   language: LanguageCode;
-  onChooseLanguage: (language: LanguageCode) => void;
   onStartAgain: () => void;
 }
 
@@ -36,7 +35,7 @@ export function PitchResult(props: Readonly<PitchResultProps>) {
   const openPromises = listOpenPromises(checked);
 
   return (
-    <main lang={language}>
+    <main>
       <ResultHeader {...props} policy={policy} />
       {checked.length > 0 && (
         <Comparison

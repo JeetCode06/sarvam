@@ -4,11 +4,11 @@
 
 Insurance agents make spoken promises that the policy does not keep. This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in the policy. It also lists the policy lines the agent left out, and shows the result and reads it aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada or English.
 
-Built for the Sarvam Year-End Hackathon. Work in progress.
+Live at https://sarvam-two.vercel.app. Built for the Sarvam Year-End Hackathon. Work in progress.
 
 ## How it works
 
-1. **Document AI** reads the visitor's own policy, as a PDF or photos, and gives the page for each fact. A fact with no place in the document is left out. Without an upload, the app uses a made-up policy.
+1. **Document AI** reads the visitor's own policy, as a PDF or photos, and gives the page for each fact. A fact with no place in the document is left out. The demo uses a made-up policy.
 2. **Saaras** turns the recording into text, including mixed Bengali, Hindi and English. For an uploaded conversation it also tells the voices apart, and **Sarvam Prism** decides which one is the agent, so the customer's words are never counted as promises.
 3. **DeepSeek V4.1 Flash**, through Sarvam's Token Factory, lists each promise with the agent's exact words.
 4. Plain code compares the numbers, such as years and rupees.
@@ -19,9 +19,14 @@ Built for the Sarvam Year-End Hackathon. Work in progress.
 
 A promise is dropped if its words are not in the transcript, and a contradiction is only shown with the policy line behind it.
 
-## Try to fool us
+## Try it
 
-The demo comes with a made-up policy. Play the agent, sell it in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type the pitch, or fill in the example. The whole site works in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada and English.
+The first page offers two ways in, and a switch at the top moves between them at any time.
+
+- **Demo** ([open it directly](https://sarvam-two.vercel.app/#demo)): a made-up policy to read and a sales call to play are ready. Press "Check this call". The voices were made with Bulbul, so nobody real is speaking. You can also try to fool us: play the agent, sell the policy in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type it, or fill in the example.
+- **Your own policy**: upload it, then a recording of the agent. You can also say or type what the agent said.
+
+The whole site works in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada and English.
 
 To check a real conversation, upload a recording of up to 8 minutes. Use only one that you were part of.
 
@@ -56,6 +61,7 @@ The browser tests need a one-time `npx playwright install chromium`.
 
 | Folder                  | What is in it                                      |
 | ----------------------- | -------------------------------------------------- |
+| `src/features/home`     | The first page, the demo and "your own policy"     |
 | `src/features/pitch`    | Recording, typing or uploading what was said       |
 | `src/features/verdict`  | The rules for each verdict, and the results screen |
 | `src/features/language` | Every word on the page, one file per language      |

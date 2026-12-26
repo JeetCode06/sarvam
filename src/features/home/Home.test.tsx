@@ -9,13 +9,14 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LanguageCode } from "@/features/language/languages";
+import { english } from "@/features/language/text/english";
 import { bengali } from "@/features/language/text/bengali";
 import { tamil } from "@/features/language/text/tamil";
 import { promiseWith } from "@/features/verdict/testPromise";
 import type { CheckedPromise } from "@/features/verdict/types";
-import { installFakeMicrophone } from "./fakeMicrophone";
-import { MAX_PITCH_SECONDS } from "./limits";
-import { PitchDemo } from "./PitchDemo";
+import { installFakeMicrophone } from "@/features/pitch/fakeMicrophone";
+import { MAX_PITCH_SECONDS } from "@/features/pitch/limits";
+import { Home } from "./Home";
 
 const PAY_ONCE: CheckedPromise = {
   promise: promiseWith({ yearsToPay: 1 }, { quote: "শুধু একবার" }),
@@ -24,6 +25,7 @@ const PAY_ONCE: CheckedPromise = {
   facts: surakshaPlus.facts.filter(({ id }) => id === "years_to_pay"),
 };
 
+const { start } = english;
 const fetchMock = vi.fn();
 const reply = (body: object, status = 200) => Response.json(body, { status });
 
@@ -35,13 +37,33 @@ const pickLanguage = (value: LanguageCode) =>
     fireEvent.change(screen.getByRole("combobox"), { target: { value } }),
   );
 
+function openPage(address = ""): void {
+  window.location.hash = address;
+  render(<Home demoTerms={SURAKSHA_TERMS} />);
+}
+
+/** jsdom follows links to a hash later, so the clock has to move. */
+async function follow(name: string): Promise<void> {
+  fireEvent.click(screen.getByRole("link", { name }));
+  await act(() => vi.advanceTimersByTimeAsync(10));
+}
+
+const pickPolicy = () =>
+  act(async () =>
+    fireEvent.change(screen.getByLabelText(english.upload.choose), {
+      target: {
+        files: [new File(["pdf"], "a.pdf", { type: "application/pdf" })],
+      },
+    }),
+  );
+
 /** Lets waiting promises finish, without moving the clock. */
 const settle = () => act(() => vi.advanceTimersByTimeAsync(0));
 
 async function typePitch(text: string): Promise<void> {
-  await press("Type it instead");
+  await press(start.typeInstead);
   fireEvent.change(screen.getByRole("textbox"), { target: { value: text } });
-  await press("Check this pitch");
+  await press(start.check);
   await settle();
 }
 
@@ -50,6 +72,7 @@ const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("scrollTo", vi.fn());
   fetchMock.mockReset();
 });
 
@@ -59,29 +82,29 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("PitchDemo", () => {
+describe("the demo", () => {
   it("takes a recording through to the verdict", async () => {
     const { stopTrack } = installFakeMicrophone();
     fetchMock
       .mockResolvedValueOnce(reply({ transcript: "শুধু একবার" }))
       .mockResolvedValueOnce(reply({ checked: [PAY_ONCE] }));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
-    await press("Record your pitch");
-    await press("Stop and check");
+    await press(start.record);
+    await press(start.stop);
     await settle();
 
-    expect(heading()).toMatch(bengali.onlyOneAgainst);
-    expect(screen.getByText(bengali.verdicts.contradicts)).toBeDefined();
+    expect(heading()).toBe(english.onlyOneAgainst);
+    expect(screen.getByText(english.verdicts.contradicts)).toBeDefined();
     expect(stopTrack).toHaveBeenCalled();
   });
 
   it("stops by itself when time runs out", async () => {
     installFakeMicrophone();
     fetchMock.mockReturnValue(new Promise(() => undefined));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
-    await press("Record your pitch");
+    await press(start.record);
     for (let second = 0; second < MAX_PITCH_SECONDS; second += 1) {
       await act(() => vi.advanceTimersByTimeAsync(1000));
     }
@@ -92,10 +115,10 @@ describe("PitchDemo", () => {
 
   it("sends nothing when the visitor switches to typing", async () => {
     const { stopTrack } = installFakeMicrophone();
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
-    await press("Record your pitch");
-    await press("Type it instead");
+    await press(start.record);
+    await press(start.typeInstead);
     await settle();
 
     expect(stopTrack).toHaveBeenCalled();
@@ -107,10 +130,10 @@ describe("PitchDemo", () => {
     const stream = await getUserMedia();
     const permission = Promise.withResolvers();
     getUserMedia.mockReturnValue(permission.promise);
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
-    await press("Record your pitch");
-    await press("Type it instead");
+    await press(start.record);
+    await press(start.typeInstead);
     permission.resolve(stream);
     await settle();
 
@@ -119,10 +142,10 @@ describe("PitchDemo", () => {
 
   it("does not pay for a silent recording", async () => {
     installFakeMicrophone(new Float32Array(100));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
-    await press("Record your pitch");
-    await press("Stop and check");
+    await press(start.record);
+    await press(start.stop);
     await settle();
 
     expect(screen.getByText(/could not hear any words/)).toBeDefined();
@@ -132,10 +155,10 @@ describe("PitchDemo", () => {
   it("says so when Saaras hears no words", async () => {
     installFakeMicrophone();
     fetchMock.mockResolvedValue(reply({ transcript: "" }));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
-    await press("Record your pitch");
-    await press("Stop and check");
+    await press(start.record);
+    await press(start.stop);
     await settle();
 
     expect(screen.getByText(/could not hear any words/)).toBeDefined();
@@ -148,16 +171,16 @@ describe("PitchDemo", () => {
   ])("explains %s", async (name, message) => {
     const { getUserMedia } = installFakeMicrophone();
     getUserMedia.mockRejectedValue(new DOMException("", name));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
-    await press("Record your pitch");
+    await press(start.record);
 
     expect(screen.getByText(message)).toBeDefined();
   });
 
   it("checks typed text without transcribing it", async () => {
     fetchMock.mockResolvedValue(reply({ checked: [] }));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
     await typePitch("  Hello aunty  ");
 
@@ -170,16 +193,16 @@ describe("PitchDemo", () => {
     });
     expect(heading()).toMatch(/no promises/);
 
-    await press("Try another pitch");
-    expect(heading()).toBe("Likh Ke Do");
+    await press(english.tryAnother);
+    expect(heading()).toBe(english.demo.title);
   });
 
   it("forgets the typed pitch once it has been checked", async () => {
     fetchMock.mockResolvedValue(reply({ checked: [] }));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
     await typePitch("Hello aunty");
-    await press("Try another pitch");
+    await press(english.tryAnother);
 
     expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("");
   });
@@ -187,20 +210,23 @@ describe("PitchDemo", () => {
   it("opens in the browser's language, and keeps it for the result", async () => {
     vi.stubGlobal("navigator", { languages: ["fr", "ta-IN", "en"] });
     fetchMock.mockResolvedValue(reply({ checked: [] }));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
     await press(tamil.start.typeInstead);
     await press(tamil.start.fillExample);
     await press(tamil.start.check);
     await settle();
 
-    expect(screen.getByRole("main").lang).toBe("ta-IN");
+    expect(screen.getByRole("main").closest("[lang]")).toHaveProperty(
+      "lang",
+      "ta-IN",
+    );
     expect(heading()).toBe(tamil.noPromises);
   });
 
   it("keeps the language the reader picked, whatever the agent speaks", async () => {
     fetchMock.mockResolvedValue(reply({ checked: [] }));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
     await pickLanguage("bn-IN");
     await press(bengali.start.typeInstead);
@@ -215,7 +241,7 @@ describe("PitchDemo", () => {
 
   it("words a problem again when the reader switches language", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
     await typePitch("Hello aunty");
     await pickLanguage("bn-IN");
@@ -223,31 +249,8 @@ describe("PitchDemo", () => {
     expect(screen.getByText(bengali.problems.offline)).toBeDefined();
   });
 
-  it("checks the pitch against the visitor's own policy", async () => {
-    const own = {
-      insurer: "Himgiri Jeevan",
-      planName: "Wealth Shield",
-      yearsToPay: { value: 7, page: 1 },
-    };
-    fetchMock.mockResolvedValueOnce(reply({ terms: own }));
-    fetchMock.mockResolvedValueOnce(reply({ checked: [] }));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
-    const file = new File(["pdf"], "a.pdf", { type: "application/pdf" });
-
-    await act(async () =>
-      fireEvent.change(screen.getByLabelText("Choose a PDF or photos"), {
-        target: { files: [file] },
-      }),
-    );
-    await typePitch("Hello aunty");
-
-    const [, request] = fetchMock.mock.calls[1] ?? [];
-    expect(JSON.parse(request.body).terms).toEqual(own);
-    expect(screen.getByText(/paid for 7 years/)).toBeDefined();
-  });
-
   it("does not send a pitch made of spaces", async () => {
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
     await typePitch("   ");
 
@@ -264,7 +267,7 @@ describe("PitchDemo", () => {
     ["a crash page", () => new Response("<html>", { status: 500 }), /our side/],
   ])("shows %s", async (_, response, message) => {
     fetchMock.mockResolvedValue(response());
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
     await typePitch("Hello aunty");
 
@@ -274,10 +277,80 @@ describe("PitchDemo", () => {
 
   it("says so when the visitor is offline", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    render(<PitchDemo example={SURAKSHA_TERMS} />);
+    openPage("demo");
 
     await typePitch("Hello aunty");
 
     expect(screen.getByText(/Check your internet connection/)).toBeDefined();
+  });
+});
+
+describe("choosing a mode", () => {
+  const OWN = {
+    insurer: "Himgiri Jeevan",
+    planName: "Wealth Shield",
+    yearsToPay: { value: 7, page: 1 },
+  };
+
+  it("starts with the two choices, and opens the one that was picked", async () => {
+    openPage();
+    expect(heading()).toBe("Likh Ke Do");
+
+    await follow(english.choices.demo.open);
+    expect(heading()).toBe(english.demo.title);
+    expect(screen.getByText("Suraksha Plus")).toBeDefined();
+
+    await follow("Likh Ke Do");
+    expect(screen.getByText(english.choices.own.title)).toBeDefined();
+  });
+
+  it("ignores an address it does not know", () => {
+    openPage("nonsense");
+
+    expect(heading()).toBe("Likh Ke Do");
+  });
+
+  it("shows the visitor's own result in the language of their agent", async () => {
+    fetchMock.mockResolvedValueOnce(reply({ terms: OWN }));
+    fetchMock.mockResolvedValueOnce(reply({ checked: [PAY_ONCE] }));
+    openPage("own");
+    await pickPolicy();
+    await typePitch("শুধু একবার");
+
+    expect(heading()).toBe(bengali.onlyOneAgainst);
+  });
+
+  it("asks for the policy before anything else", async () => {
+    fetchMock.mockResolvedValueOnce(reply({ terms: OWN }));
+    openPage("own");
+    expect(screen.getByText(english.own.policyFirst)).toBeDefined();
+    expect(screen.queryByRole("button", { name: start.record })).toBeNull();
+
+    await pickPolicy();
+
+    expect(screen.getByText("Wealth Shield")).toBeDefined();
+    expect(screen.getByRole("button", { name: start.record })).toBeDefined();
+  });
+
+  it("keeps the policy and the result of each mode when switching", async () => {
+    fetchMock.mockResolvedValueOnce(reply({ terms: OWN }));
+    fetchMock.mockResolvedValueOnce(reply({ checked: [] }));
+    openPage("own");
+    await pickPolicy();
+    await typePitch("Hello aunty");
+
+    const [, request] = fetchMock.mock.calls[1] ?? [];
+    expect(JSON.parse(request.body).terms).toEqual(OWN);
+    expect(heading()).toMatch(/no promises/);
+
+    await follow(english.modes.demo);
+    expect(heading()).toBe(english.demo.title);
+    expect(
+      screen.getByRole("link", { name: english.modes.demo }),
+    ).toHaveProperty("ariaCurrent", "page");
+
+    await follow(english.modes.own);
+    expect(heading()).toMatch(/no promises/);
+    expect(screen.getByText(/paid for 7 years/)).toBeDefined();
   });
 });

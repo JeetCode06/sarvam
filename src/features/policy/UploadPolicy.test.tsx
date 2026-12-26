@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { SURAKSHA_TERMS } from "@fixtures/surakshaPlus";
 import {
   act,
   cleanup,
@@ -10,9 +9,11 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { english } from "@/features/language/text/english";
 import { MAX_POLICY_BYTES, MAX_POLICY_PAGES } from "./limits";
+import { describePolicy } from "./describePolicy";
 import { PolicySheet } from "./PolicySheet";
 import type { PolicyTerms } from "./terms";
-import { usePolicy } from "./usePolicy";
+import { UploadPolicy } from "./UploadPolicy";
+import { useOwnPolicy } from "./useOwnPolicy";
 
 const OWN: PolicyTerms = {
   insurer: "Himgiri Jeevan",
@@ -27,7 +28,16 @@ const fetchMock = vi.fn();
 const drawImage = vi.fn();
 
 function Sheet() {
-  return <PolicySheet chosen={usePolicy(SURAKSHA_TERMS)} language="en-IN" />;
+  const own = useOwnPolicy();
+  return (
+    <PolicySheet
+      policy={own.terms && describePolicy(own.terms)}
+      note={upload.compare}
+      language="en-IN"
+    >
+      <UploadPolicy own={own} language="en-IN" />
+    </PolicySheet>
+  );
 }
 
 const pick = (...files: File[]) =>
@@ -67,7 +77,7 @@ afterEach(() => {
 });
 
 describe("choosing your own policy", () => {
-  it("shows what was read, and can go back to the example", async () => {
+  it("shows what was read", async () => {
     fetchMock.mockResolvedValue(Response.json({ terms: OWN }));
 
     await pick(PDF);
@@ -76,9 +86,6 @@ describe("choosing your own policy", () => {
     expect(screen.getByText(/paid for 7 years/)).toBeDefined();
     expect(screen.getByText(upload.compare)).toBeDefined();
     expect(screen.queryByText(/made up/)).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: upload.sample }));
-    expect(screen.getByText("Suraksha Plus")).toBeDefined();
   });
 
   it("makes photos smaller before sending them", async () => {
@@ -132,13 +139,12 @@ describe("choosing your own policy", () => {
     [413, problems.policyTooLong],
     [422, problems.notAPolicy],
     [500, problems.ours],
-  ])("explains status %i and keeps the example", async (status, message) => {
+  ])("explains status %i", async (status, message) => {
     fetchMock.mockResolvedValue(Response.json({ error: "" }, { status }));
 
     await pick(PDF);
 
     expect(screen.getByText(message)).toBeDefined();
-    expect(screen.getByText("Suraksha Plus")).toBeDefined();
   });
 
   it("does nothing when the visitor cancels", async () => {

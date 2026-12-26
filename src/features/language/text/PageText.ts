@@ -1,3 +1,4 @@
+import type { Mode } from "@/features/home/modes";
 import type { Frequency, PlanType, ReturnType } from "@/features/policy/terms";
 import type { Verdict } from "@/features/verdict/types";
 import type { ProblemName } from "@/shared/problems";
@@ -21,6 +22,28 @@ export interface StartText {
   madeUp: string;
 }
 
+/** One of the two ways in, on the first page. */
+export interface ChoiceText {
+  title: string;
+  help: string;
+  open: string;
+}
+
+/** The page with a policy and a sales call that are ready. */
+export interface DemoText {
+  title: string;
+  help: string;
+  call: string;
+  check: string;
+  readPolicy: string;
+}
+
+/** The page for the visitor's own policy. */
+export interface OwnText {
+  title: string;
+  policyFirst: string;
+}
+
 /** Uploading a recorded conversation. */
 export interface CallText {
   title: string;
@@ -39,7 +62,6 @@ export interface UploadText {
   choose: string;
   reading: string;
   compare: string;
-  sample: string;
   download: string;
 }
 
@@ -64,6 +86,10 @@ export interface PolicyLines {
 export interface PageText {
   language: string;
   start: StartText;
+  modes: Record<Mode, string>;
+  choices: Record<Mode, ChoiceText>;
+  demo: DemoText;
+  own: OwnText;
   call: CallText;
   upload: UploadText;
   policyLines: PolicyLines;

@@ -68,37 +68,65 @@ async function hearCall(recording: Blob): Promise<Turn[]> {
   return turns;
 }
 
-/** Takes a pitch from a recording or typed text through to the verdicts. */
-export function usePitchCheck(terms: PolicyTerms) {
-  const [stage, setStage] = useState<Stage>({ name: "ready" });
-
-  async function compare(turns: Turn[]): Promise<void> {
-    setStage({ name: "comparing", turns });
-    const checked = await check(turns, terms);
-    setStage({ name: "done", turns, checked, terms });
+async function fetchRecording(address: string): Promise<Blob> {
+  const response = await fetch(address).catch(() => null);
+  if (!response?.ok) {
+    throw new VisitorError("offline");
   }
+  return response.blob();
+}
 
-  async function attempt(work: () => Promise<void>): Promise<void> {
+/** Takes what the agent said, in any form, through to the verdicts. */
+export function usePitchCheck() {
+  const [stage, setStage] = useState<Stage>({ name: "ready" });
+  // Kept here so that a failed check does not lose what was typed.
+  const [typed, setTyped] = useState<string>();
+
+  async function attempt(
+    terms: PolicyTerms,
+    hear: () => Promise<Turn[]>,
+  ): Promise<void> {
     try {
-      await work();
+      const turns = await hear();
+      setStage({ name: "comparing", turns });
+      const checked = await check(turns, terms);
+      setStage({ name: "done", turns, checked, terms });
     } catch (error) {
       setStage({ name: "ready", problem: problemIn(error) });
     }
   }
 
+  function checkRecording(recording: Blob, terms: PolicyTerms) {
+    setStage({ name: "listening" });
+    return attempt(terms, () => hearPitch(recording));
+  }
+
+  function checkCall(recording: Blob, terms: PolicyTerms) {
+    setStage({ name: "sorting" });
+    return attempt(terms, () => hearCall(recording));
+  }
+
+  function checkCallAt(address: string, terms: PolicyTerms) {
+    setStage({ name: "sorting" });
+    return attempt(terms, async () => hearCall(await fetchRecording(address)));
+  }
+
+  function startAgain(): void {
+    setStage({ name: "ready" });
+    setTyped((text) => text && "");
+  }
+
   return {
     stage,
-    checkText: (text: string) => attempt(() => compare(agentAlone(text))),
-    checkRecording: (recording: Blob) =>
-      attempt(async () => {
-        setStage({ name: "listening" });
-        await compare(await hearPitch(recording));
-      }),
-    checkCall: (recording: Blob) =>
-      attempt(async () => {
-        setStage({ name: "sorting" });
-        await compare(await hearCall(recording));
-      }),
-    startAgain: () => setStage({ name: "ready" }),
+    typed,
+    setTyped,
+    checkText: (text: string, terms: PolicyTerms) =>
+      attempt(terms, async () => agentAlone(text)),
+    checkRecording,
+    checkCall,
+    checkCallAt,
+    startAgain,
   };
 }
+
+export type PitchCheck = ReturnType<typeof usePitchCheck>;

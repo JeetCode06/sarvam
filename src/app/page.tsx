@@ -1,6 +1,6 @@
 import { SURAKSHA_TERMS } from "@fixtures/surakshaPlus";
-import { PitchDemo } from "@/features/pitch/PitchDemo";
+import { Home } from "@/features/home/Home";
 
 export default function HomePage() {
-  return <PitchDemo example={SURAKSHA_TERMS} />;
+  return <Home demoTerms={SURAKSHA_TERMS} />;
 }

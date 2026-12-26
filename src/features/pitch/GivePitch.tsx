@@ -1,26 +1,24 @@
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
+import type { PolicyTerms } from "@/features/policy/terms";
 import { Button } from "@/shared/Button";
-import { Problem } from "@/shared/Problem";
-import type { ProblemName } from "@/shared/problems";
 import { RecordPitch } from "./RecordPitch";
 import { TypePitch } from "./TypePitch";
-import { UploadCall } from "./UploadCall";
+import type { PitchCheck } from "./usePitchCheck";
 
 interface GivePitchProps {
-  problem?: ProblemName;
+  check: PitchCheck;
+  terms: PolicyTerms;
   language: LanguageCode;
-  /** Undefined while the visitor records instead of typing. */
-  typed?: string;
-  onType: (pitch?: string) => void;
-  onRecorded: (recording: Blob) => void;
-  onSubmit: (pitch: string) => void;
-  onPickCall: (recording: Blob) => void;
 }
 
-/** The three ways to tell us what the agent said. */
-export function GivePitch(props: Readonly<GivePitchProps>) {
-  const { problem, language, typed, onType } = props;
+/** Says or types what the agent said, for anyone without a recording. */
+export function GivePitch({
+  check,
+  terms,
+  language,
+}: Readonly<GivePitchProps>) {
+  const { typed, setTyped } = check;
   const isTyping = typed !== undefined;
   const { start } = PAGE_TEXT[language];
 
@@ -30,19 +28,20 @@ export function GivePitch(props: Readonly<GivePitchProps>) {
         <TypePitch
           language={language}
           pitch={typed}
-          onChange={onType}
-          onSubmit={props.onSubmit}
+          onChange={setTyped}
+          onSubmit={(pitch) => check.checkText(pitch, terms)}
         />
       ) : (
-        <RecordPitch language={language} onRecorded={props.onRecorded} />
+        <RecordPitch
+          language={language}
+          onRecorded={(recording) => check.checkRecording(recording, terms)}
+        />
       )}
-      <Problem name={problem} language={language} />
       <div className="mt-4">
-        <Button look="link" onClick={() => onType(isTyping ? undefined : "")}>
+        <Button look="link" onClick={() => setTyped(isTyping ? undefined : "")}>
           {isTyping ? start.recordInstead : start.typeInstead}
         </Button>
       </div>
-      <UploadCall language={language} onPick={props.onPickCall} />
     </>
   );
 }
