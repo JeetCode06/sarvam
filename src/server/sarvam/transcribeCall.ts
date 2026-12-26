@@ -1,6 +1,7 @@
 import { setTimeout as wait } from "node:timers/promises";
 import type { SarvamAIClient } from "sarvamai";
 import { z } from "zod";
+import { steadyFetch } from "./steadyFetch";
 import type { PitchAudio } from "./transcribePitch";
 
 export interface SpokenLine {
@@ -110,7 +111,7 @@ async function fetchFrom(
   if (!url) {
     throw new Error("Sarvam gave no link to its storage.");
   }
-  const response = await fetch(url, options);
+  const response = await steadyFetch(url, options);
   if (!response.ok) {
     throw new Error(`Sarvam's storage answered ${response.status}.`);
   }

@@ -1,6 +1,7 @@
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
 import type { PolicyFact } from "@/features/verdict/types";
+import { lineIn } from "./lineIn";
 
 interface PolicyLineProps {
   fact: PolicyFact;
@@ -19,11 +20,4 @@ export function PolicyLine(props: Readonly<PolicyLineProps>) {
       </span>
     </p>
   );
-}
-
-function lineIn(
-  { line, translations }: PolicyFact,
-  language: LanguageCode,
-): string {
-  return language === "en-IN" ? line : (translations?.[language] ?? line);
 }

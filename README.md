@@ -17,7 +17,11 @@ Live at https://sarvam-two.vercel.app. Built for the Sarvam Year-End Hackathon. 
 7. **Bulbul** reads it aloud, for people who cannot read the policy themselves.
 8. **Sarvam 105B** writes out the agent's promises for a polite message that asks him to confirm them in writing. The app rejects a list that drops a promise, changes an amount, repeats itself or is in the wrong language. The greeting, the request and the closing line are fixed text, and the visitor sends the message themselves.
 
+Under the result, someone who already has the policy can enter the day they got it. The page counts the days left in the 30-day free look period, when a life insurance policy can be returned, and fills in a cancellation letter with the policy lines that disagree with the agent. Plain code does this with fixed sentences, so no model can add anything to the letter. The count follows [IRDAI's 2024 circular](https://taxguru.in/wp-content/uploads/2024/06/Master-Circular-is-issued-under-the-provisions-Of-Section-34.pdf), and takes the day of receipt as day 1 to be careful.
+
 A promise is dropped if its words are not in the transcript, and a contradiction is only shown with the policy line behind it.
+
+Watch the [demo video](https://youtu.be/glemA0gpkCw).
 
 ## Try it
 
@@ -67,6 +71,7 @@ The browser tests need a one-time `npx playwright install chromium`.
 | `src/features/language` | Every word on the page, one file per language      |
 | `src/features/voice`    | What the voice says, and the player                |
 | `src/features/message`  | The message to the agent                           |
+| `src/features/exit`     | Days left to return a policy, and the letter       |
 | `src/features/policy`   | Uploading a policy and turning it into plain lines |
 | `src/server`            | Request checks, errors and every Sarvam call       |
 | `fixtures`              | The example policy                                 |

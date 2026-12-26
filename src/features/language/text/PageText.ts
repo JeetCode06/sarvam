@@ -79,6 +79,37 @@ export interface PolicyLines {
   lockIn: string;
 }
 
+/** The letter that asks an insurer to cancel a new policy. */
+export interface LetterText {
+  to: string;
+  subject: string;
+  plan: string;
+  policyNumber: string;
+  receivedOn: string;
+  toldDifferently: string;
+  disagree: string;
+  policySays: string;
+  request: string;
+  name: string;
+  phone: string;
+}
+
+/** Returning a policy while that is still allowed. */
+export interface ExitText {
+  title: string;
+  help: string;
+  received: string;
+  future: string;
+  daysLeft: (days: number, date: string) => string;
+  lastDay: string;
+  over: string;
+  careful: string;
+  edit: string;
+  readIt: string;
+  email: string;
+  letter: LetterText;
+}
+
 /**
  * Every word the visitor reads, and the parts of the message to the agent that
  * never change. Each language has its own file.
@@ -129,4 +160,5 @@ export interface PageText {
   messageOpening: string;
   messageRequest: string;
   messageClosing: string;
+  exit: ExitText;
 }

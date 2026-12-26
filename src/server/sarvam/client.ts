@@ -1,4 +1,5 @@
 import { SarvamAIClient } from "sarvamai";
+import { steadyFetch } from "./steadyFetch";
 
 const TIMEOUT_IN_SECONDS = 60;
 const MAX_RETRIES = 2;
@@ -14,5 +15,6 @@ export function createSarvamClient(
     apiSubscriptionKey: apiKey,
     timeoutInSeconds: TIMEOUT_IN_SECONDS,
     maxRetries: MAX_RETRIES,
+    fetch: steadyFetch,
   });
 }

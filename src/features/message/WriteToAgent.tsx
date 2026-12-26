@@ -1,8 +1,9 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
 import type { PageText } from "@/features/language/text/PageText";
 import { Button, StampLink } from "@/shared/Button";
+import { CopyButton } from "@/shared/CopyButton";
 import { Problem } from "@/shared/Problem";
 import type { OpenPromise } from "./types";
 import { useAgentMessage } from "./useAgentMessage";
@@ -73,30 +74,8 @@ function Draft({ message, text, onEdit }: Readonly<DraftProps>) {
         <StampLink href={`https://wa.me/?text=${encodeURIComponent(message)}`}>
           {text.openWhatsApp}
         </StampLink>
-        <CopyButton message={message} text={text} />
+        <CopyButton words={message} text={text} />
       </div>
     </div>
-  );
-}
-
-function CopyButton({
-  message,
-  text,
-}: Readonly<Pick<DraftProps, "message" | "text">>) {
-  const [label, setLabel] = useState<"copy" | "copied" | "copyBlocked">("copy");
-
-  async function copy(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(message);
-      setLabel("copied");
-    } catch {
-      setLabel("copyBlocked");
-    }
-  }
-
-  return (
-    <Button look="link" onClick={copy}>
-      <span aria-live="polite">{text[label]}</span>
-    </Button>
   );
 }

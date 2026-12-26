@@ -1,5 +1,6 @@
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { describe, expect, it } from "vitest";
+import { FREE_LOOK_DAYS, writeDay } from "@/features/exit/freeLook";
 import { EXAMPLE_PITCHES } from "@/features/pitch/examples";
 import { MAX_CALL_MINUTES } from "@/features/pitch/limits";
 import { MAX_POLICY_PAGES } from "@/features/policy/limits";
@@ -20,6 +21,12 @@ function policyLinesOf(language: LanguageCode): string[] {
   );
 }
 
+function exitWordsOf(language: LanguageCode): string[] {
+  const { letter, daysLeft, ...rest } = PAGE_TEXT[language].exit;
+  const last = daysLeft(12, writeDay("2027-01-08", language));
+  return [...Object.values(rest), ...Object.values(letter), last];
+}
+
 function wordsIn(language: LanguageCode): string[] {
   const text = PAGE_TEXT[language];
   const plain = Object.values(text).filter(
@@ -38,6 +45,7 @@ function wordsIn(language: LanguageCode): string[] {
     ...Object.values(text.call),
     ...Object.values(text.upload),
     ...policyLinesOf(language),
+    ...exitWordsOf(language),
     text.page(4),
     text.against(2, 7),
   ];
@@ -86,6 +94,16 @@ describe.each(INDIAN_LANGUAGES)("the page in %s", (language) => {
     expect(call.help).toContain("45");
     expect(problems.callTooLong).toContain(String(MAX_CALL_MINUTES));
     expect(problems.policyTooLong).toContain(String(MAX_POLICY_PAGES));
+  });
+
+  it("states the same days and phone number for returning a policy", () => {
+    const digits = (words: string) => words.match(/\d+/g)?.toSorted() ?? [];
+    const { exit } = PAGE_TEXT[language];
+
+    expect(exit.help).toContain(String(FREE_LOOK_DAYS));
+    expect(exit.over).toContain("155255");
+    expect(digits(exit.letter.request)).toEqual(["7"]);
+    expect(digits(exit.daysLeft(12, "8"))).toEqual(["12", "8"]);
   });
 
   it("gives each verdict its own words", () => {

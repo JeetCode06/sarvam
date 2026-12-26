@@ -99,7 +99,7 @@ test("writes a message and opens it in WhatsApp", async ({ page }) => {
   await checkBengaliExample(page);
   await page.getByRole("button", { name: bengali.write }).click();
 
-  await expect(page.getByRole("textbox")).toHaveValue(MESSAGE);
+  await expect(page.getByLabel(bengali.editDraft)).toHaveValue(MESSAGE);
   await expect(
     page.getByRole("link", { name: bengali.openWhatsApp }),
   ).toHaveAttribute(
@@ -108,6 +108,28 @@ test("writes a message and opens it in WhatsApp", async ({ page }) => {
   );
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
+});
+
+test("counts the days left and fills in a letter", async ({ page }) => {
+  await page.clock.setFixedTime("2026-12-26T06:00:00Z");
+  await fakeApi(page);
+  await page.goto("/#demo");
+  await checkBengaliExample(page);
+  const { exit } = bengali;
+
+  await page.getByLabel(exit.received).fill("2026-12-20");
+
+  await expect(page.getByText(/আর 23 দিন বাকি/)).toBeVisible();
+  await expect(page.getByLabel(exit.edit)).toHaveValue(
+    /Premiums must be paid every year for 10 years/,
+  );
+  await page.getByText(exit.readIt).click();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  await page.getByLabel(exit.received).fill("2026-11-26");
+  await expect(page.getByText(exit.over)).toBeVisible();
+  await expect(page.getByLabel(exit.edit)).toBeHidden();
 });
 
 test("checks a typed example using only the keyboard", async ({ page }) => {

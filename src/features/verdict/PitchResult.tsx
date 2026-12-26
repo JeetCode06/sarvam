@@ -1,3 +1,5 @@
+import { findAgainst } from "@/features/exit/findAgainst";
+import { ReturnPolicy } from "@/features/exit/ReturnPolicy";
 import {
   guessLanguage,
   type LanguageCode,
@@ -52,6 +54,11 @@ export function PitchResult(props: Readonly<PitchResultProps>) {
       {openPromises.length > 0 && (
         <WriteToAgent promises={openPromises} language={language} />
       )}
+      <ReturnPolicy
+        policy={policy}
+        against={findAgainst(checked)}
+        language={language}
+      />
     </main>
   );
 }

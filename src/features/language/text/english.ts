@@ -161,4 +161,35 @@ export const english: PageText = {
   messageRequest:
     "Please confirm each one in writing, and tell me which page of the policy says it.",
   messageClosing: "I will sign only after that.",
+  exit: {
+    title: "Already have the policy? You may still be able to return it",
+    help: "You can return a life insurance policy within 30 days of getting it, and get your money back after some deductions. Returning it also ends the life cover.",
+    received: "When did you get the policy document?",
+    future: "That date is in the future. Pick the day you got the policy.",
+    daysLeft: (days, date) =>
+      `${days} ${days === 1 ? "day" : "days"} left. Return it by ${date}.`,
+    lastDay: "Today is the last day to return it.",
+    over: "The 30 days seem to be over. You can still complain to the insurer. If that does not help, complain on Bima Bharosa or call 155255.",
+    careful:
+      "To be safe, we count the day you got it as day 1. Some insurers count from the day they sent it, so do not wait. This is not legal advice.",
+    edit: "Your letter to the insurer. Fill in the blanks before you send it.",
+    readIt: "What the letter says",
+    email: "Open in email",
+    letter: {
+      to: "To",
+      subject: "Request to cancel my policy in the free look period",
+      plan: "Plan",
+      policyNumber: "Policy number",
+      receivedOn: "I got the policy document on",
+      toldDifferently:
+        "I want to cancel this policy in the free look period. What I was told when I bought it is different from what the policy says.",
+      disagree:
+        "I want to cancel this policy in the free look period. I have read its terms and I do not agree with them.",
+      policySays: "The policy says:",
+      request:
+        "Please cancel it and refund my premium within 7 days of getting this letter, as the IRDAI rules say. Please also confirm in writing that you got this letter.",
+      name: "Name",
+      phone: "Phone",
+    },
+  },
 };
