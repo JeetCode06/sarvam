@@ -6,6 +6,7 @@ export type ProblemName =
   | "noMicrophone"
   | "microphoneBusy"
   | "cannotRecord"
+  | "callTooLong"
   | "policyUnreadable"
   | "policyTooLong"
   | "notAPolicy"

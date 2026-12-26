@@ -21,6 +21,16 @@ export interface StartText {
   madeUp: string;
 }
 
+/** Uploading a recorded conversation. */
+export interface CallText {
+  title: string;
+  help: string;
+  choose: string;
+  sorting: string;
+  agent: string;
+  customer: string;
+}
+
 /** Choosing a policy of your own instead of the example. */
 export interface UploadText {
   title: string;
@@ -54,6 +64,7 @@ export interface PolicyLines {
 export interface PageText {
   language: string;
   start: StartText;
+  call: CallText;
   upload: UploadText;
   policyLines: PolicyLines;
   problems: Record<ProblemName, string>;

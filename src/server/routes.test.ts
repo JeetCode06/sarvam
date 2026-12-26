@@ -11,6 +11,7 @@ import {
   MAX_AUDIO_BYTES,
   MAX_TRANSCRIPT_LENGTH,
 } from "@/features/pitch/limits";
+import { agentAlone } from "@/features/pitch/turns";
 
 const sarvam = vi.hoisted(() => ({
   speechToText: { transcribe: vi.fn() },
@@ -87,7 +88,10 @@ describe("POST /api/check", () => {
 
     const response = await check(
       textRequest(
-        JSON.stringify({ transcript: "Hello aunty", terms: SURAKSHA_TERMS }),
+        JSON.stringify({
+          turns: agentAlone("Hello aunty"),
+          terms: SURAKSHA_TERMS,
+        }),
       ),
     );
 
@@ -95,9 +99,12 @@ describe("POST /api/check", () => {
   });
 
   it.each([
-    ["blank text", { transcript: "  " }],
-    ["no text", {}],
-    ["very long text", { transcript: "a".repeat(MAX_TRANSCRIPT_LENGTH + 1) }],
+    ["blank text", { turns: agentAlone("  ") }],
+    ["no text", { turns: [] }],
+    [
+      "very long text",
+      { turns: agentAlone("a".repeat(MAX_TRANSCRIPT_LENGTH + 1)) },
+    ],
   ])("refuses %s without calling Sarvam", async (_, body) => {
     const response = await check(
       textRequest(JSON.stringify({ terms: SURAKSHA_TERMS, ...body })),
@@ -116,7 +123,10 @@ describe("POST /api/check", () => {
 
     const response = await check(
       textRequest(
-        JSON.stringify({ transcript: "Hello aunty", terms: SURAKSHA_TERMS }),
+        JSON.stringify({
+          turns: agentAlone("Hello aunty"),
+          terms: SURAKSHA_TERMS,
+        }),
       ),
     );
 

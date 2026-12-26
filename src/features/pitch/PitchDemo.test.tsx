@@ -164,7 +164,7 @@ describe("PitchDemo", () => {
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith("/api/check", {
       method: "POST",
       body: JSON.stringify({
-        transcript: "Hello aunty",
+        turns: [{ isAgent: true, text: "Hello aunty" }],
         terms: SURAKSHA_TERMS,
       }),
     });

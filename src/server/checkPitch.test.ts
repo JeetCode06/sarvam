@@ -1,5 +1,6 @@
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { describe, expect, it, vi } from "vitest";
+import { agentAlone } from "@/features/pitch/turns";
 import type { SpokenItem } from "@/features/verdict/types";
 import { checkPitch } from "./checkPitch";
 
@@ -66,7 +67,11 @@ describe("checkPitch", () => {
       ...answersFor(2, "contradicts", "returns"),
     });
 
-    const { checked } = await checkPitch(client, TRANSCRIPT, surakshaPlus);
+    const { checked } = await checkPitch(
+      client,
+      agentAlone(TRANSCRIPT),
+      surakshaPlus,
+    );
 
     expect(
       checked.map(({ verdict, facts }) => [
@@ -83,19 +88,42 @@ describe("checkPitch", () => {
     const quote = "free foreign holiday every year";
     const { client, create } = fakeClient(reply({ ...GUARANTEED, quote }));
 
-    expect(await checkPitch(client, TRANSCRIPT, surakshaPlus)).toEqual({
+    expect(
+      await checkPitch(client, agentAlone(TRANSCRIPT), surakshaPlus),
+    ).toEqual({
       checked: [],
       inventedQuotes: [quote],
     });
     expect(create).not.toHaveBeenCalled();
   });
 
+  it("never counts the customer's words as the agent's", async () => {
+    const question = "Is the return guaranteed?";
+    const { client, completionsV2 } = fakeClient(
+      reply({ ...GUARANTEED, quote: question }),
+    );
+
+    const report = await checkPitch(
+      client,
+      [
+        { isAgent: false, text: question },
+        { isAgent: true, text: "No, it depends on the market." },
+      ],
+      surakshaPlus,
+    );
+
+    expect(report).toEqual({ checked: [], inventedQuotes: [question] });
+    expect(completionsV2.mock.calls[0]?.[0].messages[1].content).toContain(
+      "Customer: Is the return guaranteed?\nAgent: No,",
+    );
+  });
+
   it("does not trust an answer that was cut off", async () => {
     const { client } = fakeClient(reply(GUARANTEED), {}, "length");
 
-    await expect(checkPitch(client, TRANSCRIPT, surakshaPlus)).rejects.toThrow(
-      /no complete answer/,
-    );
+    await expect(
+      checkPitch(client, agentAlone(TRANSCRIPT), surakshaPlus),
+    ).rejects.toThrow(/no complete answer/);
   });
 
   it("says it is not sure when no policy line fits", async () => {
@@ -104,7 +132,11 @@ describe("checkPitch", () => {
       answersFor(1, "contradicts", "none"),
     );
 
-    const { checked } = await checkPitch(client, TRANSCRIPT, surakshaPlus);
+    const { checked } = await checkPitch(
+      client,
+      agentAlone(TRANSCRIPT),
+      surakshaPlus,
+    );
 
     expect(checked[0]?.verdict).toBe("not_sure");
   });
@@ -112,7 +144,7 @@ describe("checkPitch", () => {
   it("spends nothing on a silent recording", async () => {
     const { client, completionsV2 } = fakeClient(reply());
 
-    expect(await checkPitch(client, "", surakshaPlus)).toEqual({
+    expect(await checkPitch(client, agentAlone(""), surakshaPlus)).toEqual({
       checked: [],
       inventedQuotes: [],
     });
@@ -127,7 +159,7 @@ describe("checkPitch", () => {
     const { client } = fakeClient(content);
 
     await expect(
-      checkPitch(client, TRANSCRIPT, surakshaPlus),
+      checkPitch(client, agentAlone(TRANSCRIPT), surakshaPlus),
     ).rejects.toThrow();
   });
 });

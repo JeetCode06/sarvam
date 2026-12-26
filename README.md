@@ -9,7 +9,7 @@ Built for the Sarvam Year-End Hackathon. Work in progress.
 ## How it works
 
 1. **Document AI** reads the visitor's own policy, as a PDF or photos, and gives the page for each fact. A fact with no place in the document is left out. Without an upload, the app uses a made-up policy.
-2. **Saaras** turns the recording into text, including mixed Bengali, Hindi and English.
+2. **Saaras** turns the recording into text, including mixed Bengali, Hindi and English. For an uploaded conversation it also tells the voices apart, and **Sarvam Prism** decides which one is the agent, so the customer's words are never counted as promises.
 3. **DeepSeek V4.1 Flash**, through Sarvam's Token Factory, lists each promise with the agent's exact words.
 4. Plain code compares the numbers, such as years and rupees.
 5. **Sarvam Prism** compares the wording, and double-checks the numbers. If Prism is below 90% probability, or the two checks disagree, the app says it is not sure.
@@ -23,7 +23,9 @@ A promise is dropped if its words are not in the transcript, and a contradiction
 
 The demo comes with a made-up policy. Play the agent, sell it in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type the pitch, or fill in the example. The whole site works in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada and English.
 
-To check a real policy, upload its Customer Information Sheet, up to 8 pages and 4 MB. `public/sample-policy.pdf` is a made-up one to try. Cover personal details first: this app does not store the file, but Sarvam may keep it for up to 45 days.
+To check a real conversation, upload a recording of up to 8 minutes. Use only one that you were part of.
+
+To check a real policy, upload its Customer Information Sheet, up to 8 pages and 4 MB. `public/sample-policy.pdf` is a made-up one to try. Cover personal details first. This app does not store recordings or policies, but Sarvam may keep them for up to 45 days.
 
 ## Set up
 
@@ -54,7 +56,7 @@ The browser tests need a one-time `npx playwright install chromium`.
 
 | Folder                  | What is in it                                      |
 | ----------------------- | -------------------------------------------------- |
-| `src/features/pitch`    | Recording, typing and sending the pitch            |
+| `src/features/pitch`    | Recording, typing or uploading what was said       |
 | `src/features/verdict`  | The rules for each verdict, and the results screen |
 | `src/features/language` | Every word on the page, one file per language      |
 | `src/features/voice`    | What the voice says, and the player                |

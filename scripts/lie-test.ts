@@ -6,6 +6,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, parse } from "node:path";
 import { SarvamAIError } from "sarvamai";
 import { surakshaPlus } from "@fixtures/surakshaPlus";
+import { agentAlone } from "@/features/pitch/turns";
 import type {
   AgentPromise,
   CheckedPromise,
@@ -91,7 +92,7 @@ async function testRecording(
   const transcript = await transcribePitch(client, { data, filename });
   console.log(`  Heard: ${transcript}`);
 
-  const report = await checkPitch(client, transcript, surakshaPlus);
+  const report = await checkPitch(client, agentAlone(transcript), surakshaPlus);
   printReport(report);
   await saveReport(name, { transcript, ...report });
 

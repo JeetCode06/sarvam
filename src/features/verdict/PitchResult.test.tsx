@@ -13,6 +13,7 @@ import { bengali } from "@/features/language/text/bengali";
 import { english } from "@/features/language/text/english";
 import { tamil } from "@/features/language/text/tamil";
 import type { LanguageCode } from "@/features/language/languages";
+import { agentAlone } from "@/features/pitch/turns";
 import { PitchResult } from "./PitchResult";
 import { promiseWith } from "./testPromise";
 import type { CheckedPromise } from "./types";
@@ -42,7 +43,7 @@ function Result({ openIn }: Readonly<{ openIn: LanguageCode }>) {
   const [language, setLanguage] = useState(openIn);
   return (
     <PitchResult
-      transcript="শুধু একবার premium দেবেন"
+      turns={agentAlone("শুধু একবার premium দেবেন")}
       checked={CHECKED}
       terms={SURAKSHA_TERMS}
       language={language}
@@ -70,6 +71,28 @@ describe("PitchResult", () => {
     expect(screen.getByText(bengali.verdicts.contradicts)).toBeDefined();
     expect(screen.getByText(/10 বছর ধরে/)).toBeDefined();
     expect(screen.queryByText(MEANING)).toBeNull();
+  });
+
+  it("shows a conversation with names, and the question behind an answer", () => {
+    const question = "কতবার দিতে হবে?";
+    render(
+      <PitchResult
+        turns={[
+          { isAgent: false, text: question },
+          { isAgent: true, text: "শুধু একবার।" },
+        ]}
+        checked={CHECKED}
+        terms={SURAKSHA_TERMS}
+        language="bn-IN"
+        onChooseLanguage={vi.fn()}
+        onStartAgain={vi.fn()}
+      />,
+    );
+
+    expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual(
+      [bengali.call.customer, bengali.call.agent],
+    );
+    expect(screen.getAllByText(question)).toHaveLength(2);
   });
 
   it("shows the English meaning without paying for a translation", async () => {

@@ -22,6 +22,14 @@ export const english: PageText = {
       "Your pitch is sent to Sarvam to be transcribed and checked. This site does not store it. This is not legal or financial advice.",
     madeUp: "made up",
   },
+  call: {
+    title: "Have a recording of the agent?",
+    help: "Upload it, up to 8 minutes. Use only a conversation you were part of. Sarvam may keep it for up to 45 days.",
+    choose: "Choose a recording",
+    sorting: "Working out who said what",
+    agent: "Agent",
+    customer: "Customer",
+  },
   upload: {
     title: "Check your own policy",
     help: "Upload the PDF or photos of your policy, up to 8 pages. The Customer Information Sheet that comes with every policy is enough.",
@@ -63,6 +71,7 @@ export const english: PageText = {
     lockIn: "Money cannot be withdrawn during the first # years.",
   },
   problems: {
+    callTooLong: "The recording is over 8 minutes. Upload a shorter part.",
     policyUnreadable:
       "We could not read this file. Use a clear PDF without a password, or photos.",
     policyTooLong:

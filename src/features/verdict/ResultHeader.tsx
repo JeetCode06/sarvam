@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { LanguagePicker } from "@/features/language/LanguagePicker";
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
+import { Transcript } from "@/features/pitch/Transcript";
+import type { Turn } from "@/features/pitch/turns";
 import type { PolicyTerms } from "@/features/policy/terms";
 import { ListenToResult } from "@/features/voice/ListenToResult";
 import { Button } from "@/shared/Button";
@@ -10,7 +12,7 @@ import { toSpokenReport } from "./toSpokenReport";
 import type { CheckedPromise, Policy } from "./types";
 
 interface ResultHeaderProps {
-  transcript: string;
+  turns: Turn[];
   checked: CheckedPromise[];
   policy: Policy;
   terms: PolicyTerms;
@@ -20,7 +22,7 @@ interface ResultHeaderProps {
 }
 
 export function ResultHeader(props: Readonly<ResultHeaderProps>) {
-  const { transcript, checked, policy, terms, language } = props;
+  const { turns, checked, policy, terms, language } = props;
   const text = PAGE_TEXT[language];
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -42,7 +44,9 @@ export function ResultHeader(props: Readonly<ResultHeaderProps>) {
       </h1>
       <details className="mt-6 max-w-prose text-lg">
         <summary className="cursor-pointer py-2">{text.readTranscript}</summary>
-        <p className="mt-2 text-xl text-ballpoint">{transcript}</p>
+        <div className="mt-2 text-xl">
+          <Transcript turns={turns} language={language} />
+        </div>
       </details>
       <div className="mt-6">
         <ListenToResult

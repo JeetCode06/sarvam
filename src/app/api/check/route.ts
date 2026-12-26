@@ -6,10 +6,10 @@ import { createSarvamClient } from "@/server/sarvam/client";
 
 export async function POST(request: Request): Promise<Response> {
   return respond(async () => {
-    const { transcript, terms } = await readCheckRequest(request);
+    const { turns, terms } = await readCheckRequest(request);
     const { checked } = await checkPitch(
       createSarvamClient(),
-      transcript,
+      turns,
       describePolicy(terms),
     );
     return { checked };

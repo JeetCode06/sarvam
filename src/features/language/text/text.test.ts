@@ -1,6 +1,7 @@
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_PITCHES } from "@/features/pitch/examples";
+import { MAX_CALL_MINUTES } from "@/features/pitch/limits";
 import { MAX_POLICY_PAGES } from "@/features/policy/limits";
 import { changesNumbers } from "@/features/voice/changesNumbers";
 import { guessLanguage, LANGUAGE_CODES, type LanguageCode } from "../languages";
@@ -30,6 +31,7 @@ function wordsIn(language: LanguageCode): string[] {
     ...Object.values(text.problems),
     ...Object.values(text.start).filter((value) => typeof value === "string"),
     text.start.secondsLeft(12),
+    ...Object.values(text.call),
     ...Object.values(text.upload),
     ...policyLinesOf(language),
     text.page(4),
@@ -72,10 +74,13 @@ describe.each(INDIAN_LANGUAGES)("the page in %s", (language) => {
   });
 
   it("states the same limits for an upload as the English", () => {
-    const { upload, problems } = PAGE_TEXT[language];
+    const { call, upload, problems } = PAGE_TEXT[language];
 
     expect(upload.help).toContain(String(MAX_POLICY_PAGES));
     expect(upload.cover).toContain("45");
+    expect(call.help).toContain(String(MAX_CALL_MINUTES));
+    expect(call.help).toContain("45");
+    expect(problems.callTooLong).toContain(String(MAX_CALL_MINUTES));
     expect(problems.policyTooLong).toContain(String(MAX_POLICY_PAGES));
   });
 

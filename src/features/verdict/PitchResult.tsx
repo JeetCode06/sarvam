@@ -8,6 +8,8 @@ import { listOpenPromises } from "@/features/message/listOpenPromises";
 import { WriteToAgent } from "@/features/message/WriteToAgent";
 import { describePolicy } from "@/features/policy/describePolicy";
 import type { PolicyTerms } from "@/features/policy/terms";
+import { findQuestion } from "@/features/pitch/findQuestion";
+import { joinWords, type Turn } from "@/features/pitch/turns";
 import { PolicyLine } from "@/features/policy/PolicyLine";
 import { findUnmentioned } from "./findUnmentioned";
 import { ResultHeader } from "./ResultHeader";
@@ -15,7 +17,7 @@ import type { CheckedPromise, PolicyFact } from "./types";
 import { VerdictRow } from "./VerdictRow";
 
 interface PitchResultProps {
-  transcript: string;
+  turns: Turn[];
   checked: CheckedPromise[];
   terms: PolicyTerms;
   language: LanguageCode;
@@ -24,11 +26,11 @@ interface PitchResultProps {
 }
 
 export function PitchResult(props: Readonly<PitchResultProps>) {
-  const { transcript, checked, terms, language } = props;
+  const { turns, checked, terms, language } = props;
   const policy = describePolicy(terms);
   const meanings = useMeanings(
     checked.map(({ promise }) => promise.meaningInEnglish),
-    guessLanguage(transcript),
+    guessLanguage(joinWords(turns)),
     language,
   );
   const openPromises = listOpenPromises(checked);
@@ -37,7 +39,12 @@ export function PitchResult(props: Readonly<PitchResultProps>) {
     <main lang={language}>
       <ResultHeader {...props} policy={policy} />
       {checked.length > 0 && (
-        <Comparison checked={checked} meanings={meanings} language={language} />
+        <Comparison
+          turns={turns}
+          checked={checked}
+          meanings={meanings}
+          language={language}
+        />
       )}
       <Unmentioned
         facts={findUnmentioned(checked, policy)}
@@ -51,12 +58,14 @@ export function PitchResult(props: Readonly<PitchResultProps>) {
 }
 
 interface ComparisonProps {
+  turns: Turn[];
   checked: CheckedPromise[];
   meanings?: string[];
   language: LanguageCode;
 }
 
 function Comparison({
+  turns,
   checked,
   meanings,
   language,
@@ -79,6 +88,7 @@ function Comparison({
             checked={promise}
             position={index}
             language={language}
+            question={findQuestion(promise.promise.quote, turns)}
             meaning={meanings?.[index]}
           />
         ))}

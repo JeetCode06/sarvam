@@ -144,6 +144,36 @@ test("explains what to do when the server refuses", async ({ page }) => {
   ).toBeEnabled();
 });
 
+test("checks an uploaded conversation", async ({ page }) => {
+  const question = "এতে risk নেই তো?";
+  await fakeApi(page);
+  await page.route("**/api/call", (route) =>
+    route.fulfill({
+      json: {
+        turns: [
+          { isAgent: false, text: question },
+          { isAgent: true, text: TRANSCRIPT },
+        ],
+      },
+    }),
+  );
+  await page.goto("/");
+
+  await page.getByLabel(english.call.choose).setInputFiles("e2e/tone.wav");
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    bengali.against(1, 4),
+  );
+  await expect(page.getByText(question).last()).toBeVisible();
+  await page.getByText(bengali.readTranscript).click();
+  await expect(page.getByRole("term")).toHaveText([
+    bengali.call.customer,
+    bengali.call.agent,
+  ]);
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+});
+
 test("uses the visitor's own policy", async ({ page }) => {
   await fakeApi(page);
   await page.route("**/api/policy", (route) =>

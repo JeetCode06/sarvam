@@ -3,7 +3,7 @@ import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
 import { Button } from "@/shared/Button";
 import { EXAMPLE_PITCHES } from "./examples";
-import { MAX_TRANSCRIPT_LENGTH } from "./limits";
+import { MAX_TYPED_LENGTH } from "./limits";
 
 interface TypePitchProps {
   language: LanguageCode;
@@ -32,7 +32,7 @@ export function TypePitch(props: Readonly<TypePitchProps>) {
         id="pitch"
         required
         rows={6}
-        maxLength={MAX_TRANSCRIPT_LENGTH}
+        maxLength={MAX_TYPED_LENGTH}
         value={pitch}
         onChange={(event) => onChange(event.target.value)}
         className="mt-2 mb-3 block w-full border-2 border-ink bg-paper p-4 text-xl text-ballpoint"

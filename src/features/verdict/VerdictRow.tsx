@@ -19,12 +19,14 @@ interface VerdictRowProps {
   checked: CheckedPromise;
   position: number;
   language: LanguageCode;
+  /** What the customer had just said, if this comes from a conversation. */
+  question?: string;
   /** Left out when the reader knows the agent's language. */
   meaning?: string;
 }
 
 export function VerdictRow(props: Readonly<VerdictRowProps>) {
-  const { checked, position, language, meaning } = props;
+  const { checked, position, language, question, meaning } = props;
   const isWrong = checked.verdict === "contradicts";
 
   return (
@@ -33,6 +35,14 @@ export function VerdictRow(props: Readonly<VerdictRowProps>) {
       style={{ "--row": position } as CSSProperties}
     >
       <div className="px-6 py-7 sm:px-12">
+        {question && (
+          <p className="mb-3 max-w-prose text-lg">
+            <span className="font-semibold">
+              {PAGE_TEXT[language].call.customer}:
+            </span>{" "}
+            <span lang={guessLanguage(question)}>{question}</span>
+          </p>
+        )}
         <blockquote
           lang={guessLanguage(checked.promise.quote)}
           className="text-2xl text-ballpoint"

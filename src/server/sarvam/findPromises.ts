@@ -1,5 +1,6 @@
 import type { SarvamAIClient } from "sarvamai";
 import { z } from "zod";
+import { joinWords, type Turn } from "@/features/pitch/turns";
 import { NUMBER_NAMES, type SpokenItem } from "@/features/verdict/types";
 
 /**
@@ -33,17 +34,27 @@ Each item makes one claim and holds at most one number. If a sentence makes two 
 
 List each statement once. If the agent corrects himself, keep only the final version. Skip greetings, advice, pressure to sign, and the name of the company or plan.`;
 
+const CALL_INSTRUCTIONS = `This transcript is a conversation. Each line starts with Agent or Customer. List only what the agent states or agrees to about this plan. Never list what the customer asks or guesses, or what the agent says about other companies and products.
+When the agent answers a question, use the customer's question to understand the answer, but quote only the agent. For example, "Customer: Is it guaranteed?" and "Agent: Yes, of course" gives the quote "Yes, of course" and the meaning "The return is guaranteed."
+A long conversation repeats itself. List a repeated statement only once.`;
+
 export async function findPromises(
   client: Pick<SarvamAIClient, "chat">,
-  transcript: string,
+  turns: Turn[],
 ): Promise<SpokenItem[]> {
+  const isCall = turns.some(({ isAgent }) => !isAgent);
+  const transcript = isCall ? nameSpeakers(turns) : joinWords(turns);
+  const instructions = isCall
+    ? `${INSTRUCTIONS}\n\n${CALL_INSTRUCTIONS}`
+    : INSTRUCTIONS;
+
   const response = await client.chat.completionsV2({
     model: MODEL,
     temperature: 0,
     max_tokens: MAX_TOKENS,
     reasoning_effort: "none",
     messages: [
-      { role: "system", content: INSTRUCTIONS },
+      { role: "system", content: instructions },
       { role: "user", content: `<transcript>\n${transcript}\n</transcript>` },
     ],
     response_format: {
@@ -62,3 +73,8 @@ export async function findPromises(
   }
   return replySchema.parse(JSON.parse(choice.message.content)).promises;
 }
+
+const nameSpeakers = (turns: Turn[]) =>
+  turns
+    .map(({ isAgent, text }) => `${isAgent ? "Agent" : "Customer"}: ${text}`)
+    .join("\n");

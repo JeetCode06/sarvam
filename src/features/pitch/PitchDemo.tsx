@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { LanguagePicker } from "@/features/language/LanguagePicker";
-import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
 import type { StartText } from "@/features/language/text/PageText";
 import { useReaderLanguage } from "@/features/language/useReaderLanguage";
@@ -10,17 +9,14 @@ import { PolicySheet } from "@/features/policy/PolicySheet";
 import type { PolicyTerms } from "@/features/policy/terms";
 import { usePolicy } from "@/features/policy/usePolicy";
 import { PitchResult } from "@/features/verdict/PitchResult";
-import { Button } from "@/shared/Button";
-import { Problem } from "@/shared/Problem";
-import { RecordPitch } from "./RecordPitch";
-import { TypePitch } from "./TypePitch";
-import { usePitchCheck, type Stage } from "./usePitchCheck";
+import { GivePitch } from "./GivePitch";
+import { Progress } from "./Progress";
+import { joinWords } from "./turns";
+import { usePitchCheck } from "./usePitchCheck";
 
 export function PitchDemo({ example }: Readonly<{ example: PolicyTerms }>) {
   const chosen = usePolicy(example);
-  const { stage, checkRecording, checkText, startAgain } = usePitchCheck(
-    chosen.terms,
-  );
+  const { stage, startAgain, ...checks } = usePitchCheck(chosen.terms);
   const { language, languageAfter, choose } = useReaderLanguage();
   // Kept here so that a failed check does not lose what was typed.
   const [typed, setTyped] = useState<string>();
@@ -36,7 +32,7 @@ export function PitchDemo({ example }: Readonly<{ example: PolicyTerms }>) {
     return (
       <PitchResult
         {...stage}
-        language={languageAfter(stage.transcript)}
+        language={languageAfter(joinWords(stage.turns))}
         onChooseLanguage={choose}
         onStartAgain={tryAnother}
       />
@@ -56,54 +52,18 @@ export function PitchDemo({ example }: Readonly<{ example: PolicyTerms }>) {
               language={language}
               typed={typed}
               onType={setTyped}
-              onRecorded={checkRecording}
-              onSubmit={checkText}
+              onRecorded={checks.checkRecording}
+              onSubmit={checks.checkText}
+              onPickCall={checks.checkCall}
             />
           ) : (
-            <Progress stage={stage} text={start} />
+            <Progress stage={stage} language={language} />
           )}
         </div>
         <p className="mt-12 max-w-md">{start.privacy}</p>
       </div>
       <PolicySheet chosen={chosen} language={language} />
     </main>
-  );
-}
-
-interface GivePitchProps {
-  problem: Extract<Stage, { name: "ready" }>["problem"];
-  language: LanguageCode;
-  /** Undefined while the visitor records instead of typing. */
-  typed?: string;
-  onType: (pitch?: string) => void;
-  onRecorded: (recording: Blob) => void;
-  onSubmit: (pitch: string) => void;
-}
-
-function GivePitch(props: Readonly<GivePitchProps>) {
-  const { problem, language, typed, onType } = props;
-  const isTyping = typed !== undefined;
-  const { start } = PAGE_TEXT[language];
-
-  return (
-    <>
-      {isTyping ? (
-        <TypePitch
-          language={language}
-          pitch={typed}
-          onChange={onType}
-          onSubmit={props.onSubmit}
-        />
-      ) : (
-        <RecordPitch language={language} onRecorded={props.onRecorded} />
-      )}
-      <Problem name={problem} language={language} />
-      <div className="mt-4">
-        <Button look="link" onClick={() => onType(isTyping ? undefined : "")}>
-          {isTyping ? start.recordInstead : start.typeInstead}
-        </Button>
-      </div>
-    </>
   );
 }
 
@@ -116,21 +76,5 @@ function Intro({ text }: Readonly<{ text: StartText }>) {
       <p className="mt-4 max-w-md text-2xl text-pretty">{text.purpose}</p>
       <p className="mt-6 max-w-md text-xl">{text.invite}</p>
     </>
-  );
-}
-
-interface ProgressProps {
-  stage: Extract<Stage, { name: "listening" | "comparing" }>;
-  text: StartText;
-}
-
-function Progress({ stage, text }: Readonly<ProgressProps>) {
-  return (
-    <div role="status" className="max-w-xl">
-      <p className="text-2xl font-semibold">{text[stage.name]}</p>
-      {stage.name === "comparing" && (
-        <p className="mt-4 text-2xl text-ballpoint">{stage.transcript}</p>
-      )}
-    </div>
   );
 }

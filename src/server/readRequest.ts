@@ -2,7 +2,9 @@ import { z } from "zod";
 import {
   MAX_AUDIO_BYTES,
   MAX_TRANSCRIPT_LENGTH,
+  MAX_TURNS,
 } from "@/features/pitch/limits";
+import { joinWords, type Turn } from "@/features/pitch/turns";
 import type { MessageRequest } from "@/features/message/types";
 import { VERDICTS } from "@/features/verdict/types";
 import { LANGUAGE_CODES, SPEECH_STYLES } from "@/features/language/languages";
@@ -14,7 +16,11 @@ import type { PitchAudio } from "./sarvam/transcribePitch";
 
 const checkSchema = z.object({
   terms: termsSchema,
-  transcript: z.string().trim().min(1).max(MAX_TRANSCRIPT_LENGTH),
+  turns: z
+    .array(z.object({ isAgent: z.boolean(), text: z.string().trim().min(1) }))
+    .min(1)
+    .max(MAX_TURNS)
+    .refine((turns) => joinWords(turns).length <= MAX_TRANSCRIPT_LENGTH),
 });
 
 const MAX_FINDINGS = 40;
@@ -59,7 +65,10 @@ const translateSchema = z.object({
 
 export type TranslateRequest = z.infer<typeof translateSchema>;
 
-export async function readAudio(request: Request): Promise<PitchAudio> {
+export async function readAudio(
+  request: Request,
+  maxBytes = MAX_AUDIO_BYTES,
+): Promise<PitchAudio> {
   const form = await request.formData().catch(() => null);
   const audio = form?.get("audio");
 
@@ -69,7 +78,7 @@ export async function readAudio(request: Request): Promise<PitchAudio> {
   if (audio.size === 0) {
     throw new BadRequestError("The recording is empty. Try again.");
   }
-  if (audio.size > MAX_AUDIO_BYTES) {
+  if (audio.size > maxBytes) {
     throw new BadRequestError("The recording is too long.");
   }
 
@@ -81,7 +90,7 @@ export async function readAudio(request: Request): Promise<PitchAudio> {
 }
 
 export interface CheckRequest {
-  transcript: string;
+  turns: Turn[];
   terms: PolicyTerms;
 }
 
@@ -89,7 +98,7 @@ export function readCheckRequest(request: Request): Promise<CheckRequest> {
   return readJson(
     request,
     checkSchema,
-    `Send a policy and a pitch of 1 to ${MAX_TRANSCRIPT_LENGTH} characters.`,
+    `Send a policy and what was said, up to ${MAX_TRANSCRIPT_LENGTH} characters.`,
   );
 }
 
