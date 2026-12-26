@@ -1,5 +1,6 @@
 "use client";
 
+import { toWebTag } from "@/features/language/languages";
 import { useReaderLanguage } from "@/features/language/useReaderLanguage";
 import { joinWords } from "@/features/pitch/turns";
 import { usePitchCheck } from "@/features/pitch/usePitchCheck";
@@ -26,7 +27,7 @@ export function Home({ demoTerms }: Readonly<{ demoTerms: PolicyTerms }>) {
       : reader.language;
 
   return (
-    <div lang={language}>
+    <div lang={toWebTag(language)}>
       <TopBar
         mode={mode}
         language={language}

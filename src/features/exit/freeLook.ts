@@ -1,4 +1,4 @@
-import type { LanguageCode } from "@/features/language/languages";
+import { toWebTag, type LanguageCode } from "@/features/language/languages";
 
 /** IRDAI's 2024 rules give 30 days from the day the policy document arrives. */
 export const FREE_LOOK_DAYS = 30;
@@ -26,7 +26,7 @@ export const daysLeft = (received: string, today: string): number =>
   (Date.parse(lastDayToReturn(received)) - Date.parse(today)) / DAY_MS;
 
 export const writeDay = (day: string, language: LanguageCode): string =>
-  new Intl.DateTimeFormat(language, {
+  new Intl.DateTimeFormat(toWebTag(language), {
     dateStyle: "long",
     numberingSystem: "latn",
     timeZone: "UTC",

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import {
   guessLanguage,
+  toWebTag,
   type LanguageCode,
 } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
@@ -40,11 +41,11 @@ export function VerdictRow(props: Readonly<VerdictRowProps>) {
             <span className="font-semibold">
               {PAGE_TEXT[language].call.customer}:
             </span>{" "}
-            <span lang={guessLanguage(question)}>{question}</span>
+            <span lang={toWebTag(guessLanguage(question))}>{question}</span>
           </p>
         )}
         <blockquote
-          lang={guessLanguage(checked.promise.quote)}
+          lang={toWebTag(guessLanguage(checked.promise.quote))}
           className="text-2xl text-ballpoint"
         >
           <span className={isWrong ? "struck" : undefined}>

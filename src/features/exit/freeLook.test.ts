@@ -40,6 +40,8 @@ describe("writeDay", () => {
     expect(writeDay("2027-01-08", "en-IN")).toBe("8 January 2027");
     expect(writeDay("2027-01-08", "bn-IN")).toMatch(/^8 জানু.*2027$/);
     expect(writeDay("2027-01-08", "mr-IN")).toMatch(/^8 .*2027$/);
+    expect(writeDay("2027-01-08", "od-IN")).toMatch(/ଜାନୁଆରୀ.*2027/);
+    expect(writeDay("2027-01-08", "ml-IN")).toMatch(/2027.*ജനുവരി.*8/);
   });
 });
 

@@ -11,9 +11,9 @@ export interface SpokenLine {
 }
 
 const FILE_NAME = "call.wav";
-/** Each status check counts towards 20 requests a minute. */
-const POLL_EVERY_MS = 4000;
-const MAX_POLLS = 25;
+/** The fastest that Sarvam's docs advise. Each check counts towards a limit. */
+const POLL_EVERY_MS = 3000;
+const MAX_POLLS = 33;
 
 const resultSchema = z.object({
   diarized_transcript: z.object({

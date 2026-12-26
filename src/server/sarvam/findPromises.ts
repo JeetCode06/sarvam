@@ -1,14 +1,24 @@
-import type { SarvamAIClient } from "sarvamai";
+import { SarvamAIError, type SarvamAI, type SarvamAIClient } from "sarvamai";
 import { z } from "zod";
 import { joinWords, type Turn } from "@/features/pitch/turns";
 import { NUMBER_NAMES, type SpokenItem } from "@/features/verdict/types";
 
 /**
- * Chosen by testing eight setups on four pitches, three times each. This one
- * was perfect every time. Sarvam 105B often misread "fifteen lakh".
+ * Chosen by running fixtures/accuracyCases.ts and the long example pitches.
+ * Sarvam 105B often misread "fifteen lakh".
  */
 const MODEL = "deepseekv4.1-flash-1214";
+/**
+ * Has a limit of its own, so it can answer when the first is full. It did as
+ * well on the short statements, but leaves more out of a long pitch.
+ */
+const SPARE_MODEL = "deepseekv4.1-flash-1017-interactive";
+
+type Request = SarvamAI.CreateChatCompletionV2Request & { stream?: false };
+
 const MAX_TOKENS = 4096;
+const TOO_MANY_REQUESTS = 429;
+const SERVER_ERROR = 500;
 
 const replySchema = z.object({
   promises: z.array(
@@ -48,8 +58,7 @@ export async function findPromises(
     ? `${INSTRUCTIONS}\n\n${CALL_INSTRUCTIONS}`
     : INSTRUCTIONS;
 
-  const response = await client.chat.completionsV2({
-    model: MODEL,
+  const request: Omit<Request, "model"> = {
     temperature: 0,
     max_tokens: MAX_TOKENS,
     reasoning_effort: "none",
@@ -65,14 +74,39 @@ export async function findPromises(
         schema: z.toJSONSchema(replySchema),
       },
     },
-  });
+  };
 
-  const [choice] = response.choices;
+  const { choices } = await ask(client, request);
+  const [choice] = choices;
   if (!choice?.message.content || choice.finish_reason === "length") {
     throw new Error("Sarvam gave no complete answer while finding promises.");
   }
   return replySchema.parse(JSON.parse(choice.message.content)).promises;
 }
+
+/** Goes straight to the spare model instead of waiting for the first one. */
+async function ask(
+  { chat }: Pick<SarvamAIClient, "chat">,
+  request: Omit<Request, "model">,
+): Promise<SarvamAI.CreateChatCompletionV2Response> {
+  try {
+    return await chat.completionsV2(
+      { ...request, model: MODEL },
+      { maxRetries: 0 },
+    );
+  } catch (error) {
+    if (!isUnavailable(error)) {
+      throw error;
+    }
+    return await chat.completionsV2({ ...request, model: SPARE_MODEL });
+  }
+}
+
+/** Too many requests, or trouble on Sarvam's side. */
+const isUnavailable = (error: unknown): boolean =>
+  error instanceof SarvamAIError &&
+  error.statusCode !== undefined &&
+  (error.statusCode === TOO_MANY_REQUESTS || error.statusCode >= SERVER_ERROR);
 
 const nameSpeakers = (turns: Turn[]) =>
   turns

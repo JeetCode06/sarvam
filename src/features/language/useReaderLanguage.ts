@@ -1,5 +1,10 @@
 import { useState, useSyncExternalStore } from "react";
-import { guessLanguage, LANGUAGE_CODES, type LanguageCode } from "./languages";
+import {
+  guessLanguage,
+  LANGUAGE_CODES,
+  toWebTag,
+  type LanguageCode,
+} from "./languages";
 
 const neverChanges = () => () => undefined;
 
@@ -7,7 +12,7 @@ const neverChanges = () => () => undefined;
 function readBrowserLanguage(): LanguageCode {
   const known = navigator.languages.map((tag) => {
     const [name] = tag.split("-");
-    return LANGUAGE_CODES.find((code) => code.startsWith(`${name}-`));
+    return LANGUAGE_CODES.find((code) => toWebTag(code).startsWith(`${name}-`));
   });
   return known.find((code) => code !== undefined) ?? "en-IN";
 }

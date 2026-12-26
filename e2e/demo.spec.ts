@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { bengali } from "@/features/language/text/bengali";
-import { LANGUAGE_CODES } from "@/features/language/languages";
+import { LANGUAGE_CODES, toWebTag } from "@/features/language/languages";
 import { english } from "@/features/language/text/english";
+import { odia } from "@/features/language/text/odia";
 import { tamil } from "@/features/language/text/tamil";
 import { CHECKED, MESSAGE, SPOKEN_TEXT, TRANSCRIPT } from "./checkedPitch";
 
@@ -247,18 +248,25 @@ for (const address of ["/", "/#demo", "/#own"]) {
 
     for (const code of LANGUAGE_CODES) {
       await page.getByRole("combobox").selectOption(code);
-      await expect(page.locator(`[lang="${code}"]`).first()).toBeVisible();
+      await expect(
+        page.locator(`[lang="${toWebTag(code)}"]`).first(),
+      ).toBeVisible();
       await expectAccessible(page);
       await expectNoSidewaysScroll(page);
     }
   });
 }
 
-test.describe("on a Tamil phone", () => {
-  test.use({ locale: "ta-IN" });
+for (const { locale, text } of [
+  { locale: "ta-IN", text: tamil },
+  { locale: "or-IN", text: odia },
+]) {
+  test.describe(`on a phone set to ${locale}`, () => {
+    test.use({ locale });
 
-  test("opens in Tamil", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByText(tamil.start.purpose)).toBeVisible();
+    test("opens in that language", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.getByText(text.start.purpose)).toBeVisible();
+    });
   });
-});
+}

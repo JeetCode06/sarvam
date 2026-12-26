@@ -7,10 +7,16 @@ export const LANGUAGE_CODES = [
   "ta-IN",
   "te-IN",
   "kn-IN",
+  "ml-IN",
+  "od-IN",
   "en-IN",
 ] as const;
 
 export type LanguageCode = (typeof LANGUAGE_CODES)[number];
+
+/** Browsers and screen readers call Odia "or", but Sarvam calls it "od". */
+export const toWebTag = (language: LanguageCode): string =>
+  language === "od-IN" ? "or-IN" : language;
 
 /**
  * Everyday speech mixes in English words such as "policy" and "sign". Formal
@@ -30,6 +36,8 @@ export const LANGUAGE_NAMES: Record<LanguageCode, string> = {
   "ta-IN": "தமிழ் (Tamil)",
   "te-IN": "తెలుగు (Telugu)",
   "kn-IN": "ಕನ್ನಡ (Kannada)",
+  "ml-IN": "മലയാളം (Malayalam)",
+  "od-IN": "ଓଡ଼ିଆ (Odia)",
   "en-IN": "English",
 };
 
@@ -41,6 +49,8 @@ const SCRIPTS: [LanguageCode, RegExp][] = [
   ["ta-IN", /\p{Script=Tamil}/gu],
   ["te-IN", /\p{Script=Telugu}/gu],
   ["kn-IN", /\p{Script=Kannada}/gu],
+  ["ml-IN", /\p{Script=Malayalam}/gu],
+  ["od-IN", /\p{Script=Oriya}/gu],
 ];
 
 /**

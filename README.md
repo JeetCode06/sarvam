@@ -2,7 +2,7 @@
 
 "Likh ke do" means "give it to me in writing".
 
-Insurance agents make spoken promises that the policy does not keep. This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in the policy. It also lists the policy lines the agent left out, and shows the result and reads it aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada or English.
+Insurance agents make spoken promises that the policy does not keep. This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in the policy. It also lists the policy lines the agent left out, and shows the result and reads it aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia or English.
 
 Live at https://sarvam-two.vercel.app. Built for the Sarvam Year-End Hackathon. Work in progress.
 
@@ -10,7 +10,7 @@ Live at https://sarvam-two.vercel.app. Built for the Sarvam Year-End Hackathon. 
 
 1. **Document AI** reads the visitor's own policy, as a PDF or photos, and gives the page for each fact. A fact with no place in the document is left out. The demo uses a made-up policy.
 2. **Saaras** turns the recording into text, including mixed Bengali, Hindi and English. For an uploaded conversation it also tells the voices apart, and **Sarvam Prism** decides which one is the agent, so the customer's words are never counted as promises.
-3. **DeepSeek V4.1 Flash**, through Sarvam's Token Factory, lists each promise with the agent's exact words.
+3. **DeepSeek V4.1 Flash**, through Sarvam's Token Factory, lists each promise with the agent's exact words. If that model is busy, a second DeepSeek model answers instead.
 4. Plain code compares the numbers, such as years and rupees.
 5. **Sarvam Prism** compares the wording, and double-checks the numbers. If Prism is below 90% probability, or the two checks disagree, the app says it is not sure.
 6. **Mayura** translates the result into the language the visitor picks, in everyday words or with fewer English ones. If the translation contains a number that the original does not, the app refuses to read it out.
@@ -30,11 +30,22 @@ The first page offers two ways in, and a switch at the top moves between them at
 - **Demo** ([open it directly](https://sarvam-two.vercel.app/#demo)): a made-up policy to read and a sales call to play are ready. Press "Check this call". The voices were made with Bulbul, so nobody real is speaking. You can also try to fool us: play the agent, sell the policy in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type it, or fill in the example.
 - **Your own policy**: upload it, then a recording of the agent. You can also say or type what the agent said.
 
-The whole site works in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada and English.
+The whole site works in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia and English.
 
 To check a real conversation, upload a recording of up to 8 minutes. Use only one that you were part of.
 
 To check a real policy, upload its Customer Information Sheet, up to 8 pages and 4 MB. `public/sample-policy.pdf` is a made-up one to try. Cover personal details first. This app does not store recordings or policies, but Sarvam may keep them for up to 45 days.
+
+## How accurate it is
+
+`fixtures/accuracyCases.ts` holds 44 things an agent might say about the made-up policy: two lies and two honest statements in each of the 11 languages. They were written before the first run and never used to shape a prompt. Measured on 26 December 2026:
+
+| Result                         | Count    |
+| ------------------------------ | -------- |
+| Lies caught                    | 22 of 22 |
+| Honest statements called a lie | 0 of 22  |
+
+This is a small test that we wrote ourselves, with short typed statements. Real sales talk is longer and messier, and in a long pitch the model sometimes leaves a statement out. Run it yourself with `npm run accuracy`.
 
 ## Set up
 
@@ -55,6 +66,7 @@ Put your key in `.env` before you start the app, then open http://localhost:3000
 | `npm run check`        | Format, lint, types, tests and build                   |
 | `npm run e2e`          | Full flow in a real browser, with a faked API          |
 | `npm run hello`        | One call to check that your API key works              |
+| `npm run accuracy`     | Counts lies caught and false alarms, using live calls  |
 | `npm run lie-test`     | Checks real recordings, using live calls               |
 | `npm run speak-test`   | Saves the voice in every language, using live calls    |
 | `npm run message-test` | Writes the message in every language, using live calls |

@@ -2,7 +2,7 @@ import type { SarvamAI, SarvamAIClient } from "sarvamai";
 import type { LanguageCode } from "@/features/language/languages";
 
 /** Calm, everyday voices from Sarvam's Bulbul v4 Flash catalogue. */
-const VOICES: Record<LanguageCode, SarvamAI.TextToSpeechSpeaker> = {
+const VOICES: Record<LanguageCode, string> = {
   "hi-IN": "aparna_hi_customer",
   "bn-IN": "roopa_bn_conversational",
   "mr-IN": "ishita_mr_conversational",
@@ -11,6 +11,8 @@ const VOICES: Record<LanguageCode, SarvamAI.TextToSpeechSpeaker> = {
   "ta-IN": "gokul_ta_narration",
   "te-IN": "kavitha_te_conversation",
   "kn-IN": "chaitra_kn_conversation",
+  "ml-IN": "anagha_ml_companion",
+  "od-IN": "ipsita_or_customer",
   "en-IN": "aparna_en_companion",
 };
 
@@ -27,7 +29,8 @@ export async function speakText(
     text,
     language_code: language,
     model: "bulbul:v4-flash",
-    speaker: VOICES[language],
+    // The library's own list does not have the newest voices yet.
+    speaker: VOICES[language] as SarvamAI.TextToSpeechSpeaker,
     pace: PACE,
     enable_preprocessing: true,
     output_audio_codec: "mp3",
