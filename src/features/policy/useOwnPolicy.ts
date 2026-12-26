@@ -2,7 +2,7 @@ import { useState } from "react";
 import { problemIn } from "@/shared/post";
 import type { ProblemName } from "@/shared/problems";
 import type { PolicyTerms } from "./terms";
-import { uploadPolicy } from "./uploadPolicy";
+import { sendPolicy } from "./sendPolicy";
 
 /** The policy the visitor uploads. There is none until they do. */
 export function useOwnPolicy() {
@@ -14,7 +14,7 @@ export function useOwnPolicy() {
     setIsReading(true);
     setProblem(undefined);
     try {
-      setTerms(await uploadPolicy(files));
+      setTerms(await sendPolicy(files));
     } catch (error) {
       setProblem(problemIn(error));
     } finally {

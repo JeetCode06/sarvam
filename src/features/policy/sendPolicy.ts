@@ -4,7 +4,7 @@ import { shrinkPhoto } from "./shrinkPhoto";
 import type { PolicyTerms } from "./terms";
 
 /** Sends one PDF, or photos of the pages, and returns what the policy says. */
-export async function uploadPolicy(files: File[]): Promise<PolicyTerms> {
+export async function sendPolicy(files: File[]): Promise<PolicyTerms> {
   if (files.length > MAX_POLICY_PAGES) {
     throw new VisitorError("policyTooLong");
   }
