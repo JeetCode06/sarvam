@@ -3,7 +3,9 @@ import { SarvamAIError } from "sarvamai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as check } from "@/app/api/check/route";
 import { POST as writeMessage } from "@/app/api/message/route";
+import { LANGUAGE_CODES } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
+import { POST as read } from "@/app/api/read/route";
 import { POST as speak } from "@/app/api/speak/route";
 import { POST as translate } from "@/app/api/translate/route";
 import { POST as transcribe } from "@/app/api/transcribe/route";
@@ -221,6 +223,55 @@ describe("POST /api/speak", () => {
   ])("refuses %s without calling Sarvam", async (_, body) => {
     expect((await speak(speakRequest(body))).status).toBe(400);
     expect(sarvam.text.translate).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/read", () => {
+  const ask = (body: object) => read(textRequest(JSON.stringify(body)));
+
+  beforeEach(() => {
+    sarvam.textToSpeech.convert.mockResolvedValue({ audios: ["bXAz"] });
+  });
+
+  it("reads the questions in the stored words, without translating", async () => {
+    const response = await ask({ language: "bn-IN", questions: "health" });
+
+    const { text } = await response.json();
+    for (const question of PAGE_TEXT["bn-IN"].ask.questions.health) {
+      expect(text).toContain(question);
+    }
+    expect(sarvam.text.translate).not.toHaveBeenCalled();
+  });
+
+  it("starts a policy with what it is and what it costs", async () => {
+    const response = await ask({ language: "en-IN", terms: SURAKSHA_TERMS });
+
+    const { text } = await response.json();
+    expect(text).toMatch(
+      /^This is insurance, not a bank deposit\. In total, you will pay ₹10,00,000 over 10 years\./,
+    );
+  });
+
+  it.each(LANGUAGE_CODES)(
+    "fits both in one request in %s",
+    async (language) => {
+      for (const content of [
+        { questions: "life" },
+        { terms: SURAKSHA_TERMS },
+      ]) {
+        const { text } = await (await ask({ language, ...content })).json();
+        expect(text.length).toBeLessThan(2500);
+      }
+    },
+  );
+
+  it.each([
+    ["nothing to read", { language: "hi-IN" }],
+    ["an unknown kind", { language: "hi-IN", questions: "car" }],
+    ["an unknown language", { language: "fr-FR", questions: "life" }],
+  ])("refuses %s", async (_, body) => {
+    expect((await ask(body)).status).toBe(400);
+    expect(sarvam.textToSpeech.convert).not.toHaveBeenCalled();
   });
 });
 

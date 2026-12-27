@@ -1,24 +1,22 @@
 import type { LanguageCode, SpeechStyle } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
 import type { PageText } from "@/features/language/text/PageText";
-import type { PolicyTerms } from "@/features/policy/terms";
 import { Button } from "@/shared/Button";
 import { Problem } from "@/shared/Problem";
-import { useSpokenSummary } from "./useSpokenSummary";
-import type { SpokenReport } from "./writeScript";
+import { useVoice } from "./useVoice";
 
-interface ListenToResultProps {
-  report: SpokenReport;
-  terms: PolicyTerms;
+interface ListenProps {
+  /** Our own address that turns the content into speech. */
+  path: string;
+  content: object;
   language: LanguageCode;
+  /** Translated live, so it can also be said with fewer English words. */
+  hasStyles?: boolean;
 }
 
-export function ListenToResult({
-  report,
-  terms,
-  language,
-}: Readonly<ListenToResultProps>) {
-  const { voice, speak } = useSpokenSummary(report, terms);
+export function Listen(props: Readonly<ListenProps>) {
+  const { path, content, language, hasStyles = false } = props;
+  const { voice, speak } = useVoice(path, content);
   const isLoading = voice.name === "loading";
   const text = PAGE_TEXT[language];
 
@@ -30,7 +28,7 @@ export function ListenToResult({
       {voice.name === "ready" && voice.language === language && (
         <>
           <Player audio={voice.audio} words={voice.text} text={text} />
-          {language !== "en-IN" && (
+          {hasStyles && language !== "en-IN" && (
             <StyleSwitch
               style={voice.style}
               text={text}

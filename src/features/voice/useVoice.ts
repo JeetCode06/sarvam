@@ -2,8 +2,7 @@ import { useState } from "react";
 import { post, problemIn } from "@/shared/post";
 import type { ProblemName } from "@/shared/problems";
 import type { LanguageCode, SpeechStyle } from "@/features/language/languages";
-import type { PolicyTerms } from "@/features/policy/terms";
-import type { SpokenReport, SpokenSummary } from "./writeScript";
+import type { SpokenSummary } from "./writeScript";
 
 type Voice =
   | { name: "idle"; problem?: ProblemName }
@@ -14,8 +13,8 @@ type Voice =
       style: SpeechStyle;
     } & SpokenSummary);
 
-/** Fetches the result as speech in the language the visitor picks. */
-export function useSpokenSummary(report: SpokenReport, terms: PolicyTerms) {
+/** Asks our server to read something aloud in the visitor's language. */
+export function useVoice(path: string, content: object) {
   const [voice, setVoice] = useState<Voice>({ name: "idle" });
 
   async function speak(
@@ -25,8 +24,8 @@ export function useSpokenSummary(report: SpokenReport, terms: PolicyTerms) {
     setVoice({ name: "loading" });
     try {
       const summary = await post<SpokenSummary>(
-        "/api/speak",
-        JSON.stringify({ language, style, report, terms }),
+        path,
+        JSON.stringify({ language, style, ...content }),
       );
       setVoice({ name: "ready", language, style, ...summary });
     } catch (error) {

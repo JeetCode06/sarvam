@@ -11,13 +11,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bengali } from "@/features/language/text/bengali";
 import { english } from "@/features/language/text/english";
 import type { LanguageCode } from "@/features/language/languages";
-import { ListenToResult } from "./ListenToResult";
+import { Listen } from "./Listen";
 
 const report = { findings: [], unmentionedIds: [] };
 const fetchMock = vi.fn();
 
 const show = (language: LanguageCode = "bn-IN") => (
-  <ListenToResult report={report} terms={SURAKSHA_TERMS} language={language} />
+  <Listen
+    path="/api/speak"
+    content={{ report, terms: SURAKSHA_TERMS }}
+    language={language}
+    hasStyles
+  />
 );
 
 const listen = () =>
@@ -36,7 +41,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("ListenToResult", () => {
+describe("Listen", () => {
   it("asks for the language of the pitch and plays it", async () => {
     fetchMock.mockResolvedValue(
       Response.json({ text: "কাগজ বলছে", audio: "bXAz" }),

@@ -22,6 +22,7 @@ describe("writeScript", () => {
 
     expect(script).toEqual([
       "The agent told you: You pay 1,00,000 rupees only once. But the insurance policy says: Premiums must be paid every year for 10 years.",
+      "In total, you will pay ₹10,00,000 over 10 years.",
       "The agent told you: You get a free health checkup. We did not find this in the insurance policy.",
       "The agent did not tell you this: Money cannot be withdrawn during the first 5 years.",
       "Before you sign, ask the agent to give you every promise in writing.",
@@ -31,13 +32,13 @@ describe("writeScript", () => {
   it("admits when we are not sure", () => {
     const script = scriptFor([{ ...CHECKUP, verdict: "not_sure" }]);
 
-    expect(script[0]).toContain("We are not sure about this one.");
+    expect(script[1]).toContain("We are not sure about this one.");
   });
 
   it("does not read out promises that match", () => {
     const script = scriptFor([{ ...CHECKUP, verdict: "matches" }]);
 
-    expect(script).toHaveLength(1);
+    expect(script).toHaveLength(2);
   });
 
   it("says so when it leaves something out", () => {

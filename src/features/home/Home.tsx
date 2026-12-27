@@ -7,6 +7,7 @@ import { joinWords } from "@/features/pitch/turns";
 import { usePitchCheck } from "@/features/pitch/usePitchCheck";
 import type { PolicyKind, PolicyTerms } from "@/features/policy/terms";
 import { useOwnPolicy } from "@/features/policy/useOwnPolicy";
+import { AskMode } from "./AskMode";
 import { ChooseMode } from "./ChooseMode";
 import { DemoMode } from "./DemoMode";
 import { useMode } from "./modes";
@@ -17,7 +18,7 @@ interface HomeProps {
   demoTerms: Record<PolicyKind, PolicyTerms>;
 }
 
-/** Holds both modes, so that switching between them loses nothing. */
+/** Holds every mode, so that switching between them loses nothing. */
 export function Home({ demoTerms }: Readonly<HomeProps>) {
   const mode = useMode();
   const reader = useReaderLanguage();
@@ -44,6 +45,7 @@ export function Home({ demoTerms }: Readonly<HomeProps>) {
         onChooseLanguage={reader.choose}
       />
       {!mode && <ChooseMode language={language} />}
+      {mode === "ask" && <AskMode language={language} />}
       {mode === "demo" && (
         <DemoMode
           kind={demoKind}

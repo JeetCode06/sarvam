@@ -287,6 +287,51 @@ describe("the demo", () => {
   });
 });
 
+describe("the questions", () => {
+  const { ask, demo } = english;
+
+  it("shows the ones for the kind of insurance that was picked", async () => {
+    openPage("ask");
+    expect(screen.getByText(ask.questions.life[0] ?? "")).toBeDefined();
+
+    await press(demo.kinds.health);
+
+    expect(screen.getByText(ask.questions.health[0] ?? "")).toBeDefined();
+    expect(screen.queryByText(ask.questions.life[0] ?? "")).toBeNull();
+  });
+
+  it("puts all of them in one message", () => {
+    openPage("ask");
+
+    const link = screen.getByRole("link", { name: english.openWhatsApp });
+    const message = decodeURIComponent(link.getAttribute("href") ?? "");
+    ask.questions.life.forEach((question, index) =>
+      expect(message).toContain(`${index + 1}. ${question}`),
+    );
+    expect(message).toContain(ask.paper.life);
+  });
+
+  it("asks our server to read them aloud", async () => {
+    fetchMock.mockResolvedValue(reply({ text: "a", audio: "bXAz" }));
+    openPage("ask");
+
+    await press(english.listen);
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/read",
+      expect.objectContaining({
+        body: JSON.stringify({
+          language: "en-IN",
+          style: "everyday",
+          questions: "life",
+        }),
+      }),
+    );
+    // Stored sentences have no second style to switch to.
+    expect(screen.queryByRole("button", { name: english.toFormal })).toBeNull();
+  });
+});
+
 describe("choosing a mode", () => {
   const OWN = {
     insurer: "Himgiri Jeevan",
@@ -294,7 +339,7 @@ describe("choosing a mode", () => {
     yearsToPay: { value: 7, page: 1 },
   };
 
-  it("starts with the two choices, and opens the one that was picked", async () => {
+  it("starts with the choices, and opens the one that was picked", async () => {
     openPage();
     expect(heading()).toBe("Likh Ke Do");
 
@@ -325,13 +370,57 @@ describe("choosing a mode", () => {
   it("asks for the policy before anything else", async () => {
     fetchMock.mockResolvedValueOnce(reply({ terms: OWN }));
     openPage("own");
-    expect(screen.getByText(english.own.policyFirst)).toBeDefined();
+    expect(heading()).toBe(english.own.title);
     expect(screen.queryByRole("button", { name: start.record })).toBeNull();
 
     await pickPolicy();
 
+    expect(heading()).toBe(english.glance.life);
     expect(screen.getByText("Wealth Shield")).toBeDefined();
     expect(screen.getByRole("button", { name: start.record })).toBeDefined();
+  });
+
+  it("answers what matters before asking for anything", async () => {
+    fetchMock.mockResolvedValueOnce(reply({ terms: SURAKSHA_TERMS }));
+    openPage("own");
+    await pickPolicy();
+
+    expect(screen.getByText(/In total, you will pay ₹10,00,000/)).toBeDefined();
+    expect(screen.getByLabelText(english.exit.received)).toBeDefined();
+  });
+
+  it("checks what the visitor tapped, in any order", async () => {
+    const [likeFd, payOnce, , anyTime] = english.told.lines.life;
+    fetchMock.mockResolvedValueOnce(reply({ terms: SURAKSHA_TERMS }));
+    fetchMock.mockResolvedValueOnce(reply({ checked: [PAY_ONCE] }));
+    openPage("own");
+    await pickPolicy();
+    expect(screen.queryByRole("button", { name: start.check })).toBeNull();
+
+    await press(payOnce ?? "");
+    await press(anyTime ?? "");
+    await press(likeFd ?? "");
+    await press(anyTime ?? "");
+    await press(start.check);
+    await settle();
+
+    const [, request] = fetchMock.mock.calls[1] ?? [];
+    expect(JSON.parse(request.body).turns).toEqual([
+      { isAgent: true, text: `${likeFd} ${payOnce}` },
+    ]);
+    expect(heading()).toBe(english.onlyOneAgainst);
+  });
+
+  it("offers the health lines for a health policy", async () => {
+    fetchMock.mockResolvedValueOnce(reply({ terms: NIROG_TERMS }));
+    openPage("own");
+    await pickPolicy();
+
+    expect(heading()).toBe(english.glance.health);
+    expect(
+      screen.getByRole("button", { name: english.told.lines.health[0] }),
+    ).toBeDefined();
+    expect(screen.queryByText(/In total/)).toBeNull();
   });
 
   it("keeps the policy and the result of each mode when switching", async () => {

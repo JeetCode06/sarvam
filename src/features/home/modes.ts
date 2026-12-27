@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export const MODES = ["demo", "own"] as const;
+export const MODES = ["ask", "own", "demo"] as const;
 
 export type Mode = (typeof MODES)[number];
 

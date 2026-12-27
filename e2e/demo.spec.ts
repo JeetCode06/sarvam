@@ -5,6 +5,7 @@ import { LANGUAGE_CODES, toWebTag } from "@/features/language/languages";
 import { english } from "@/features/language/text/english";
 import { odia } from "@/features/language/text/odia";
 import { tamil } from "@/features/language/text/tamil";
+import { SURAKSHA_TERMS } from "@fixtures/surakshaPlus";
 import { CHECKED, MESSAGE, SPOKEN_TEXT, TRANSCRIPT } from "./checkedPitch";
 
 /** Our own API is faked, so these tests cost nothing to run. */
@@ -211,6 +212,7 @@ test("uses the visitor's own policy", async ({ page }) => {
           planName: "Himgiri Wealth Shield",
           premium: { value: 60_000, page: 1 },
           frequency: { value: "yearly", page: 1 },
+          yearsToPay: { value: 7, page: 1 },
         },
       },
     }),
@@ -227,6 +229,9 @@ test("uses the visitor's own policy", async ({ page }) => {
     .getByLabel(english.upload.choose)
     .setInputFiles("public/sample-policy.pdf");
 
+  const result = page.getByRole("heading", { level: 1 });
+  await expect(result).toHaveText(english.glance.life);
+  await expect(page.getByText(/₹4,20,000 over 7 years/)).toBeVisible();
   await expect(page.getByText("Himgiri Wealth Shield")).toBeVisible();
   await expect(page.getByText("Yearly premium: ₹60,000.")).toBeVisible();
   await expect(page.getByText(english.upload.compare)).toBeVisible();
@@ -234,12 +239,43 @@ test("uses the visitor's own policy", async ({ page }) => {
   await expectNoSidewaysScroll(page);
 
   await page.getByLabel(english.call.choose).setInputFiles("e2e/tone.wav");
-  const result = page.getByRole("heading", { level: 1 });
   await expect(result).toHaveText(bengali.against(1, 4));
   await page.getByRole("link", { name: bengali.modes.demo }).click();
   await expect(result).toHaveText(english.demo.title);
   await page.goBack();
   await expect(result).toHaveText(bengali.against(1, 4));
+});
+
+test("shows the questions to ask, and what to tap afterwards", async ({
+  page,
+}) => {
+  const [, payOnceLine = "missing"] = english.told.lines.life;
+  await fakeApi(page);
+  await page.route("**/api/policy", (route) =>
+    route.fulfill({ json: { terms: SURAKSHA_TERMS } }),
+  );
+  await page.goto("/");
+  await page.getByRole("link", { name: english.choices.ask.open }).click();
+  await expect(page.getByText(english.ask.paper.life)).toBeVisible();
+  await expectAccessible(page);
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: english.choices.own.open })
+    .click();
+
+  await page
+    .getByLabel(english.upload.choose)
+    .setInputFiles("public/sample-policy.pdf");
+  const payOnce = page.getByRole("button", {
+    name: payOnceLine,
+  });
+  await payOnce.click();
+  await expect(payOnce).toHaveAttribute("aria-pressed", "true");
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await page.getByRole("button", { name: english.start.check }).click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
 test("switches the demo to health insurance in every language", async ({
@@ -259,7 +295,7 @@ test("switches the demo to health insurance in every language", async ({
   }
 });
 
-for (const address of ["/", "/#demo", "/#own"]) {
+for (const address of ["/", "/#ask", "/#own", "/#demo"]) {
   test(`fits every language on ${address}`, async ({ page }) => {
     await page.goto(address);
 

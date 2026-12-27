@@ -2,7 +2,9 @@
 
 "Likh ke do" means "give it to me in writing".
 
-Insurance agents make spoken promises that the policy does not keep. "It is just like a fixed deposit." "Your diabetes is covered from day one." This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in a life or health insurance policy. It also lists the policy lines the agent left out, and shows the result and reads it aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia or English.
+Insurance agents make spoken promises that the policy does not keep. "It is just like a fixed deposit." "Your diabetes is covered from day one." Most families find out months later, when the next premium is due or a claim is refused.
+
+This app helps at the two moments when something can still be done. Before signing, it gives five questions to put to the agent. After the papers arrive, it reads a photo of the life or health policy and says what it really is, what it will cost in total and how many days are left to return it. Then it checks what the agent said against the policy, line by line. Everything is shown and read aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia or English.
 
 Live at https://sarvam-two.vercel.app. Built for the Sarvam Year-End Hackathon. Work in progress.
 
@@ -17,7 +19,9 @@ Live at https://sarvam-two.vercel.app. Built for the Sarvam Year-End Hackathon. 
 7. **Bulbul** reads it aloud, for people who cannot read the policy themselves.
 8. **Sarvam 105B** writes out the agent's promises for a polite message that asks him to confirm them in writing. The app rejects a list that drops a promise, changes an amount, repeats itself or is in the wrong language. The greeting, the request and the closing line are fixed text, and the visitor sends the message themselves.
 
-Under the result, someone who already has the policy can enter the day they got it. The page counts the days left in the 30-day free look period, when a life or health policy can be returned, and fills in a cancellation letter with the policy lines that disagree with the agent. Plain code does this with fixed sentences, so no model can add anything to the letter. The count follows [IRDAI's 2024 circular](https://taxguru.in/wp-content/uploads/2024/06/Master-Circular-is-issued-under-the-provisions-Of-Section-34.pdf), and takes the day of receipt as day 1 to be careful.
+The total cost is not in most policies. Plain code works it out from the premium, how often it is paid and for how many years, and leaves it out when one of those is missing. The questions and the policy lines are fixed sentences in each language, so Bulbul reads them without a translation step.
+
+Someone who already has the policy can enter the day they got it. The page counts the days left in the 30-day free look period, when a life or health policy can be returned, and fills in a cancellation letter with the policy lines that disagree with the agent. Plain code does this with fixed sentences, so no model can add anything to the letter. The count follows [IRDAI's 2024 circular](https://taxguru.in/wp-content/uploads/2024/06/Master-Circular-is-issued-under-the-provisions-Of-Section-34.pdf), and takes the day of receipt as day 1 to be careful.
 
 A promise is dropped if its words are not in the transcript, and a contradiction is only shown with the policy line behind it.
 
@@ -25,10 +29,11 @@ Watch the [demo video](https://youtu.be/glemA0gpkCw).
 
 ## Try it
 
-The first page offers two ways in, and a switch at the top moves between them at any time.
+A switch at the top moves between the three parts at any time.
 
+- **Before you sign** ([open it directly](https://sarvam-two.vercel.app/#ask)): five questions about life or health insurance to show the agent, send on WhatsApp or listen to.
+- **Your policy** ([open it directly](https://sarvam-two.vercel.app/#own)): add a PDF or photos to see what the policy is and what it costs. Then tap what the agent told you, say it in your own words, or upload a recording if you have one.
 - **Demo** ([open it directly](https://sarvam-two.vercel.app/#demo)): a made-up life policy and a made-up health policy, each with a sales call to play. Press "Check this call". The voices were made with Bulbul, so nobody real is speaking. You can also try to fool us: play the agent, sell the policy in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type it, or fill in the example.
-- **Your own policy**: upload it, then a recording of the agent. You can also say or type what the agent said.
 
 The whole site works in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia and English.
 
@@ -81,17 +86,17 @@ The browser tests need a one-time `npx playwright install chromium`.
 
 ## Where things are
 
-| Folder                  | What is in it                                      |
-| ----------------------- | -------------------------------------------------- |
-| `src/features/home`     | The first page, the demo and "your own policy"     |
-| `src/features/pitch`    | Recording, typing or uploading what was said       |
-| `src/features/verdict`  | The rules for each verdict, and the results screen |
-| `src/features/language` | Every word on the page, one file per language      |
-| `src/features/voice`    | What the voice says, and the player                |
-| `src/features/message`  | The message to the agent                           |
-| `src/features/exit`     | Days left to return a policy, and the letter       |
-| `src/features/policy`   | Uploading a policy and turning it into plain lines |
-| `src/server`            | Request checks, errors and every Sarvam call       |
-| `fixtures`              | The example policies and the accuracy cases        |
+| Folder                  | What is in it                                          |
+| ----------------------- | ------------------------------------------------------ |
+| `src/features/home`     | The first page, the questions, the demo and the policy |
+| `src/features/pitch`    | Tapping, recording, typing or uploading what was said  |
+| `src/features/verdict`  | The rules for each verdict, and the results screen     |
+| `src/features/language` | Every word on the page, one file per language          |
+| `src/features/voice`    | What the voice says, and the player                    |
+| `src/features/message`  | The message to the agent                               |
+| `src/features/exit`     | Days left to return a policy, and the letter           |
+| `src/features/policy`   | Uploading a policy and turning it into plain lines     |
+| `src/server`            | Request checks, errors and every Sarvam call           |
+| `fixtures`              | The example policies and the accuracy cases            |
 
 The policies in this project are made up. This is not legal or financial advice.

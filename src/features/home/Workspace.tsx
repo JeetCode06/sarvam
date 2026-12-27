@@ -10,15 +10,15 @@ interface WorkspaceProps {
   check: PitchCheck;
   language: LanguageCode;
   policy: ReactNode;
-  /** On a phone, puts the policy above the agent's side. */
-  isPolicyFirst?: boolean;
+  /** Above both sides, until there is a result. */
+  intro?: ReactNode;
   /** Everything about what the agent said. */
   children: ReactNode;
 }
 
 /** The agent on the pink side, the policy on the white one, then the result. */
 export function Workspace(props: Readonly<WorkspaceProps>) {
-  const { check, language, policy, isPolicyFirst, children } = props;
+  const { check, language, policy, intro, children } = props;
   const { stage, startAgain } = check;
 
   if (stage.name === "done") {
@@ -28,20 +28,22 @@ export function Workspace(props: Readonly<WorkspaceProps>) {
   }
 
   return (
-    <main className="mt-8 grid min-h-dvh lg:grid-cols-2">
-      {isPolicyFirst && policy}
-      <div className="px-6 pt-4 pb-10 sm:px-12 lg:order-first lg:pb-16">
-        {stage.name === "ready" ? (
-          <>
-            {children}
-            <Problem name={stage.problem} language={language} />
-          </>
-        ) : (
-          <Progress stage={stage} language={language} />
-        )}
-        <p className="mt-12 max-w-md">{PAGE_TEXT[language].start.privacy}</p>
+    <main className="mt-8">
+      {intro}
+      <div className="grid lg:min-h-dvh lg:grid-cols-2">
+        <div className="px-6 pt-4 pb-10 sm:px-12 lg:pb-16">
+          {stage.name === "ready" ? (
+            <>
+              {children}
+              <Problem name={stage.problem} language={language} />
+            </>
+          ) : (
+            <Progress stage={stage} language={language} />
+          )}
+          <p className="mt-12 max-w-md">{PAGE_TEXT[language].start.privacy}</p>
+        </div>
+        {policy}
       </div>
-      {!isPolicyFirst && policy}
     </main>
   );
 }

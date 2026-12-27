@@ -1,6 +1,7 @@
 import type { Policy, PolicyFact } from "@/features/verdict/types";
 import { describeHealth } from "./describeHealth";
 import { describeLife } from "./describeLife";
+import { describeTotal } from "./describeTotal";
 import { kindOf, type PolicyTerms } from "./terms";
 import { fill, withNumber, writeFact } from "./writeFact";
 
@@ -13,7 +14,9 @@ export function describePolicy(terms: PolicyTerms): Policy {
     describePremium(terms),
     ...(kind === "health" ? describeHealth(terms) : describeLife(terms)),
   ].filter((fact) => fact !== undefined);
-  return { insurer, planName, isMadeUp, kind, facts };
+  // Our words for a health policy have no number of years to pay.
+  const total = kind === "life" ? describeTotal(terms) : undefined;
+  return { insurer, planName, isMadeUp, kind, facts, total };
 }
 
 /**

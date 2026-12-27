@@ -34,6 +34,19 @@ function demoWordsOf(language: LanguageCode): string[] {
   return [...Object.values(rest), ...Object.values(kinds)];
 }
 
+function newWordsOf(language: LanguageCode): string[] {
+  const { example, ask, glance, told } = PAGE_TEXT[language];
+  return [
+    ...[example, ask.paper, glance].flatMap((group) => Object.values(group)),
+    ...[ask.title, ask.help, ask.opening, ask.next],
+    ...[told.title, told.help, told.ownWords],
+    ...POLICY_KINDS.flatMap((kind) => [
+      ...ask.questions[kind],
+      ...told.lines[kind],
+    ]),
+  ];
+}
+
 function wordsIn(language: LanguageCode): string[] {
   const text = PAGE_TEXT[language];
   const plain = Object.values(text).filter(
@@ -49,6 +62,7 @@ function wordsIn(language: LanguageCode): string[] {
     ...Object.values(text.choices).flatMap((choice) => Object.values(choice)),
     ...demoWordsOf(language),
     ...Object.values(text.own),
+    ...newWordsOf(language),
     ...Object.values(text.call),
     ...Object.values(text.upload),
     ...policyLinesOf(language),
@@ -85,7 +99,7 @@ describe.each(INDIAN_LANGUAGES)("the page in %s", (language) => {
   });
 
   it("keeps the numbers and the blanks of every policy line", () => {
-    const marks = (line: string) => line.match(/#|\d+/g)?.toSorted() ?? [];
+    const marks = (line: string) => line.match(/[#@]|\d+/g)?.toSorted() ?? [];
 
     expect(policyLinesOf(language).map(marks)).toEqual(
       policyLinesOf("en-IN").map(marks),
@@ -111,6 +125,21 @@ describe.each(INDIAN_LANGUAGES)("the page in %s", (language) => {
     expect(exit.over).toContain("155255");
     expect(digits(exit.letter.request)).toEqual(["7"]);
     expect(digits(exit.daysLeft(12, "8"))).toEqual(["12", "8"]);
+  });
+
+  it("has the same example and the same number of questions", () => {
+    const digits = (words: string) => words.match(/\d[\d,]*\d/g);
+    const { example, ask, told } = PAGE_TEXT[language];
+    const { "en-IN": english } = PAGE_TEXT;
+
+    expect(digits(example.said)).toEqual(digits(english.example.said));
+    expect(digits(example.paper)?.toSorted()).toEqual(
+      digits(english.example.paper)?.toSorted(),
+    );
+    for (const kind of POLICY_KINDS) {
+      expect(ask.questions[kind]).toHaveLength(5);
+      expect(told.lines[kind]).toHaveLength(4);
+    }
   });
 
   it("gives each verdict its own words", () => {

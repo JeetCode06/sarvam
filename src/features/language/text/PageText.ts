@@ -27,7 +27,7 @@ export interface StartText {
   madeUp: string;
 }
 
-/** One of the two ways in, on the first page. */
+/** One of the ways in, on the first page. */
 export interface ChoiceText {
   title: string;
   help: string;
@@ -47,7 +47,24 @@ export interface DemoText {
 /** The page for the visitor's own policy. */
 export interface OwnText {
   title: string;
-  policyFirst: string;
+}
+
+/** Questions to ask before signing, and the paper to ask for. */
+export interface AskText {
+  title: string;
+  help: string;
+  questions: Record<PolicyKind, string[]>;
+  paper: Record<PolicyKind, string>;
+  opening: string;
+  next: string;
+}
+
+/** What agents often say, for the visitor to tap. */
+export interface ToldText {
+  title: string;
+  help: string;
+  lines: Record<PolicyKind, string[]>;
+  ownWords: string;
 }
 
 /** Uploading a recorded conversation. */
@@ -62,7 +79,6 @@ export interface CallText {
 
 /** Choosing a policy of your own instead of the example. */
 export interface UploadText {
-  title: string;
   help: string;
   cover: string;
   choose: string;
@@ -81,6 +97,8 @@ export interface PolicyLines {
   everyYear: string;
   forYears: string;
   paidOnce: string;
+  /** A # for the rupees and an @ for the years. */
+  total: string;
   lifeCover: string;
   lockIn: string;
   sumInsured: string;
@@ -136,6 +154,10 @@ export interface PageText {
   choices: Record<Mode, ChoiceText>;
   demo: DemoText;
   own: OwnText;
+  example: { said: string; paper: string };
+  ask: AskText;
+  glance: Record<PolicyKind, string>;
+  told: ToldText;
   call: CallText;
   upload: UploadText;
   policyLines: PolicyLines;

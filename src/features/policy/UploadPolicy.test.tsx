@@ -30,13 +30,18 @@ const drawImage = vi.fn();
 function Sheet() {
   const own = useOwnPolicy();
   return (
-    <PolicySheet
-      policy={own.terms && describePolicy(own.terms)}
-      note={upload.compare}
-      language="en-IN"
-    >
+    <>
       <UploadPolicy own={own} language="en-IN" />
-    </PolicySheet>
+      {own.terms && (
+        <PolicySheet
+          policy={describePolicy(own.terms)}
+          note={upload.compare}
+          language="en-IN"
+        >
+          the rest
+        </PolicySheet>
+      )}
+    </>
   );
 }
 

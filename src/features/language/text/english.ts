@@ -4,7 +4,7 @@ export const english: PageText = {
   language: "Language",
   start: {
     purpose:
-      "“Give it to me in writing.” Check what an insurance agent says against what the policy says.",
+      "“Give it to me in writing.” Find out what an insurance policy really is, before it is too late.",
     invite:
       "Try to fool us. Play the agent, sell this policy in under 30 seconds, and slip in a lie or two.",
     record: "Speak and record",
@@ -22,17 +22,22 @@ export const english: PageText = {
       "What you give us is sent to Sarvam to be transcribed and checked. This site does not store it. This is not legal or financial advice.",
     madeUp: "made up",
   },
-  modes: { demo: "Demo", own: "Your own policy" },
+  modes: { ask: "Before you sign", own: "Your policy", demo: "Demo" },
   choices: {
+    ask: {
+      title: "An agent is selling you a policy",
+      help: "Five questions to ask, in your language. Get the answers in writing before you sign.",
+      open: "See the questions",
+    },
+    own: {
+      title: "You already have the policy",
+      help: "Take a photo of it. See what it really is, what you will pay in total, and how many days are left to return it.",
+      open: "Check the policy",
+    },
     demo: {
       title: "See the demo",
       help: "A made-up policy and a sales call are ready. Listen, read, and see what we catch.",
       open: "Open the demo",
-    },
-    own: {
-      title: "Check your own policy",
-      help: "Upload your policy, then a recording of the agent. You can also say or type what the agent told you.",
-      open: "Use my own policy",
     },
   },
   demo: {
@@ -43,9 +48,59 @@ export const english: PageText = {
     check: "Check this call",
     readPolicy: "Read the full policy (PDF)",
   },
-  own: {
-    title: "What did the agent say?",
-    policyFirst: "Add your policy first. Then tell us what the agent said.",
+  own: { title: "What is this policy, really?" },
+  example: {
+    said: "“Pay ₹1,00,000 only once.”",
+    paper: "₹1,00,000 every year for 10 years. That is ₹10,00,000.",
+  },
+  ask: {
+    title: "Ask this before you sign",
+    help: "Show this page to the agent, or send it. Ask for the answers in writing.",
+    questions: {
+      life: [
+        "Is this a bank deposit, or is it insurance?",
+        "For how many years do I have to pay?",
+        "How much will I pay in total?",
+        "When can I take my money out?",
+        "What do I lose if I stop after one year?",
+      ],
+      health: [
+        "From which day are the illnesses I already have covered?",
+        "How much of each bill will I pay myself?",
+        "What is the limit on hospital room rent?",
+        "Which illnesses are covered only later, and when?",
+        "Can the premium go up next year?",
+      ],
+    },
+    paper: {
+      life: "Also ask for the Benefit Illustration, signed by the agent.",
+      health: "Also ask for the Customer Information Sheet.",
+    },
+    opening: "Before I sign, please answer these questions in writing:",
+    next: "Have the brochure or the papers?",
+  },
+  glance: {
+    life: "This is insurance, not a bank deposit.",
+    health: "This is health insurance, not savings.",
+  },
+  told: {
+    title: "What did the agent tell you?",
+    help: "Tap what you heard.",
+    lines: {
+      life: [
+        "It is just like an FD.",
+        "You pay only once.",
+        "The return is guaranteed.",
+        "You can take the money out any time.",
+      ],
+      health: [
+        "Illnesses you already have are covered from the first day.",
+        "The company pays the whole bill.",
+        "Take any hospital room, there is no limit on the rent.",
+        "There is no waiting period.",
+      ],
+    },
+    ownWords: "Or say it in your own words",
   },
   call: {
     title: "Have a recording of the agent?",
@@ -56,7 +111,6 @@ export const english: PageText = {
     customer: "Customer",
   },
   upload: {
-    title: "Check your own policy",
     help: "Upload the PDF or photos of your life or health policy, up to 8 pages. The Customer Information Sheet that comes with every policy is enough.",
     cover:
       "Cover names, phone numbers and policy numbers first. Sarvam reads the file and may keep it for up to 45 days. This site does not store it.",
@@ -93,6 +147,7 @@ export const english: PageText = {
     everyYear: "Premiums must be paid every year for # years.",
     forYears: "Premiums must be paid for # years.",
     paidOnce: "The premium is paid only once.",
+    total: "In total, you will pay ₹# over @ years.",
     lifeCover: "Sum assured on death: ₹#.",
     lockIn: "Money cannot be withdrawn during the first # years.",
     sumInsured: "The insurer pays up to ₹# for treatment.",

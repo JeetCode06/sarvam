@@ -70,6 +70,8 @@ export interface Policy {
   planName: string;
   kind: PolicyKind;
   facts: PolicyFact[];
+  /** Every premium added up, when the policy says enough to do that. */
+  total?: PolicyFact;
 }
 
 export const VERDICTS = [

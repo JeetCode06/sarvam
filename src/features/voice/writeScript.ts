@@ -48,6 +48,7 @@ export function writeScript(report: SpokenReport, policy: Policy): string[] {
       ({ meaningInEnglish, factIds }) =>
         `The agent told you: ${meaningInEnglish} But the insurance policy says: ${read(factIds)}`,
     ),
+    ...(policy.total ? [policy.total.line] : []),
     ...ofKind("not_in_paper").map(
       ({ meaningInEnglish }) =>
         `The agent told you: ${meaningInEnglish} We did not find this in the insurance policy.`,

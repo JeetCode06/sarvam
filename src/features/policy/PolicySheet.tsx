@@ -5,8 +5,7 @@ import type { Policy } from "@/features/verdict/types";
 import { PolicyLine } from "./PolicyLine";
 
 interface PolicySheetProps {
-  /** Left out until the visitor has added one. */
-  policy?: Policy;
+  policy: Policy;
   /** A line to read before the policy. */
   note?: string;
   language: LanguageCode;
@@ -15,10 +14,7 @@ interface PolicySheetProps {
 
 export function PolicySheet(props: Readonly<PolicySheetProps>) {
   const { policy, note, language, children } = props;
-  const text = PAGE_TEXT[language];
-  const name = policy
-    ? policy.planName || policy.insurer || text.paperSays
-    : text.upload.title;
+  const { paperSays } = PAGE_TEXT[language];
 
   return (
     <section
@@ -26,9 +22,9 @@ export function PolicySheet(props: Readonly<PolicySheetProps>) {
       className="sheet px-6 py-10 sm:px-12 lg:pb-16"
     >
       <h2 id="policy-title" className="text-4xl font-bold">
-        {name}
+        {policy.planName || policy.insurer || paperSays}
       </h2>
-      {policy && <Terms policy={policy} note={note} language={language} />}
+      <Terms policy={policy} note={note} language={language} />
       {children}
     </section>
   );

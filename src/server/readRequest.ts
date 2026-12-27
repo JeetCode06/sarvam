@@ -8,10 +8,11 @@ import { joinWords, type Turn } from "@/features/pitch/turns";
 import type { MessageRequest } from "@/features/message/types";
 import { VERDICTS } from "@/features/verdict/types";
 import { LANGUAGE_CODES, SPEECH_STYLES } from "@/features/language/languages";
-import type { PolicyTerms } from "@/features/policy/terms";
+import { POLICY_KINDS, type PolicyTerms } from "@/features/policy/terms";
 import type { SpeakRequest } from "@/features/voice/writeScript";
 import { BadRequestError } from "./BadRequestError";
 import { termsSchema } from "./termsSchema";
+import type { ReadAloudRequest } from "./readAloud";
 import type { PitchAudio } from "./sarvam/transcribePitch";
 
 const checkSchema = z.object({
@@ -44,6 +45,14 @@ const speakSchema = z.object({
     unmentionedIds: factIdsSchema,
   }),
 });
+
+const readAloudSchema = z.union([
+  z.object({ language: z.enum(LANGUAGE_CODES), terms: termsSchema }),
+  z.object({
+    language: z.enum(LANGUAGE_CODES),
+    questions: z.enum(POLICY_KINDS),
+  }),
+]);
 
 const messageSchema = z.object({
   language: z.enum(LANGUAGE_CODES),
@@ -104,6 +113,12 @@ export function readCheckRequest(request: Request): Promise<CheckRequest> {
 
 export function readSpeakRequest(request: Request): Promise<SpeakRequest> {
   return readJson(request, speakSchema, "We cannot read this result aloud.");
+}
+
+export function readReadAloudRequest(
+  request: Request,
+): Promise<ReadAloudRequest> {
+  return readJson(request, readAloudSchema, "There is nothing to read aloud.");
 }
 
 export function readMessageRequest(request: Request): Promise<MessageRequest> {
