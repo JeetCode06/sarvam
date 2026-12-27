@@ -4,23 +4,30 @@ import { GivePitch } from "@/features/pitch/GivePitch";
 import type { PitchCheck } from "@/features/pitch/usePitchCheck";
 import { describePolicy } from "@/features/policy/describePolicy";
 import { PolicySheet } from "@/features/policy/PolicySheet";
-import type { PolicyTerms } from "@/features/policy/terms";
+import type { PolicyKind, PolicyTerms } from "@/features/policy/terms";
 import { Button } from "@/shared/Button";
 import { PageHeading } from "@/shared/PageHeading";
+import { KindPicker } from "./KindPicker";
 import { Workspace } from "./Workspace";
 
-/** Voices made with Bulbul. Nobody real is speaking. */
-const CALL = "/demo-call.mp3";
-const POLICY = "/suraksha-plus.pdf";
+/** The voices are made with Bulbul. Nobody real is speaking. */
+const FILES: Record<PolicyKind, { call: string; policy: string }> = {
+  life: { call: "/demo-call.mp3", policy: "/suraksha-plus.pdf" },
+  health: { call: "/demo-call-health.mp3", policy: "/nirog-chhaya.pdf" },
+};
 
 interface DemoModeProps {
+  kind: PolicyKind;
+  onChooseKind: (kind: PolicyKind) => void;
   terms: PolicyTerms;
   check: PitchCheck;
   language: LanguageCode;
 }
 
 /** A policy and a sales call that are ready to be checked. */
-export function DemoMode({ terms, check, language }: Readonly<DemoModeProps>) {
+export function DemoMode(props: Readonly<DemoModeProps>) {
+  const { kind, onChooseKind, terms, check, language } = props;
+  const { call, policy } = FILES[kind];
   const { demo, start } = PAGE_TEXT[language];
   return (
     <Workspace
@@ -29,7 +36,7 @@ export function DemoMode({ terms, check, language }: Readonly<DemoModeProps>) {
       policy={
         <PolicySheet policy={describePolicy(terms)} language={language}>
           <a
-            href={POLICY}
+            href={policy}
             target="_blank"
             className="mt-6 inline-block py-2 text-xl underline underline-offset-4 hover:decoration-2"
           >
@@ -38,17 +45,18 @@ export function DemoMode({ terms, check, language }: Readonly<DemoModeProps>) {
         </PolicySheet>
       }
     >
+      <KindPicker kind={kind} onChoose={onChooseKind} language={language} />
       <PageHeading>{demo.title}</PageHeading>
       <p className="mt-4 max-w-md text-xl">{demo.help}</p>
       <audio
         controls
         preload="metadata"
-        src={CALL}
+        src={call}
         aria-label={demo.call}
         className="mt-6 w-full max-w-md"
       />
       <div className="mt-6">
-        <Button onClick={() => check.checkCallAt(CALL, terms)}>
+        <Button onClick={() => check.checkCallAt(call, terms)}>
           {demo.check}
         </Button>
       </div>

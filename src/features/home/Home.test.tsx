@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { NIROG_TERMS } from "@fixtures/nirogChhaya";
 import { SURAKSHA_TERMS, surakshaPlus } from "@fixtures/surakshaPlus";
 import {
   act,
@@ -25,6 +26,7 @@ const PAY_ONCE: CheckedPromise = {
   facts: surakshaPlus.facts.filter(({ id }) => id === "years_to_pay"),
 };
 
+const DEMO_TERMS = { life: SURAKSHA_TERMS, health: NIROG_TERMS };
 const { start } = english;
 const fetchMock = vi.fn();
 const reply = (body: object, status = 200) => Response.json(body, { status });
@@ -39,7 +41,7 @@ const pickLanguage = (value: LanguageCode) =>
 
 function openPage(address = ""): void {
   window.location.hash = address;
-  render(<Home demoTerms={SURAKSHA_TERMS} />);
+  render(<Home demoTerms={DEMO_TERMS} />);
 }
 
 /** jsdom follows links to a hash later, so the clock has to move. */

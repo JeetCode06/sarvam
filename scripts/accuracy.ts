@@ -1,11 +1,13 @@
 /**
- * Checks things an agent might say about the made-up policy, using live Sarvam
+ * Checks things an agent might say about the made-up policies, using live Sarvam
  * calls, and counts the lies caught and the honest agents accused.
  */
 import { ACCURACY_CASES, type AccuracyCase } from "@fixtures/accuracyCases";
+import { HEALTH_CASES } from "@fixtures/healthCases";
+import { nirogChhaya } from "@fixtures/nirogChhaya";
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { agentAlone } from "@/features/pitch/turns";
-import type { CheckedPromise } from "@/features/verdict/types";
+import type { CheckedPromise, Policy } from "@/features/verdict/types";
 import { checkPitch } from "@/server/checkPitch";
 import { createSarvamClient } from "@/server/sarvam/client";
 
@@ -36,17 +38,25 @@ const counts: Record<Outcome, number> = {
   cleared: 0,
 };
 
-for (const example of ACCURACY_CASES) {
-  const { checked } = await checkPitch(
-    client,
-    agentAlone(example.said),
-    surakshaPlus,
-  );
-  const outcome = judge(example, checked);
-  counts[outcome] += 1;
-  const verdicts = checked.map(({ verdict }) => verdict).join(", ");
-  console.log(`[${outcome}] ${example.said} (${verdicts || "nothing found"})`);
+async function check(cases: AccuracyCase[], policy: Policy): Promise<void> {
+  console.log(`\n${policy.planName}`);
+  for (const example of cases) {
+    const { checked } = await checkPitch(
+      client,
+      agentAlone(example.said),
+      policy,
+    );
+    const outcome = judge(example, checked);
+    counts[outcome] += 1;
+    const verdicts = checked.map(({ verdict }) => verdict).join(", ");
+    console.log(
+      `[${outcome}] ${example.said} (${verdicts || "nothing found"})`,
+    );
+  }
 }
+
+await check(ACCURACY_CASES, surakshaPlus);
+await check(HEALTH_CASES, nirogChhaya);
 
 console.log();
 for (const [outcome, label] of Object.entries(OUTCOMES)) {

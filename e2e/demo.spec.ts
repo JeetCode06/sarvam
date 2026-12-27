@@ -242,6 +242,23 @@ test("uses the visitor's own policy", async ({ page }) => {
   await expect(result).toHaveText(bengali.against(1, 4));
 });
 
+test("switches the demo to health insurance in every language", async ({
+  page,
+}) => {
+  const { kinds } = english.demo;
+  await page.goto("/#demo");
+  await page.getByRole("button", { name: kinds.health }).click();
+  await expect(page.getByText("Nirog Chhaya")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: english.demo.readPolicy }),
+  ).toHaveAttribute("href", "/nirog-chhaya.pdf");
+  for (const code of LANGUAGE_CODES) {
+    await page.getByRole("combobox").selectOption(code);
+    await expectAccessible(page);
+    await expectNoSidewaysScroll(page);
+  }
+});
+
 for (const address of ["/", "/#demo", "/#own"]) {
   test(`fits every language on ${address}`, async ({ page }) => {
     await page.goto(address);

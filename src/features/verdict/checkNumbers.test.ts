@@ -1,3 +1,4 @@
+import { nirogChhaya } from "@fixtures/nirogChhaya";
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { describe, expect, it } from "vitest";
 import { checkNumbers } from "./checkNumbers";
@@ -42,6 +43,16 @@ describe("checkNumbers", () => {
       verdict: "not_in_paper",
       facts: [],
     });
+  });
+
+  it.each([
+    ["an old illness covered from day one", { monthsForOldIllness: 0 }],
+    ["nothing left to pay", { percentYouPay: 0 }],
+    ["a higher room rent", { rupeesOfRoomRent: 10_000 }],
+  ])("catches %s", (_, numbers) => {
+    expect(checkNumbers(promiseWith(numbers), nirogChhaya).verdict).toBe(
+      "contradicts",
+    );
   });
 
   it("does not accuse anyone when the policy leaves the number out", () => {

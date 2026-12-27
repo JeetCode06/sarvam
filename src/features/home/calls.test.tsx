@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { NIROG_TERMS } from "@fixtures/nirogChhaya";
 import { SURAKSHA_TERMS } from "@fixtures/surakshaPlus";
 import {
   act,
@@ -19,6 +20,7 @@ import { Home } from "./Home";
 import type { Turn } from "@/features/pitch/turns";
 import { SAMPLE_RATE } from "@/features/pitch/wav";
 
+const DEMO_TERMS = { life: SURAKSHA_TERMS, health: NIROG_TERMS };
 const { call, demo, problems, upload: policy } = english;
 const TURNS: Turn[] = [
   { isAgent: false, text: "Is it guaranteed?" },
@@ -41,7 +43,7 @@ const pick = (label: string, file: File) =>
 /** A policy has to be there before a recording can be checked. */
 async function upload(file = recording()): Promise<void> {
   window.location.hash = "own";
-  render(<Home demoTerms={SURAKSHA_TERMS} />);
+  render(<Home demoTerms={DEMO_TERMS} />);
   const pdf = new File(["pdf"], "a.pdf", { type: "application/pdf" });
   await pick(policy.choose, pdf);
   fetchMock.mockClear();
@@ -136,9 +138,10 @@ describe("uploading a recorded conversation", () => {
 });
 
 describe("the call in the demo", () => {
-  async function checkDemoCall(): Promise<void> {
+  async function checkDemoCall(kind = demo.kinds.life): Promise<void> {
     window.location.hash = "demo";
-    render(<Home demoTerms={SURAKSHA_TERMS} />);
+    render(<Home demoTerms={DEMO_TERMS} />);
+    fireEvent.click(screen.getByRole("button", { name: kind }));
     await act(async () =>
       fireEvent.click(screen.getByRole("button", { name: demo.check })),
     );
@@ -169,6 +172,22 @@ describe("the call in the demo", () => {
     await checkDemoCall();
 
     expect(screen.getByText(problems.offline)).toBeDefined();
+  });
+
+  it("has its own call and policy for health insurance", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("audio"));
+    fetchMock.mockResolvedValueOnce(reply({ turns: TURNS }));
+    fetchMock.mockResolvedValueOnce(reply({ checked: [] }));
+
+    await checkDemoCall(demo.kinds.health);
+
+    const [[callPath], , [, request]] = fetchMock.mock.calls as [
+      [string],
+      unknown,
+      [string, { body: string }],
+    ];
+    expect(callPath).toBe("/demo-call-health.mp3");
+    expect(JSON.parse(request.body).terms).toEqual(NIROG_TERMS);
   });
 
   it("says so when the file cannot be fetched", async () => {

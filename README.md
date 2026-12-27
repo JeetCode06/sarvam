@@ -2,22 +2,22 @@
 
 "Likh ke do" means "give it to me in writing".
 
-Insurance agents make spoken promises that the policy does not keep. This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in the policy. It also lists the policy lines the agent left out, and shows the result and reads it aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia or English.
+Insurance agents make spoken promises that the policy does not keep. "It is just like a fixed deposit." "Your diabetes is covered from day one." This app takes a recording of the sales pitch, finds each promise, and shows it next to the matching line in a life or health insurance policy. It also lists the policy lines the agent left out, and shows the result and reads it aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia or English.
 
 Live at https://sarvam-two.vercel.app. Built for the Sarvam Year-End Hackathon. Work in progress.
 
 ## How it works
 
-1. **Document AI** reads the visitor's own policy, as a PDF or photos, and gives the page for each fact. A fact with no place in the document is left out. The demo uses a made-up policy.
+1. **Document AI** reads the visitor's own policy, as a PDF or photos, and gives the page for each fact. A fact with no place in the document is left out. The demo uses made-up policies.
 2. **Saaras** turns the recording into text, including mixed Bengali, Hindi and English. For an uploaded conversation it also tells the voices apart, and **Sarvam Prism** decides which one is the agent, so the customer's words are never counted as promises.
 3. **DeepSeek V4.1 Flash**, through Sarvam's Token Factory, lists each promise with the agent's exact words. If that model is busy, a second DeepSeek model answers instead.
-4. Plain code compares the numbers, such as years and rupees.
+4. Plain code compares the numbers, such as years, rupees and waiting periods.
 5. **Sarvam Prism** compares the wording, and double-checks the numbers. If Prism is below 90% probability, or the two checks disagree, the app says it is not sure.
 6. **Mayura** translates the result into the language the visitor picks, in everyday words or with fewer English ones. If the translation contains a number that the original does not, the app refuses to read it out.
 7. **Bulbul** reads it aloud, for people who cannot read the policy themselves.
 8. **Sarvam 105B** writes out the agent's promises for a polite message that asks him to confirm them in writing. The app rejects a list that drops a promise, changes an amount, repeats itself or is in the wrong language. The greeting, the request and the closing line are fixed text, and the visitor sends the message themselves.
 
-Under the result, someone who already has the policy can enter the day they got it. The page counts the days left in the 30-day free look period, when a life insurance policy can be returned, and fills in a cancellation letter with the policy lines that disagree with the agent. Plain code does this with fixed sentences, so no model can add anything to the letter. The count follows [IRDAI's 2024 circular](https://taxguru.in/wp-content/uploads/2024/06/Master-Circular-is-issued-under-the-provisions-Of-Section-34.pdf), and takes the day of receipt as day 1 to be careful.
+Under the result, someone who already has the policy can enter the day they got it. The page counts the days left in the 30-day free look period, when a life or health policy can be returned, and fills in a cancellation letter with the policy lines that disagree with the agent. Plain code does this with fixed sentences, so no model can add anything to the letter. The count follows [IRDAI's 2024 circular](https://taxguru.in/wp-content/uploads/2024/06/Master-Circular-is-issued-under-the-provisions-Of-Section-34.pdf), and takes the day of receipt as day 1 to be careful.
 
 A promise is dropped if its words are not in the transcript, and a contradiction is only shown with the policy line behind it.
 
@@ -27,25 +27,31 @@ Watch the [demo video](https://youtu.be/glemA0gpkCw).
 
 The first page offers two ways in, and a switch at the top moves between them at any time.
 
-- **Demo** ([open it directly](https://sarvam-two.vercel.app/#demo)): a made-up policy to read and a sales call to play are ready. Press "Check this call". The voices were made with Bulbul, so nobody real is speaking. You can also try to fool us: play the agent, sell the policy in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type it, or fill in the example.
+- **Demo** ([open it directly](https://sarvam-two.vercel.app/#demo)): a made-up life policy and a made-up health policy, each with a sales call to play. Press "Check this call". The voices were made with Bulbul, so nobody real is speaking. You can also try to fool us: play the agent, sell the policy in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type it, or fill in the example.
 - **Your own policy**: upload it, then a recording of the agent. You can also say or type what the agent said.
 
 The whole site works in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia and English.
 
 To check a real conversation, upload a recording of up to 8 minutes. Use only one that you were part of.
 
-To check a real policy, upload its Customer Information Sheet, up to 8 pages and 4 MB. `public/sample-policy.pdf` is a made-up one to try. Cover personal details first. This app does not store recordings or policies, but Sarvam may keep them for up to 45 days.
+To check a real life or health policy, upload its Customer Information Sheet, up to 8 pages and 4 MB. `public/sample-policy.pdf` is a made-up one to try. Cover personal details first. This app does not store recordings or policies, but Sarvam may keep them for up to 45 days.
 
 ## How accurate it is
 
-`fixtures/accuracyCases.ts` holds 44 things an agent might say about the made-up policy: two lies and two honest statements in each of the 11 languages. They were written before the first run and never used to shape a prompt. Measured on 26 December 2026:
+`fixtures/accuracyCases.ts` and `fixtures/healthCases.ts` hold 88 things an agent might say about the two made-up policies: for each policy, two lies and two honest statements in each of the 11 languages. They were written before the first run and never used to shape a prompt. Measured on 26 December 2026:
 
-| Result                         | Count    |
-| ------------------------------ | -------- |
-| Lies caught                    | 22 of 22 |
-| Honest statements called a lie | 0 of 22  |
+| Result                         | Life     | Health   |
+| ------------------------------ | -------- | -------- |
+| Lies caught                    | 22 of 22 | 22 of 22 |
+| Honest statements called a lie | 0 of 22  | 0 of 22  |
 
 This is a small test that we wrote ourselves, with short typed statements. Real sales talk is longer and messier, and in a long pitch the model sometimes leaves a statement out. Run it yourself with `npm run accuracy`.
+
+## What it does not check
+
+- It reads a fixed list of facts from the policy. For life: the kind of plan, premium, years to pay, life cover, returns and lock-in. For health: the kind of plan, premium, sum insured, waiting periods, co-payment, room rent and deductible. Anything else the agent says comes back as "not in the paper", with advice to ask for it in writing.
+- Each health policy has its own list of illnesses with a longer wait, such as cataract. The app shows that wait, but it does not judge claims about a named illness and tells the reader to look in the policy.
+- Car, travel, home and other insurance is refused with a message, because those policies need different facts.
 
 ## Set up
 
@@ -86,6 +92,6 @@ The browser tests need a one-time `npx playwright install chromium`.
 | `src/features/exit`     | Days left to return a policy, and the letter       |
 | `src/features/policy`   | Uploading a policy and turning it into plain lines |
 | `src/server`            | Request checks, errors and every Sarvam call       |
-| `fixtures`              | The example policy                                 |
+| `fixtures`              | The example policies and the accuracy cases        |
 
 The policies in this project are made up. This is not legal or financial advice.

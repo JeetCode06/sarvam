@@ -1,3 +1,4 @@
+import { nirogChhaya } from "@fixtures/nirogChhaya";
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { describe, expect, it } from "vitest";
 import { decideFinding } from "./decideFinding";
@@ -27,6 +28,17 @@ describe("decideFinding", () => {
       verdict: "not_sure",
       facts: [],
     });
+  });
+
+  it("does not accuse an agent who names the monthly premium", () => {
+    const monthly = promiseWith(
+      { rupeesPerPayment: 1542 },
+      { meaningInEnglish: "The premium is ₹1,542 per month." },
+    );
+
+    expect(
+      decideFinding(monthly, prism("contradicts"), nirogChhaya).verdict,
+    ).toBe("not_sure");
   });
 
   it("does not accuse when typed words could mean seven or sixty", () => {

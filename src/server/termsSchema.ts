@@ -8,11 +8,15 @@ import {
 
 const MAX_NAME_LENGTH = 120;
 const MAX_YEARS = 100;
+const MAX_WAIT = 1000;
 const MAX_PAGE = 100;
 
 const nameSchema = z.string().trim().max(MAX_NAME_LENGTH);
 const rupeesSchema = z.number().positive();
 const yearsSchema = z.int().positive().max(MAX_YEARS);
+/** Days or months. */
+const waitSchema = z.int().positive().max(MAX_WAIT);
+const percentSchema = z.number().positive().max(100);
 
 const termOf = <Value extends z.ZodType>(value: Value) =>
   z.object({ value, page: z.int().positive().max(MAX_PAGE) }).optional();
@@ -30,4 +34,13 @@ export const termsSchema: z.ZodType<PolicyTerms> = z.object({
   yearsToPay: termOf(yearsSchema),
   lifeCover: termOf(rupeesSchema),
   yearsLockedIn: termOf(yearsSchema),
+  sumInsured: termOf(rupeesSchema),
+  daysBeforeCover: termOf(waitSchema),
+  monthsForOldIllness: termOf(waitSchema),
+  monthsForListedIllness: termOf(waitSchema),
+  shareOfEveryClaim: termOf(percentSchema),
+  shareOfSomeClaims: termOf(percentSchema),
+  roomRentPerDay: termOf(rupeesSchema),
+  roomRentPercent: termOf(percentSchema),
+  deductible: termOf(rupeesSchema),
 });

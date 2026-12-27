@@ -1,6 +1,6 @@
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
-import type { PolicyTerms } from "@/features/policy/terms";
+import { kindOf, type PolicyTerms } from "@/features/policy/terms";
 import { Button } from "@/shared/Button";
 import { RecordPitch } from "./RecordPitch";
 import { TypePitch } from "./TypePitch";
@@ -27,6 +27,7 @@ export function GivePitch({
       {isTyping ? (
         <TypePitch
           language={language}
+          kind={kindOf(terms)}
           pitch={typed}
           onChange={setTyped}
           onSubmit={(pitch) => check.checkText(pitch, terms)}

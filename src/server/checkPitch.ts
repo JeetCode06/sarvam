@@ -18,7 +18,7 @@ export async function checkPitch(
     return { checked: [], inventedQuotes: [] };
   }
 
-  const found = groupItems(await findPromises(client, turns));
+  const found = groupItems(await findPromises(client, turns, policy.kind));
   const isReal = ({ quote }: { quote: string }) =>
     isRealQuote(quote, agentWords);
   const judged = await judgePromises(client, found.filter(isReal), policy);

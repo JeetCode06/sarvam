@@ -29,6 +29,15 @@ const EMPTY = {
   years_to_pay: null,
   life_cover: null,
   lock_in_years: null,
+  sum_insured: null,
+  initial_waiting_days: null,
+  pre_existing_waiting_months: null,
+  specific_waiting_months: null,
+  co_payment_every_claim: null,
+  co_payment_some_claims: null,
+  room_rent_per_day: null,
+  room_rent_percent: null,
+  deductible: null,
 };
 
 const from = (page_num: number, filename = "1.pdf") => ({
@@ -137,6 +146,34 @@ describe("POST /api/policy", () => {
     const { terms } = await (await send(samplePdf())).json();
 
     expect(terms.laterPremium).toEqual(expected);
+  });
+
+  it("reads a health policy", async () => {
+    finishWith(
+      { plan_type: "health", sum_insured: 500_000, co_payment_every_claim: 20 },
+      {
+        plan_type: from(1),
+        sum_insured: from(1),
+        co_payment_every_claim: from(2),
+      },
+    );
+
+    const { terms } = await (await send(samplePdf())).json();
+
+    expect(terms).toMatchObject({
+      planType: { value: "health", page: 1 },
+      sumInsured: { value: 500_000, page: 1 },
+      shareOfEveryClaim: { value: 20, page: 2 },
+    });
+  });
+
+  it("refuses other kinds of insurance, such as a car policy", async () => {
+    finishWith(
+      { plan_type: "other", premium: 9000 },
+      { plan_type: from(1), premium: from(1) },
+    );
+
+    expect((await send(samplePdf())).status).toBe(422);
   });
 
   it("says so when the file is not a policy", async () => {

@@ -1,12 +1,5 @@
-import type { CheckedPromise } from "@/features/verdict/types";
+import { NO_NUMBERS, type CheckedPromise } from "@/features/verdict/types";
 import { surakshaPlus } from "@fixtures/surakshaPlus";
-
-const NO_NUMBERS = {
-  yearsToPay: null,
-  rupeesPerPayment: null,
-  rupeesOfLifeCover: null,
-  yearsLockedIn: null,
-};
 
 const factsCalled = (...ids: string[]) =>
   surakshaPlus.facts.filter(({ id }) => ids.includes(id));

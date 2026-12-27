@@ -1,9 +1,11 @@
+import { nirogChhaya } from "@fixtures/nirogChhaya";
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { describe, expect, it } from "vitest";
 import { FREE_LOOK_DAYS, writeDay } from "@/features/exit/freeLook";
 import { EXAMPLE_PITCHES } from "@/features/pitch/examples";
 import { MAX_CALL_MINUTES } from "@/features/pitch/limits";
 import { MAX_POLICY_PAGES } from "@/features/policy/limits";
+import { POLICY_KINDS } from "@/features/policy/terms";
 import { changesNumbers } from "@/features/voice/changesNumbers";
 import { guessLanguage, LANGUAGE_CODES, type LanguageCode } from "../languages";
 import { PAGE_TEXT } from "./index";
@@ -27,6 +29,11 @@ function exitWordsOf(language: LanguageCode): string[] {
   return [...Object.values(rest), ...Object.values(letter), last];
 }
 
+function demoWordsOf(language: LanguageCode): string[] {
+  const { kinds, ...rest } = PAGE_TEXT[language].demo;
+  return [...Object.values(rest), ...Object.values(kinds)];
+}
+
 function wordsIn(language: LanguageCode): string[] {
   const text = PAGE_TEXT[language];
   const plain = Object.values(text).filter(
@@ -40,7 +47,7 @@ function wordsIn(language: LanguageCode): string[] {
     text.start.secondsLeft(12),
     ...Object.values(text.modes),
     ...Object.values(text.choices).flatMap((choice) => Object.values(choice)),
-    ...Object.values(text.demo),
+    ...demoWordsOf(language),
     ...Object.values(text.own),
     ...Object.values(text.call),
     ...Object.values(text.upload),
@@ -69,12 +76,12 @@ describe.each(INDIAN_LANGUAGES)("the page in %s", (language) => {
     expect(start.invite).toContain("30");
   });
 
-  it("has an example pitch with the same numbers as the English one", () => {
-    const pitch = EXAMPLE_PITCHES[language];
+  it.each(POLICY_KINDS)("keeps the numbers of the %s pitch", (kind) => {
+    const pitch = EXAMPLE_PITCHES[kind][language];
     const digits = (words: string) => words.match(/\d[\d,]*/g);
 
     expect(guessLanguage(pitch)).toBe(scriptOf(language));
-    expect(digits(pitch)).toEqual(digits(EXAMPLE_PITCHES["en-IN"]));
+    expect(digits(pitch)).toEqual(digits(EXAMPLE_PITCHES[kind]["en-IN"]));
   });
 
   it("keeps the numbers and the blanks of every policy line", () => {
@@ -111,12 +118,15 @@ describe.each(INDIAN_LANGUAGES)("the page in %s", (language) => {
     expect(new Set(verdicts).size).toBe(verdicts.length);
   });
 
-  it.each(surakshaPlus.facts)("keeps every number in $id", (fact) => {
-    const line = fact.translations?.[language] ?? "";
-    const digits = (words: string) => words.match(/\d[\d,]*/g) ?? [];
+  it.each([...surakshaPlus.facts, ...nirogChhaya.facts])(
+    "keeps every number in $id",
+    (fact) => {
+      const line = fact.translations?.[language] ?? "";
+      const digits = (words: string) => words.match(/\d[\d,]*/g) ?? [];
 
-    expect(guessLanguage(line)).toBe(scriptOf(language));
-    expect(changesNumbers(fact.line, line)).toBe(false);
-    expect(digits(line)).toEqual(digits(fact.line));
-  });
+      expect(guessLanguage(line)).toBe(scriptOf(language));
+      expect(changesNumbers(fact.line, line)).toBe(false);
+      expect(digits(line)).toEqual(digits(fact.line));
+    },
+  );
 });

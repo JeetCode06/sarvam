@@ -8,7 +8,9 @@ export function isConfident({ probability }: Judgement): boolean {
 }
 
 export function checkWording(judgement: Judgement, policy: Policy): Finding {
-  if (!isConfident(judgement)) {
+  const fact = policy.facts.find(({ id }) => id === judgement.factId);
+  const needsDetails = fact?.isPartial && judgement.verdict !== "matches";
+  if (!isConfident(judgement) || needsDetails) {
     return { verdict: "not_sure", facts: [] };
   }
   if (judgement.verdict === "not_in_paper") {
@@ -16,7 +18,6 @@ export function checkWording(judgement: Judgement, policy: Policy): Finding {
   }
 
   // A verdict we cannot back with a line from the policy is not worth showing.
-  const fact = policy.facts.find(({ id }) => id === judgement.factId);
   return fact
     ? { verdict: judgement.verdict, facts: [fact] }
     : { verdict: "not_sure", facts: [] };

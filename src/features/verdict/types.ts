@@ -1,17 +1,28 @@
 import type { LanguageCode } from "@/features/language/languages";
+import type { PolicyKind } from "@/features/policy/terms";
 
 /**
  * Numbers an agent can promise. Each has its own name and unit, so rupees can
  * never be compared with years.
  */
-export const NUMBER_NAMES = [
+export const LIFE_NUMBERS = [
   "yearsToPay",
   "rupeesPerPayment",
   "rupeesOfLifeCover",
   "yearsLockedIn",
 ] as const;
 
-export type NumberName = (typeof NUMBER_NAMES)[number];
+export const HEALTH_NUMBERS = [
+  "rupeesPerPayment",
+  "rupeesOfTreatmentCover",
+  "daysBeforeCover",
+  "monthsForOldIllness",
+  "percentYouPay",
+  "rupeesOfRoomRent",
+] as const;
+
+export type NumberName =
+  (typeof LIFE_NUMBERS)[number] | (typeof HEALTH_NUMBERS)[number];
 
 export interface AgentPromise {
   /** The agent's own words, copied from the transcript. */
@@ -25,6 +36,11 @@ export const NO_NUMBERS: AgentPromise["numbers"] = {
   rupeesPerPayment: null,
   rupeesOfLifeCover: null,
   yearsLockedIn: null,
+  rupeesOfTreatmentCover: null,
+  daysBeforeCover: null,
+  monthsForOldIllness: null,
+  percentYouPay: null,
+  rupeesOfRoomRent: null,
 };
 
 /** One statement as the model returns it, holding at most one number. */
@@ -44,12 +60,15 @@ export interface PolicyFact {
   translations?: Translations;
   page: number;
   number?: { name: NumberName; value: number };
+  /** The policy says more about this than our line does. */
+  isPartial?: boolean;
 }
 
 export interface Policy {
   insurer: string;
   isMadeUp?: boolean;
   planName: string;
+  kind: PolicyKind;
   facts: PolicyFact[];
 }
 

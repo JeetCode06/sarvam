@@ -1,5 +1,10 @@
 import type { Mode } from "@/features/home/modes";
-import type { Frequency, PlanType, ReturnType } from "@/features/policy/terms";
+import type {
+  Frequency,
+  PlanType,
+  PolicyKind,
+  ReturnType,
+} from "@/features/policy/terms";
 import type { Verdict } from "@/features/verdict/types";
 import type { ProblemName } from "@/shared/problems";
 
@@ -33,6 +38,7 @@ export interface ChoiceText {
 export interface DemoText {
   title: string;
   help: string;
+  kinds: Record<PolicyKind, string>;
   call: string;
   check: string;
   readPolicy: string;
@@ -77,6 +83,15 @@ export interface PolicyLines {
   paidOnce: string;
   lifeCover: string;
   lockIn: string;
+  sumInsured: string;
+  daysBeforeCover: string;
+  oldIllness: string;
+  listedIllness: string;
+  shareOfEveryClaim: string;
+  shareOfSomeClaims: string;
+  roomRent: string;
+  roomRentPercent: string;
+  deductible: string;
 }
 
 /** The letter that asks an insurer to cancel a new policy. */

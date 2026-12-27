@@ -1,3 +1,4 @@
+import { nirogChhaya } from "@fixtures/nirogChhaya";
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { describe, expect, it } from "vitest";
 import { checkWording } from "./checkWording";
@@ -37,6 +38,23 @@ describe("checkWording", () => {
     expect(check({ factId: null }).verdict).toBe("not_sure");
     expect(check({ factId: "unknown" }).verdict).toBe("not_sure");
   });
+
+  it.each([
+    ["contradicts", "not_sure"],
+    ["not_in_paper", "not_sure"],
+    ["matches", "matches"],
+  ] as const)(
+    "reads %s as %s when our line is not the whole story",
+    (said, verdict) => {
+      const judgement: Judgement = {
+        verdict: said,
+        probability: 0.97,
+        factId: "listed_illness",
+      };
+
+      expect(checkWording(judgement, nirogChhaya).verdict).toBe(verdict);
+    },
+  );
 
   it("shows no line when the paper is silent", () => {
     expect(check({ verdict: "not_in_paper" })).toEqual({

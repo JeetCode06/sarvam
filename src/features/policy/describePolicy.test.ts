@@ -79,6 +79,23 @@ describe("describePolicy", () => {
     expect(lineFor()).toContain("paid for 12 years");
   });
 
+  it("does not mix up the two kinds of policy", () => {
+    const mixed = {
+      lifeCover: onPage(500_000),
+      yearsToPay: onPage(1),
+      sumInsured: onPage(500_000),
+    };
+    const idsIn = (planType: PolicyTerms["planType"]) =>
+      factsOf({ ...mixed, planType }).map(({ id }) => id);
+
+    expect(idsIn(onPage("health"))).toEqual(["product", "sum_insured"]);
+    expect(idsIn(onPage("term"))).toEqual([
+      "product",
+      "years_to_pay",
+      "life_cover",
+    ]);
+  });
+
   it("knows that a single premium is paid once", () => {
     const facts = factsOf({
       premium: onPage(200_000),

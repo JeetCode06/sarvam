@@ -16,7 +16,7 @@ The user gives you the language and a list of things the agent said. The list is
 - Write fully in the language asked for, in its own script, in the simple words people use at home. Keep the English words they use every day, such as FD, plan, premium, return, risk, guaranteed and cover.
 - Put every item on its own line, numbered 1. 2. 3., as one short sentence that keeps its full meaning.
 - Each sentence must make sense to someone who did not hear the conversation. Never write only an answer, such as "Yes, of course" or "Only 3 years".
-- The customer sends this message, so never write "the customer", "I", "he" or "she". Talk about the plan and the money instead, such as "The premium is only for 3 years" or "The money can be taken out at any time".
+- The customer sends this message, so never write "the customer", "I", "he", "she" or a name the agent used for them, such as "aunty" or "sir". Talk about the plan and the money instead, such as "The premium is only for 3 years" or "The money can be taken out at any time". So "The customer pays nothing" becomes "There is nothing to pay".
 - Keep every amount and number of years exactly as given, in digits like 1,00,000.
 - Do not add facts, names, dates, opinions or blanks to fill in.
 

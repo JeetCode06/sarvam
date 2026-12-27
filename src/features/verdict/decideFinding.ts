@@ -1,5 +1,6 @@
 import { checkNumbers } from "./checkNumbers";
 import { checkWording, isConfident } from "./checkWording";
+import { isPartOfYear } from "./isPartOfYear";
 import { isSevenOrSixty } from "./isSevenOrSixty";
 import type { AgentPromise, Finding, Judgement, Policy } from "./types";
 
@@ -22,7 +23,8 @@ export function decideFinding(
     isOpposite(fromNumbers, judgement) && isConfident(judgement);
   const isMisread =
     fromNumbers.verdict === "contradicts" &&
-    isSevenOrSixty(promise, fromNumbers.facts);
+    (isSevenOrSixty(promise, fromNumbers.facts) ||
+      isPartOfYear(promise, fromNumbers.facts));
   return isDisputed || isMisread
     ? { verdict: "not_sure", facts: [] }
     : fromNumbers;

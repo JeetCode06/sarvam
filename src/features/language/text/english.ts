@@ -38,6 +38,7 @@ export const english: PageText = {
   demo: {
     title: "A sales call, ready to check",
     help: "The agent is selling the policy on this page. Listen first, then let us check what he said.",
+    kinds: { life: "Life insurance", health: "Health insurance" },
     call: "The sales call",
     check: "Check this call",
     readPolicy: "Read the full policy (PDF)",
@@ -56,7 +57,7 @@ export const english: PageText = {
   },
   upload: {
     title: "Check your own policy",
-    help: "Upload the PDF or photos of your policy, up to 8 pages. The Customer Information Sheet that comes with every policy is enough.",
+    help: "Upload the PDF or photos of your life or health policy, up to 8 pages. The Customer Information Sheet that comes with every policy is enough.",
     cover:
       "Cover names, phone numbers and policy numbers first. Sarvam reads the file and may keep it for up to 45 days. This site does not store it.",
     choose: "Choose a PDF or photos",
@@ -71,6 +72,8 @@ export const english: PageText = {
       savings:
         "This is a life insurance savings plan. It is not a bank deposit.",
       term: "This is a term insurance plan. It pays your family if you die while the policy runs.",
+      health:
+        "This is a health insurance plan. It pays for treatment. It is not a savings plan.",
     },
     returns: {
       market:
@@ -92,6 +95,17 @@ export const english: PageText = {
     paidOnce: "The premium is paid only once.",
     lifeCover: "Sum assured on death: ₹#.",
     lockIn: "Money cannot be withdrawn during the first # years.",
+    sumInsured: "The insurer pays up to ₹# for treatment.",
+    daysBeforeCover: "For the first # days, only accidents are covered.",
+    oldIllness: "Illnesses you already have are covered only after # months.",
+    listedIllness:
+      "Some illnesses named in the policy are covered only after # months.",
+    shareOfEveryClaim: "You pay #% of every claim yourself.",
+    shareOfSomeClaims: "You pay #% of some claims yourself.",
+    roomRent: "The insurer pays hospital room rent only up to ₹# a day.",
+    roomRentPercent:
+      "The insurer pays hospital room rent only up to #% of the sum insured a day.",
+    deductible: "The insurer pays only the part of the bill above ₹#.",
   },
   problems: {
     callTooLong: "The recording is over 8 minutes. Upload a shorter part.",
@@ -100,7 +114,7 @@ export const english: PageText = {
     policyTooLong:
       "The file is over 8 pages or too large. Upload only the Customer Information Sheet.",
     notAPolicy:
-      "We found no policy details in this file. Upload the Customer Information Sheet.",
+      "We found no life or health policy in this file. We cannot check other insurance yet, such as car or travel. Upload the Customer Information Sheet.",
     nothingHeard:
       "We could not hear any words. Move closer to the microphone and try again.",
     unreadable: "We could not read that recording. Try again.",
@@ -163,7 +177,7 @@ export const english: PageText = {
   messageClosing: "I will sign only after that.",
   exit: {
     title: "Already have the policy? You may still be able to return it",
-    help: "You can return a life insurance policy within 30 days of getting it, and get your money back after some deductions. Returning it also ends the life cover.",
+    help: "You can return a life or health policy within 30 days of getting it, and get your money back after some deductions. Returning it also ends the cover. You can return a health policy only if you have not made a claim.",
     received: "When did you get the policy document?",
     future: "That date is in the future. Pick the day you got the policy.",
     daysLeft: (days, date) =>
