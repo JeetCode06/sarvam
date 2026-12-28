@@ -14,7 +14,6 @@ export interface PublicPlan {
   canPayOnce?: boolean;
   /** Years before any money can be taken out of a market-linked plan. */
   yearsLockedIn?: number;
-  canStopAfterOneYear?: boolean;
   /** The part of 2 paid premiums that is guaranteed when stopping in year 2. */
   percentInSecondYear?: number;
   document: string;
@@ -22,11 +21,8 @@ export interface PublicPlan {
 
 const LIC = "https://licindia.in/documents/20121";
 
-/** LIC's savings plans share these rules, each checked in its own brochure. */
-const LIC_SAVINGS = {
-  canStopAfterOneYear: true,
-  percentInSecondYear: 30,
-} as const;
+/** The same in the brochure of each of LIC's savings plans below. */
+const LIC_SAVINGS = { percentInSecondYear: 30 } as const;
 
 export const PUBLIC_PLANS = {
   jeevan_labh: {
@@ -98,7 +94,6 @@ export const PUBLIC_PLANS = {
     uin: "111N133V06",
     returns: "guaranteed",
     years: { choices: "6, 7, 8, 10", shortest: 6 },
-    canStopAfterOneYear: true,
     document:
       "https://www.sbilife.co.in/documents/d/sbil/sbi_life_-_smart_platina_plus_brochure_eng",
   },

@@ -48,10 +48,9 @@ function sayTotal({ years }: PublicPlan, text: PageText): string {
 }
 
 function sayWhenToTakeOut(plan: PublicPlan, text: PageText): string {
-  if (plan.yearsLockedIn) {
-    return fill(text.policyLines.lockIn, plan.yearsLockedIn);
-  }
-  return plan.canStopAfterOneYear ? text.plans.afterYear : text.askInWriting;
+  return plan.yearsLockedIn
+    ? fill(text.policyLines.lockIn, plan.yearsLockedIn)
+    : text.plans.afterYear;
 }
 
 function sayWhatIsLost(plan: PublicPlan, text: PageText): string[] {

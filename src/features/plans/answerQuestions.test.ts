@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { LANGUAGE_CODES } from "@/features/language/languages";
-import { PAGE_TEXT } from "@/features/language/text";
 import { answerQuestions } from "./answerQuestions";
 import { findPlan, PLAN_IDS, type PlanId } from "./publicPlans";
 
@@ -31,7 +30,7 @@ describe("the insurer's own answers", () => {
     expect(total).toBe("The premium is paid only once.");
 
     expect(answersTo("sanchay_plus")[1]).toContain(
-      "You can also choose to pay only once.",
+      "You can also choose to pay only once. The next answers are for people who pay every year.",
     );
   });
 
@@ -39,8 +38,7 @@ describe("the insurer's own answers", () => {
     expect(answersTo("jeevan_utsav")[0]).toContain("if you pay every premium");
   });
 
-  it("says so where the insurer's document is silent", () => {
-    expect(answersTo("sanchay_plus")[3]).toBe(PAGE_TEXT["en-IN"].askInWriting);
+  it("gives no percentage where the insurer's document has none", () => {
     expect(answersTo("smart_platina_plus")[4]).toBe(
       "If you stop after 1 year, no money back is guaranteed.",
     );

@@ -83,7 +83,8 @@ export const english: PageText = {
     which: "Which plan is it?",
     choose: "Choose a plan",
     years: "You choose how many years to pay: #.",
-    orOnce: "You can also choose to pay only once.",
+    orOnce:
+      "You can also choose to pay only once. The next answers are for people who pay every year.",
     total: "₹1,00,000 a year for @ years is ₹# in all.",
     afterYear:
       "If you need it early, you have to give up the policy, and only after paying for at least 1 full year.",
