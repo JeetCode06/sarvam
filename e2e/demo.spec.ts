@@ -238,6 +238,7 @@ test("uses the visitor's own policy", async ({ page }) => {
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 
+  await page.getByText(english.call.title).click();
   await page.getByLabel(english.call.choose).setInputFiles("e2e/tone.wav");
   await expect(result).toHaveText(bengali.against(1, 4));
   await page.getByRole("link", { name: bengali.modes.demo }).click();
@@ -295,12 +296,50 @@ test("switches the demo to health insurance in every language", async ({
   }
 });
 
+test("answers the questions for a plan that is on sale, in every language", async ({
+  page,
+}) => {
+  await page.goto("/#ask");
+  await page.getByLabel(english.plans.which).selectOption("LIC Jeevan Labh");
+  await expect(
+    page.getByRole("heading", { name: "LIC Jeevan Labh" }),
+  ).toBeVisible();
+  await expect(page.getByText(/only 30% of your premiums/)).toBeVisible();
+
+  const language = page.getByRole("banner").getByRole("combobox");
+  for (const code of LANGUAGE_CODES) {
+    await language.selectOption(code);
+    await expect(page.getByText("UIN 512N304V03")).toBeVisible();
+    await expectAccessible(page);
+    await expectNoSidewaysScroll(page);
+  }
+});
+
+test("brings a problem into view and keeps the taps", async ({ page }) => {
+  const [, payOnceLine = "missing"] = english.told.lines.life;
+  await page.route("**/api/policy", (route) =>
+    route.fulfill({ json: { terms: SURAKSHA_TERMS } }),
+  );
+  await page.route("**/api/check", (route) => route.fulfill({ status: 429 }));
+  await page.goto("/#own");
+  await page
+    .getByLabel(english.upload.choose)
+    .setInputFiles("public/sample-policy.pdf");
+  const payOnce = page.getByRole("button", { name: payOnceLine });
+  await payOnce.click();
+  await page.getByRole("button", { name: english.start.check }).click();
+
+  await expect(page.getByText(english.problems.tooManyTries)).toBeInViewport();
+  await expect(payOnce).toHaveAttribute("aria-pressed", "true");
+});
+
 for (const address of ["/", "/#ask", "/#own", "/#demo"]) {
   test(`fits every language on ${address}`, async ({ page }) => {
     await page.goto(address);
+    const language = page.getByRole("banner").getByRole("combobox");
 
     for (const code of LANGUAGE_CODES) {
-      await page.getByRole("combobox").selectOption(code);
+      await language.selectOption(code);
       await expect(
         page.locator(`[lang="${toWebTag(code)}"]`).first(),
       ).toBeVisible();

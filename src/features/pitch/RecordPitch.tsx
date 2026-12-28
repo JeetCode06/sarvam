@@ -31,7 +31,7 @@ export function RecordPitch({
 
   return (
     <div>
-      <Button onClick={start} disabled={status === "asking"}>
+      <Button icon="microphone" onClick={start} disabled={status === "asking"}>
         {status === "asking" ? text.allowMicrophone : text.record}
       </Button>
       <Problem name={problem} language={language} />

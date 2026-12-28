@@ -22,7 +22,13 @@ export function useOwnPolicy() {
     }
   }
 
-  return { terms, isReading, problem, upload };
+  return {
+    terms,
+    isReading,
+    problem,
+    upload,
+    clear: () => setTerms(undefined),
+  };
 }
 
 export type OwnPolicy = ReturnType<typeof useOwnPolicy>;

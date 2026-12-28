@@ -8,6 +8,7 @@ import {
   MAX_CALL_MINUTES,
   MAX_PITCH_SECONDS,
 } from "./limits";
+import { useMemory } from "./useMemory";
 import { check, transcribe, transcribeCall } from "./pitchApi";
 import { agentAlone, type Turn } from "./turns";
 import {
@@ -79,8 +80,7 @@ async function fetchRecording(address: string): Promise<Blob> {
 /** Takes what the agent said, in any form, through to the verdicts. */
 export function usePitchCheck() {
   const [stage, setStage] = useState<Stage>({ name: "ready" });
-  // Kept here so that a failed check does not lose what was typed.
-  const [typed, setTyped] = useState<string>();
+  const { forgetWords, ...memory } = useMemory();
 
   async function attempt(
     terms: PolicyTerms,
@@ -113,19 +113,25 @@ export function usePitchCheck() {
 
   function startAgain(): void {
     setStage({ name: "ready" });
-    setTyped((text) => text && "");
+    forgetWords();
+  }
+
+  /** For another policy, when nothing said about this one still holds. */
+  function reset(): void {
+    startAgain();
+    memory.setReceived("");
   }
 
   return {
     stage,
-    typed,
-    setTyped,
+    ...memory,
     checkText: (text: string, terms: PolicyTerms) =>
       attempt(terms, async () => agentAlone(text)),
     checkRecording,
     checkCall,
     checkCallAt,
     startAgain,
+    reset,
   };
 }
 

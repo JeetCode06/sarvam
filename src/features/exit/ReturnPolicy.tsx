@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
 import type { ExitText } from "@/features/language/text/PageText";
@@ -16,13 +16,15 @@ interface ReturnPolicyProps {
   policy: Policy;
   /** What the policy says where the agent said something else. */
   against: PolicyFact[];
+  /** The day the policy arrived, or nothing yet. */
+  received: string;
+  onReceive: (day: string) => void;
   language: LanguageCode;
 }
 
 /** For someone who already has the policy: is there still time to return it? */
 export function ReturnPolicy(props: Readonly<ReturnPolicyProps>) {
-  const { policy, against, language } = props;
-  const [received, setReceived] = useState("");
+  const { policy, against, received, onReceive, language } = props;
   const { exit } = PAGE_TEXT[language];
   const id = useId();
   const today = todayInIndia();
@@ -38,7 +40,6 @@ export function ReturnPolicy(props: Readonly<ReturnPolicyProps>) {
         <h2 id="exit-title" className="text-4xl leading-tight font-bold">
           {exit.title}
         </h2>
-        <p className="mt-3 max-w-md text-lg">{exit.help}</p>
         <label htmlFor={id} className="mt-6 block text-xl font-semibold">
           {exit.received}
         </label>
@@ -47,7 +48,7 @@ export function ReturnPolicy(props: Readonly<ReturnPolicyProps>) {
           type="date"
           max={today}
           value={received}
-          onChange={({ target }) => setReceived(target.value)}
+          onChange={({ target }) => onReceive(target.value)}
           className="mt-2 border-2 border-ink bg-paper px-4 py-3 text-xl"
         />
       </div>
@@ -55,7 +56,8 @@ export function ReturnPolicy(props: Readonly<ReturnPolicyProps>) {
         <p role="status" className="text-3xl leading-tight font-bold">
           {received && sayTimeLeft(received, today, { exit, language })}
         </p>
-        <p className="mt-3 max-w-xl text-lg">{exit.careful}</p>
+        <p className="mt-3 max-w-xl text-lg">{exit.help}</p>
+        {received && <p className="mt-3 max-w-xl text-lg">{exit.careful}</p>}
         {canReturn && (
           <Letter
             key={received}

@@ -13,7 +13,7 @@ export function KindPicker(props: Readonly<KindPickerProps>) {
   const { kind, onChoose, language } = props;
   const { kinds } = PAGE_TEXT[language].demo;
   return (
-    <div className="mb-8 flex flex-wrap gap-x-8 gap-y-2">
+    <div className="mb-5 flex sm:mb-8 flex-wrap gap-x-8 gap-y-2">
       {POLICY_KINDS.map((name) => (
         <button
           key={name}

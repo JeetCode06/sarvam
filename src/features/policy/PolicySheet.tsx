@@ -9,7 +9,7 @@ interface PolicySheetProps {
   /** A line to read before the policy. */
   note?: string;
   language: LanguageCode;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export function PolicySheet(props: Readonly<PolicySheetProps>) {
@@ -19,7 +19,7 @@ export function PolicySheet(props: Readonly<PolicySheetProps>) {
   return (
     <section
       aria-labelledby="policy-title"
-      className="sheet px-6 py-10 sm:px-12 lg:pb-16"
+      className="sheet h-full px-6 py-10 sm:px-12 lg:pb-16"
     >
       <h2 id="policy-title" className="text-4xl font-bold">
         {policy.planName || policy.insurer || paperSays}

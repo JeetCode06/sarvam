@@ -26,7 +26,7 @@ export const english: PageText = {
   choices: {
     ask: {
       title: "An agent is selling you a policy",
-      help: "Five questions to ask, in your language. Get the answers in writing before you sign.",
+      help: "Pick the plan and see what the insurer's own document says. Then ask the agent five questions.",
       open: "See the questions",
     },
     own: {
@@ -78,6 +78,25 @@ export const english: PageText = {
     },
     opening: "Before I sign, please answer these questions in writing:",
     next: "Have the brochure or the papers?",
+  },
+  plans: {
+    which: "Which plan is it?",
+    choose: "Choose a plan",
+    years: "You choose how many years to pay: #.",
+    orOnce: "You can also choose to pay only once.",
+    total: "₹1,00,000 a year for @ years is ₹# in all.",
+    afterYear:
+      "If you need it early, you have to give up the policy, and only after paying for at least 1 full year.",
+    whilePaid:
+      "The amounts written in the policy are guaranteed only if you pay every premium.",
+    nothingYet: "If you stop after 1 year, no money back is guaranteed.",
+    afterTwo:
+      "If you stop after 2 years, only #% of your premiums is guaranteed.",
+    charge:
+      "The insurer keeps a charge, and pays you the rest only when the policy is # years old.",
+    source: "Read the insurer's own document",
+    careful:
+      "We read it on #. Plans change, so your own papers decide. This site is not connected to any insurer.",
   },
   glance: {
     life: "This is insurance, not a bank deposit.",

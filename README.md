@@ -4,7 +4,7 @@
 
 Insurance agents make spoken promises that the policy does not keep. "It is just like a fixed deposit." "Your diabetes is covered from day one." Most families find out months later, when the next premium is due or a claim is refused.
 
-This app helps at the two moments when something can still be done. Before signing, it gives five questions to put to the agent. After the papers arrive, it reads a photo of the life or health policy and says what it really is, what it will cost in total and how many days are left to return it. Then it checks what the agent said against the policy, line by line. Everything is shown and read aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia or English.
+This app helps at the two moments when something can still be done. Before signing, it gives five questions to put to the agent, and for ten plans on sale it answers them from the insurer's own document. After the papers arrive, it reads a photo of the life or health policy and says what it really is, what it will cost in total and how many days are left to return it. Then it checks what the agent said against the policy, line by line. Everything is shown and read aloud in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia or English.
 
 Live at https://sarvam-two.vercel.app. Built for the Sarvam Year-End Hackathon. Work in progress.
 
@@ -21,6 +21,8 @@ Live at https://sarvam-two.vercel.app. Built for the Sarvam Year-End Hackathon. 
 
 The total cost is not in most policies. Plain code works it out from the premium, how often it is paid and for how many years, and leaves it out when one of those is missing. The questions and the policy lines are fixed sentences in each language, so Bulbul reads them without a translation step.
 
+The answers for real plans come from `src/features/plans/publicPlans.ts`. Each plan was checked in the insurer's own public document, and has its UIN, the day it was read and a link to that document. No model writes these answers. Where the document is silent, the page says so.
+
 Someone who already has the policy can enter the day they got it. The page counts the days left in the 30-day free look period, when a life or health policy can be returned, and fills in a cancellation letter with the policy lines that disagree with the agent. Plain code does this with fixed sentences, so no model can add anything to the letter. The count follows [IRDAI's 2024 circular](https://taxguru.in/wp-content/uploads/2024/06/Master-Circular-is-issued-under-the-provisions-Of-Section-34.pdf), and takes the day of receipt as day 1 to be careful.
 
 A promise is dropped if its words are not in the transcript, and a contradiction is only shown with the policy line behind it.
@@ -31,7 +33,7 @@ Watch the [demo video](https://youtu.be/glemA0gpkCw).
 
 A switch at the top moves between the three parts at any time.
 
-- **Before you sign** ([open it directly](https://sarvam-two.vercel.app/#ask)): five questions about life or health insurance to show the agent, send on WhatsApp or listen to.
+- **Before you sign** ([open it directly](https://sarvam-two.vercel.app/#ask)): five questions about life or health insurance to show the agent, send on WhatsApp or listen to. For life insurance, pick the plan to see what the insurer itself says.
 - **Your policy** ([open it directly](https://sarvam-two.vercel.app/#own)): add a PDF or photos to see what the policy is and what it costs. Then tap what the agent told you, say it in your own words, or upload a recording if you have one.
 - **Demo** ([open it directly](https://sarvam-two.vercel.app/#demo)): a made-up life policy and a made-up health policy, each with a sales call to play. Press "Check this call". The voices were made with Bulbul, so nobody real is speaking. You can also try to fool us: play the agent, sell the policy in under 30 seconds in any Indian language, and slip in a lie. No microphone? Type it, or fill in the example.
 
@@ -54,6 +56,7 @@ This is a small test that we wrote ourselves, with short typed statements. Real 
 
 ## What it does not check
 
+- Only ten life insurance plans from LIC, SBI Life and HDFC Life can be picked by name. Plans change, so the visitor's own papers always decide.
 - It reads a fixed list of facts from the policy. For life: the kind of plan, premium, years to pay, life cover, returns and lock-in. For health: the kind of plan, premium, sum insured, waiting periods, co-payment, room rent and deductible. Anything else the agent says comes back as "not in the paper", with advice to ask for it in writing.
 - Each health policy has its own list of illnesses with a longer wait, such as cataract. The app shows that wait, but it does not judge claims about a named illness and tells the reader to look in the policy.
 - Car, travel, home and other insurance is refused with a message, because those policies need different facts.
@@ -89,6 +92,7 @@ The browser tests need a one-time `npx playwright install chromium`.
 | Folder                  | What is in it                                          |
 | ----------------------- | ------------------------------------------------------ |
 | `src/features/home`     | The first page, the questions, the demo and the policy |
+| `src/features/plans`    | Plans on sale, from the insurers' own documents        |
 | `src/features/pitch`    | Tapping, recording, typing or uploading what was said  |
 | `src/features/verdict`  | The rules for each verdict, and the results screen     |
 | `src/features/language` | Every word on the page, one file per language          |
@@ -99,4 +103,4 @@ The browser tests need a one-time `npx playwright install chromium`.
 | `src/server`            | Request checks, errors and every Sarvam call           |
 | `fixtures`              | The example policies and the accuracy cases            |
 
-The policies in this project are made up. This is not legal or financial advice.
+The policies in the demo are made up. This project is not connected to any insurer. This is not legal or financial advice.

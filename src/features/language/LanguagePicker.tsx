@@ -14,7 +14,7 @@ export function LanguagePicker({
   const id = useId();
   return (
     <div className="flex items-center gap-3">
-      <label htmlFor={id} className="text-lg">
+      <label htmlFor={id} className="sr-only text-lg sm:not-sr-only">
         {PAGE_TEXT[language].language}
       </label>
       <select

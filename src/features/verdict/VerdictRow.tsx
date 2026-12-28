@@ -49,7 +49,7 @@ export function VerdictRow(props: Readonly<VerdictRowProps>) {
           className="text-2xl text-ballpoint"
         >
           <span className={isWrong ? "struck" : undefined}>
-            {checked.promise.quote}
+            {groupDigits(checked.promise.quote)}
           </span>
         </blockquote>
         {meaning && (

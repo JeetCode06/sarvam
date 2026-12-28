@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { Icon, type IconName } from "./Icon";
 
 type Look = "stamp" | "link";
 
@@ -8,15 +9,22 @@ const LOOKS: Record<Look, string> = {
   link: "py-2 text-lg underline underline-offset-4 hover:decoration-2",
 };
 
-type ButtonProps = ComponentProps<"button"> & { look?: Look };
+type ButtonProps = ComponentProps<"button"> & {
+  look?: Look;
+  icon?: IconName;
+};
 
-export function Button({ look = "stamp", ...props }: Readonly<ButtonProps>) {
+export function Button(props: Readonly<ButtonProps>) {
+  const { look = "stamp", icon, children, ...rest } = props;
   return (
     <button
       type="button"
-      className={`cursor-pointer disabled:cursor-wait ${LOOKS[look]}`}
-      {...props}
-    />
+      className={`inline-flex cursor-pointer items-center gap-3 text-left disabled:cursor-wait ${LOOKS[look]}`}
+      {...rest}
+    >
+      {icon && <Icon name={icon} />}
+      {children}
+    </button>
   );
 }
 

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { surakshaPlus } from "@fixtures/surakshaPlus";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
@@ -15,9 +16,28 @@ const factsCalled = (...ids: string[]) =>
 
 const { exit } = english;
 
+interface PageProps {
+  against: typeof surakshaPlus.facts;
+  language: LanguageCode;
+}
+
+/** Stands in for the page, which remembers the day. */
+function Page({ against, language }: Readonly<PageProps>) {
+  const [received, setReceived] = useState("");
+  return (
+    <ReturnPolicy
+      policy={surakshaPlus}
+      against={against}
+      received={received}
+      onReceive={setReceived}
+      language={language}
+    />
+  );
+}
+
 function openPage(against = factsCalled("years_to_pay")) {
   const page = (language: LanguageCode) => (
-    <ReturnPolicy policy={surakshaPlus} against={against} language={language} />
+    <Page against={against} language={language} />
   );
   const { rerender } = render(page("en-IN"));
   return (language: LanguageCode) => rerender(page(language));

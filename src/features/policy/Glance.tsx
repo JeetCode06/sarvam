@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
 import type { Policy } from "@/features/verdict/types";
@@ -16,10 +17,12 @@ const WHAT_MATTERS: Record<PolicyKind, string[]> = {
 interface GlanceProps {
   terms: PolicyTerms;
   language: LanguageCode;
+  children?: ReactNode;
 }
 
 /** The answer first: what this really is, and what it will cost. */
-export function Glance({ terms, language }: Readonly<GlanceProps>) {
+export function Glance(props: Readonly<GlanceProps>) {
+  const { terms, language, children } = props;
   const policy = describePolicy(terms);
   return (
     <section className="px-6 pt-10 pb-12 sm:px-12">
@@ -32,6 +35,7 @@ export function Glance({ terms, language }: Readonly<GlanceProps>) {
         ))}
       </ul>
       <Listen path="/api/read" content={{ terms }} language={language} />
+      <div className="mt-4">{children}</div>
     </section>
   );
 }

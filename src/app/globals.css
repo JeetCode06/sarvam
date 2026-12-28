@@ -61,6 +61,24 @@
   }
 }
 
+/* No length is known, so the line runs across again and again. */
+@utility writing {
+  width: 40%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: write 1600ms ease-in-out infinite;
+  }
+}
+
+@keyframes write {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
 @keyframes strike {
   from {
     background-size: 0 2px;

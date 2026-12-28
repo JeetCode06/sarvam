@@ -7,7 +7,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Likh Ke Do",
-  description: "Check what the insurance agent said against the policy.",
+  description:
+    "Find out what an insurance policy really is, before you sign it or while you can still return it.",
 };
 
 export default function RootLayout({

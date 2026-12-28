@@ -300,6 +300,37 @@ describe("the questions", () => {
     expect(screen.queryByText(ask.questions.life[0] ?? "")).toBeNull();
   });
 
+  it("answers them from the insurer's document for a known plan", async () => {
+    fetchMock.mockResolvedValue(reply({ text: "a", audio: "bXAz" }));
+    openPage("ask");
+    const pick = (value: string) =>
+      fireEvent.change(screen.getByLabelText(english.plans.which), {
+        target: { value },
+      });
+    pick("jeevan_labh");
+
+    expect(screen.getByText(/only 30% of your premiums/)).toBeDefined();
+    expect(screen.getByText("UIN 512N304V03")).toBeDefined();
+    expect(
+      screen
+        .getByRole("link", { name: english.plans.source })
+        .getAttribute("href"),
+    ).toContain("licindia.in");
+    await press(english.listen);
+    const [, request] = fetchMock.mock.calls[0] ?? [];
+    expect(JSON.parse(request.body).plan).toBe("jeevan_labh");
+
+    pick("");
+    expect(screen.queryByText(/UIN/)).toBeNull();
+  });
+
+  it("has no plans to pick for health insurance", async () => {
+    openPage("ask");
+    await press(demo.kinds.health);
+
+    expect(screen.queryByLabelText(english.plans.which)).toBeNull();
+  });
+
   it("puts all of them in one message", () => {
     openPage("ask");
 
@@ -409,6 +440,38 @@ describe("choosing a mode", () => {
       { isAgent: true, text: `${likeFd} ${payOnce}` },
     ]);
     expect(heading()).toBe(english.onlyOneAgainst);
+  });
+
+  it("keeps the taps and the day when a check fails", async () => {
+    const [, payOnce = ""] = english.told.lines.life;
+    fetchMock.mockResolvedValueOnce(reply({ terms: SURAKSHA_TERMS }));
+    fetchMock.mockRejectedValueOnce(new TypeError("offline"));
+    openPage("own");
+    await pickPolicy();
+    fireEvent.change(screen.getByLabelText(english.exit.received), {
+      target: { value: "2026-12-01" },
+    });
+    await press(payOnce);
+    await press(start.check);
+    await settle();
+
+    expect(screen.getByText(english.problems.offline)).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: payOnce, pressed: true }),
+    ).toBeDefined();
+    expect(
+      screen.getByLabelText<HTMLInputElement>(english.exit.received).value,
+    ).toBe("2026-12-01");
+  });
+
+  it("starts over with another policy", async () => {
+    fetchMock.mockResolvedValueOnce(reply({ terms: SURAKSHA_TERMS }));
+    openPage("own");
+    await pickPolicy();
+    await press(english.tryAnother);
+
+    expect(heading()).toBe(english.own.title);
+    expect(screen.getByLabelText(english.upload.choose)).toBeDefined();
   });
 
   it("offers the health lines for a health policy", async () => {

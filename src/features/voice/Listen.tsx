@@ -22,7 +22,11 @@ export function Listen(props: Readonly<ListenProps>) {
 
   return (
     <div className="max-w-xl">
-      <Button onClick={() => speak(language, "everyday")} disabled={isLoading}>
+      <Button
+        icon="speaker"
+        onClick={() => speak(language, "everyday")}
+        disabled={isLoading}
+      >
         {isLoading ? text.preparing : text.listen}
       </Button>
       {voice.name === "ready" && voice.language === language && (

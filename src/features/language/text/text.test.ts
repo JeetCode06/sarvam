@@ -35,9 +35,11 @@ function demoWordsOf(language: LanguageCode): string[] {
 }
 
 function newWordsOf(language: LanguageCode): string[] {
-  const { example, ask, glance, told } = PAGE_TEXT[language];
+  const { example, ask, glance, plans, told } = PAGE_TEXT[language];
   return [
-    ...[example, ask.paper, glance].flatMap((group) => Object.values(group)),
+    ...[example, ask.paper, glance, plans].flatMap((group) =>
+      Object.values(group),
+    ),
     ...[ask.title, ask.help, ask.opening, ask.next],
     ...[told.title, told.help, told.ownWords],
     ...POLICY_KINDS.flatMap((kind) => [
@@ -101,9 +103,12 @@ describe.each(INDIAN_LANGUAGES)("the page in %s", (language) => {
   it("keeps the numbers and the blanks of every policy line", () => {
     const marks = (line: string) => line.match(/[#@]|\d+/g)?.toSorted() ?? [];
 
-    expect(policyLinesOf(language).map(marks)).toEqual(
-      policyLinesOf("en-IN").map(marks),
-    );
+    const linesOf = (code: LanguageCode) => [
+      ...policyLinesOf(code),
+      ...Object.values(PAGE_TEXT[code].plans),
+    ];
+
+    expect(linesOf(language).map(marks)).toEqual(linesOf("en-IN").map(marks));
   });
 
   it("states the same limits for an upload as the English", () => {

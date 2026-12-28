@@ -50,6 +50,8 @@ function Result({ openIn }: Readonly<{ openIn: LanguageCode }>) {
         checked={CHECKED}
         terms={SURAKSHA_TERMS}
         language={language}
+        received=""
+        onReceive={vi.fn()}
         onStartAgain={vi.fn()}
       />
     </div>
@@ -87,6 +89,8 @@ describe("PitchResult", () => {
         checked={CHECKED}
         terms={SURAKSHA_TERMS}
         language="bn-IN"
+        received=""
+        onReceive={vi.fn()}
         onStartAgain={vi.fn()}
       />,
     );

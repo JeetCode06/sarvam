@@ -1,22 +1,21 @@
-import { useState } from "react";
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
-import type { PolicyKind } from "@/features/policy/terms";
+import { kindOf, type PolicyTerms } from "@/features/policy/terms";
 import { Button } from "@/shared/Button";
+import type { PitchCheck } from "./usePitchCheck";
 
 interface TapWhatYouHeardProps {
-  kind: PolicyKind;
+  check: PitchCheck;
+  terms: PolicyTerms;
   language: LanguageCode;
-  onCheck: (pitch: string) => void;
 }
 
 /** Few people have a recording, but most remember what they were told. */
 export function TapWhatYouHeard(props: Readonly<TapWhatYouHeardProps>) {
-  const { kind, language, onCheck } = props;
-  // Positions, so that a change of language keeps what was tapped.
-  const [tapped, setTapped] = useState<number[]>([]);
+  const { check, terms, language } = props;
+  const { tapped, setTapped, checkText } = check;
   const { told, start } = PAGE_TEXT[language];
-  const lines = told.lines[kind];
+  const lines = told.lines[kindOf(terms)];
 
   function toggle(position: number): void {
     setTapped((now) =>
@@ -27,10 +26,7 @@ export function TapWhatYouHeard(props: Readonly<TapWhatYouHeardProps>) {
   }
 
   return (
-    <section aria-labelledby="told-title" className="max-w-xl">
-      <h2 id="told-title" className="text-4xl leading-tight font-bold">
-        {told.title}
-      </h2>
+    <>
       <p className="mt-3 text-xl">{told.help}</p>
       <ul className="mt-5 mb-6">
         {lines.map((line, position) => (
@@ -49,12 +45,15 @@ export function TapWhatYouHeard(props: Readonly<TapWhatYouHeardProps>) {
       {tapped.length > 0 && (
         <Button
           onClick={() =>
-            onCheck(lines.filter((_, i) => tapped.includes(i)).join(" "))
+            checkText(
+              lines.filter((_, i) => tapped.includes(i)).join(" "),
+              terms,
+            )
           }
         >
           {start.check}
         </Button>
       )}
-    </section>
+    </>
   );
 }

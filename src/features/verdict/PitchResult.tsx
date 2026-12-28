@@ -22,8 +22,10 @@ interface PitchResultProps {
   turns: Turn[];
   checked: CheckedPromise[];
   terms: PolicyTerms;
-  language: LanguageCode;
+  received: string;
+  onReceive: (day: string) => void;
   onStartAgain: () => void;
+  language: LanguageCode;
 }
 
 export function PitchResult(props: Readonly<PitchResultProps>) {
@@ -57,6 +59,8 @@ export function PitchResult(props: Readonly<PitchResultProps>) {
       <ReturnPolicy
         policy={policy}
         against={findAgainst(checked)}
+        received={props.received}
+        onReceive={props.onReceive}
         language={language}
       />
     </main>

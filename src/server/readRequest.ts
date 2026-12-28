@@ -12,6 +12,7 @@ import { POLICY_KINDS, type PolicyTerms } from "@/features/policy/terms";
 import type { SpeakRequest } from "@/features/voice/writeScript";
 import { BadRequestError } from "./BadRequestError";
 import { termsSchema } from "./termsSchema";
+import { PLAN_IDS } from "@/features/plans/publicPlans";
 import type { ReadAloudRequest } from "./readAloud";
 import type { PitchAudio } from "./sarvam/transcribePitch";
 
@@ -52,6 +53,7 @@ const readAloudSchema = z.union([
     language: z.enum(LANGUAGE_CODES),
     questions: z.enum(POLICY_KINDS),
   }),
+  z.object({ language: z.enum(LANGUAGE_CODES), plan: z.enum(PLAN_IDS) }),
 ]);
 
 const messageSchema = z.object({

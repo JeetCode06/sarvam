@@ -7,12 +7,14 @@ export function ChooseMode({ language }: Readonly<{ language: LanguageCode }>) {
   const { start, choices } = PAGE_TEXT[language];
   return (
     <main>
-      <div className="grid items-end gap-x-12 gap-y-8 px-6 pt-8 pb-12 sm:px-12 lg:grid-cols-2">
+      <div className="grid items-end gap-x-12 gap-y-5 px-6 pt-2 pb-7 sm:px-12 sm:pt-6 sm:pb-12 lg:grid-cols-2">
         <div>
-          <h1 className="text-7xl leading-none font-bold sm:text-9xl">
+          <h1 className="text-6xl leading-none font-bold sm:text-9xl">
             Likh Ke Do
           </h1>
-          <p className="mt-4 max-w-2xl text-2xl text-pretty">{start.purpose}</p>
+          <p className="mt-3 max-w-2xl text-xl text-pretty sm:text-2xl">
+            {start.purpose}
+          </p>
         </div>
         <Example language={language} />
       </div>
@@ -40,12 +42,12 @@ export function ChooseMode({ language }: Readonly<{ language: LanguageCode }>) {
 function Example({ language }: Readonly<{ language: LanguageCode }>) {
   const { agentSaid, paperSays, example } = PAGE_TEXT[language];
   return (
-    <dl className="max-w-xl text-2xl">
-      <dt className="text-lg">{agentSaid}</dt>
+    <dl className="max-w-xl text-xl sm:text-2xl">
+      <dt className="text-base sm:text-lg">{agentSaid}</dt>
       <dd className="text-ballpoint">
         <span className="struck">{example.said}</span>
       </dd>
-      <dt className="mt-4 text-lg">{paperSays}</dt>
+      <dt className="mt-2 text-base sm:mt-4 sm:text-lg">{paperSays}</dt>
       <dd className="font-semibold">{example.paper}</dd>
     </dl>
   );
@@ -61,16 +63,17 @@ interface ChoiceProps {
   language: LanguageCode;
 }
 
+/** The link covers the whole choice, so a tap anywhere on it works. */
 function Choice({ mode, language }: Readonly<ChoiceProps>) {
   const { title, help, open } = PAGE_TEXT[language].choices[mode];
   const { side, link } = LOOKS[mode];
   return (
-    <section className={`px-6 py-10 sm:px-12 ${side}`}>
-      <h2 className="text-5xl font-bold">{title}</h2>
-      <p className="mt-4 max-w-md text-xl">{help}</p>
+    <section className={`relative px-6 py-7 sm:px-12 sm:py-10 ${side}`}>
+      <h2 className="text-3xl font-bold sm:text-5xl">{title}</h2>
+      <p className="mt-2 max-w-md text-lg sm:mt-4 sm:text-xl">{help}</p>
       <a
         href={`#${mode}`}
-        className={`mt-6 inline-block border-2 border-stamp px-6 py-4 text-xl font-semibold ${link}`}
+        className={`mt-4 inline-block border-2 border-stamp px-5 py-3 text-xl font-semibold after:absolute after:inset-0 sm:mt-6 sm:px-6 sm:py-4 ${link}`}
       >
         {open}
       </a>

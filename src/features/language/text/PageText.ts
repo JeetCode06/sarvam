@@ -59,6 +59,24 @@ export interface AskText {
   next: string;
 }
 
+/** What insurers say in public about their plans. A # stands for the number. */
+export interface PlansText {
+  which: string;
+  choose: string;
+  years: string;
+  orOnce: string;
+  /** A # for the rupees and an @ for the years. */
+  total: string;
+  afterYear: string;
+  whilePaid: string;
+  nothingYet: string;
+  afterTwo: string;
+  charge: string;
+  source: string;
+  /** A # for the day we read the document. */
+  careful: string;
+}
+
 /** What agents often say, for the visitor to tap. */
 export interface ToldText {
   title: string;
@@ -156,6 +174,7 @@ export interface PageText {
   own: OwnText;
   example: { said: string; paper: string };
   ask: AskText;
+  plans: PlansText;
   glance: Record<PolicyKind, string>;
   told: ToldText;
   call: CallText;

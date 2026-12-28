@@ -243,6 +243,15 @@ describe("POST /api/read", () => {
     expect(sarvam.text.translate).not.toHaveBeenCalled();
   });
 
+  it("reads a public plan as questions and answers", async () => {
+    const response = await ask({ language: "en-IN", plan: "jeevan_labh" });
+
+    const { text } = await response.json();
+    expect(text).toMatch(
+      /^LIC Jeevan Labh\. Is this a bank deposit, or is it insurance\? This is insurance, not a bank deposit\./,
+    );
+  });
+
   it("starts a policy with what it is and what it costs", async () => {
     const response = await ask({ language: "en-IN", terms: SURAKSHA_TERMS });
 
@@ -253,11 +262,12 @@ describe("POST /api/read", () => {
   });
 
   it.each(LANGUAGE_CODES)(
-    "fits both in one request in %s",
+    "fits each of them in one request in %s",
     async (language) => {
       for (const content of [
         { questions: "life" },
         { terms: SURAKSHA_TERMS },
+        { plan: "sanchay_plus" },
       ]) {
         const { text } = await (await ask({ language, ...content })).json();
         expect(text.length).toBeLessThan(2500);
@@ -269,6 +279,7 @@ describe("POST /api/read", () => {
     ["nothing to read", { language: "hi-IN" }],
     ["an unknown kind", { language: "hi-IN", questions: "car" }],
     ["an unknown language", { language: "fr-FR", questions: "life" }],
+    ["an unknown plan", { language: "hi-IN", plan: "toString" }],
   ])("refuses %s", async (_, body) => {
     expect((await ask(body)).status).toBe(400);
     expect(sarvam.textToSpeech.convert).not.toHaveBeenCalled();

@@ -10,6 +10,7 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["./vitest.setup.ts"],
     coverage: {
       include: ["src/features/**", "src/server/**", "src/shared/**"],
       exclude: ["**/testPromise.ts", "**/fakeMicrophone.ts"],

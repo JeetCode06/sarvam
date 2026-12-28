@@ -7,6 +7,7 @@ import { PolicySheet } from "@/features/policy/PolicySheet";
 import type { PolicyKind, PolicyTerms } from "@/features/policy/terms";
 import { Button } from "@/shared/Button";
 import { PageHeading } from "@/shared/PageHeading";
+import { Problem } from "@/shared/Problem";
 import { KindPicker } from "./KindPicker";
 import { Workspace } from "./Workspace";
 
@@ -29,11 +30,35 @@ export function DemoMode(props: Readonly<DemoModeProps>) {
   const { kind, onChooseKind, terms, check, language } = props;
   const { call, policy } = FILES[kind];
   const { demo, start } = PAGE_TEXT[language];
+  const { stage } = check;
   return (
-    <Workspace
-      check={check}
-      language={language}
-      policy={
+    <Workspace check={check} language={language}>
+      <div className="grid lg:grid-cols-2">
+        <div className="px-6 pt-8 pb-10 sm:px-12">
+          <KindPicker kind={kind} onChoose={onChooseKind} language={language} />
+          <PageHeading>{demo.title}</PageHeading>
+          <p className="mt-4 max-w-md text-xl">{demo.help}</p>
+          <audio
+            controls
+            preload="metadata"
+            src={call}
+            aria-label={demo.call}
+            className="mt-6 w-full max-w-md"
+          />
+          <div className="mt-6">
+            <Button onClick={() => check.checkCallAt(call, terms)}>
+              {demo.check}
+            </Button>
+          </div>
+          <div className="mt-12 max-w-md border-t border-ink/30 pt-8">
+            <p className="mb-6 text-xl">{start.invite}</p>
+            <GivePitch check={check} terms={terms} language={language} />
+          </div>
+          <Problem
+            name={stage.name === "ready" ? stage.problem : undefined}
+            language={language}
+          />
+        </div>
         <PolicySheet policy={describePolicy(terms)} language={language}>
           <a
             href={policy}
@@ -43,26 +68,6 @@ export function DemoMode(props: Readonly<DemoModeProps>) {
             {demo.readPolicy}
           </a>
         </PolicySheet>
-      }
-    >
-      <KindPicker kind={kind} onChoose={onChooseKind} language={language} />
-      <PageHeading>{demo.title}</PageHeading>
-      <p className="mt-4 max-w-md text-xl">{demo.help}</p>
-      <audio
-        controls
-        preload="metadata"
-        src={call}
-        aria-label={demo.call}
-        className="mt-6 w-full max-w-md"
-      />
-      <div className="mt-6">
-        <Button onClick={() => check.checkCallAt(call, terms)}>
-          {demo.check}
-        </Button>
-      </div>
-      <div className="mt-12 max-w-md border-t border-ink/30 pt-8">
-        <p className="mb-6 text-xl">{start.invite}</p>
-        <GivePitch check={check} terms={terms} language={language} />
       </div>
     </Workspace>
   );

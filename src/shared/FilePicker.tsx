@@ -1,7 +1,9 @@
 import { useId, type ChangeEvent } from "react";
+import { Icon, type IconName } from "./Icon";
 
 interface FilePickerProps {
   label: string;
+  icon: IconName;
   accept: string;
   multiple?: boolean;
   onPick: (files: File[]) => void;
@@ -21,7 +23,7 @@ export function FilePicker(props: Readonly<FilePickerProps>) {
   }
 
   return (
-    <div className="mt-5">
+    <div>
       <input
         id={id}
         type="file"
@@ -32,8 +34,9 @@ export function FilePicker(props: Readonly<FilePickerProps>) {
       />
       <label
         htmlFor={id}
-        className="inline-block cursor-pointer border-2 border-stamp px-6 py-3 text-xl font-semibold text-stamp peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-stamp hover:bg-stamp hover:text-paper"
+        className="inline-flex cursor-pointer items-center gap-3 bg-stamp px-6 py-4 text-xl font-semibold text-paper peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-stamp hover:bg-ink"
       >
+        <Icon name={props.icon} />
         {props.label}
       </label>
     </div>

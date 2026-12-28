@@ -16,7 +16,7 @@ export function PageHeading({ children }: Readonly<{ children: string }>) {
     <h1
       ref={heading}
       tabIndex={-1}
-      className="max-w-4xl text-5xl leading-tight font-bold outline-none sm:text-7xl sm:leading-none"
+      className="max-w-4xl text-4xl leading-tight font-bold outline-none sm:text-7xl sm:leading-none"
     >
       {children}
     </h1>
