@@ -206,6 +206,8 @@ export const bengali: PageText = {
   onlyOneAgainst: "যে একটা কথা শুনেছি, সেটা কাগজের সঙ্গে মেলে না।",
   against: (count, total) =>
     `${total}টা কথার মধ্যে ${count}টা কাগজের সঙ্গে মেলে না।`,
+  savedCall:
+    "Sarvam এখন ধীরে চলছে। তাই এই কলের যে কথাগুলো Sarvam আগে লিখে রেখেছিল, সেগুলোই নিয়েছি। যাচাই এখনই করা হয়েছে।",
   readTranscript: "যা যা শুনেছি, সব পড়ুন",
   tryAnother: "আরেকটা কথা যাচাই করুন",
   comparison: "প্রতিটা কথার পাশে পলিসির লেখা",

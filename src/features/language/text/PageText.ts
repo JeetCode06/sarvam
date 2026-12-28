@@ -185,6 +185,8 @@ export interface PageText {
   nothingAgainst: string;
   onlyOneAgainst: string;
   against: (count: number, total: number) => string;
+  /** Shown when the demo falls back on words written down before. */
+  savedCall: string;
   readTranscript: string;
   tryAnother: string;
   comparison: string;

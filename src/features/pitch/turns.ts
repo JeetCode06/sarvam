@@ -4,6 +4,12 @@ export interface Turn {
   text: string;
 }
 
+export interface Heard {
+  turns: Turn[];
+  /** These words were written down on another day. */
+  isSaved?: boolean;
+}
+
 /** A pitch recorded or typed on this page holds nobody but the agent. */
 export const agentAlone = (text: string): Turn[] => [{ isAgent: true, text }];
 

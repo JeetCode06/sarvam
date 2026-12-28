@@ -1,5 +1,5 @@
 import { setTimeout as wait } from "node:timers/promises";
-import type { SarvamAIClient } from "sarvamai";
+import { SarvamAIError, type SarvamAIClient } from "sarvamai";
 import { z } from "zod";
 import { steadyFetch } from "./steadyFetch";
 import type { PitchAudio } from "./transcribePitch";
@@ -14,6 +14,7 @@ const FILE_NAME = "call.wav";
 /** The fastest that Sarvam's docs advise. Each check counts towards a limit. */
 const POLL_EVERY_MS = 3000;
 const MAX_POLLS = 33;
+const UNAVAILABLE = 503;
 
 const resultSchema = z.object({
   diarized_transcript: z.object({
@@ -88,7 +89,10 @@ async function waitForOutput(
       throw new Error(`Saaras could not write the call down: ${error_message}`);
     }
   }
-  throw new Error("Saaras took too long to write the call down.");
+  throw new SarvamAIError({
+    message: "Saaras took too long to write the call down.",
+    statusCode: UNAVAILABLE,
+  });
 }
 
 async function download(

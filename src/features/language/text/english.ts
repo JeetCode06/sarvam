@@ -210,6 +210,8 @@ export const english: PageText = {
   onlyOneAgainst: "The paper disagrees with the one promise we heard.",
   against: (count, total) =>
     `The paper disagrees with ${count} of ${total} promises.`,
+  savedCall:
+    "Sarvam is slow right now, so these are the words it wrote down from this call earlier. The check is new.",
   readTranscript: "Read everything we heard",
   tryAnother: "Check something else",
   comparison: "Each promise next to the policy",

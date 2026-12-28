@@ -10,8 +10,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { english } from "@/features/language/text/english";
+import { DEMO_CALLS } from "@/features/pitch/demoCalls";
 import { installFakeMicrophone } from "@/features/pitch/fakeMicrophone";
 import {
+  DEMO_PATIENCE_MS,
   MAX_CALL_FILE_BYTES,
   MAX_CALL_MINUTES,
   MAX_PITCH_SECONDS,
@@ -21,7 +23,7 @@ import type { Turn } from "@/features/pitch/turns";
 import { SAMPLE_RATE } from "@/features/pitch/wav";
 
 const DEMO_TERMS = { life: SURAKSHA_TERMS, health: NIROG_TERMS };
-const { call, demo, problems, upload: policy } = english;
+const { call, demo, problems, savedCall, upload: policy } = english;
 const TURNS: Turn[] = [
   { isAgent: false, text: "Is it guaranteed?" },
   { isAgent: true, text: "Yes, of course." },
@@ -164,6 +166,37 @@ describe("the call in the demo", () => {
       "/api/check",
     ]);
     expect(screen.getByText("Yes, of course.")).toBeDefined();
+    expect(screen.queryByText(savedCall)).toBeNull();
+  });
+
+  /** The turns that were sent to be checked. */
+  const turnsChecked = (): Turn[] =>
+    JSON.parse(fetchMock.mock.calls.at(-1)?.[1].body).turns;
+
+  it("uses the saved words when Sarvam fails, and says so", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("audio"));
+    fetchMock.mockResolvedValueOnce(reply({ error: "" }, 503));
+    fetchMock.mockResolvedValueOnce(reply({ checked: [] }));
+
+    await checkDemoCall();
+
+    expect(turnsChecked()).toEqual(DEMO_CALLS.life.savedTurns);
+    expect(screen.getByText(savedCall)).toBeDefined();
+  });
+
+  it("does not wait long for Sarvam", async () => {
+    vi.useFakeTimers();
+    fetchMock.mockResolvedValueOnce(new Response("audio"));
+    fetchMock.mockReturnValueOnce(new Promise(() => undefined));
+    fetchMock.mockResolvedValueOnce(reply({ checked: [] }));
+
+    await checkDemoCall(demo.kinds.health);
+    expect(screen.getByText(call.sorting)).toBeDefined();
+    await act(() => vi.advanceTimersByTimeAsync(DEMO_PATIENCE_MS));
+    vi.useRealTimers();
+
+    expect(turnsChecked()).toEqual(DEMO_CALLS.health.savedTurns);
+    expect(screen.getByText(savedCall)).toBeDefined();
   });
 
   it("says so when the visitor is offline", async () => {

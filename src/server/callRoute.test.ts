@@ -108,12 +108,18 @@ describe("POST /api/call", () => {
   it.each([
     ["the job fails", { job_state: "Failed", error_message: "bad audio" }],
     ["there is no output", { job_state: "Completed", job_details: [] }],
-    ["it never finishes", { job_state: "Running" }],
   ])("gives up when %s", async (_, status) => {
     hear(["0", "Hello"]);
     job.getStatus.mockResolvedValue(status);
 
     expect((await send()).status).toBe(500);
+  });
+
+  it("says that Sarvam is busy when the job never finishes", async () => {
+    hear(["0", "Hello"]);
+    job.getStatus.mockResolvedValue({ job_state: "Running" });
+
+    expect((await send()).status).toBe(503);
   });
 
   it("gives up when the storage refuses the file", async () => {

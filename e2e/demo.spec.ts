@@ -202,6 +202,21 @@ test("checks the call in the demo", async ({ page }) => {
   await expectNoSidewaysScroll(page);
 });
 
+test("still checks the demo call when Sarvam is busy", async ({ page }) => {
+  await fakeApi(page);
+  await page.route("**/api/call", (route) => route.fulfill({ status: 503 }));
+  await page.goto("/#demo");
+
+  await page.getByRole("button", { name: english.demo.check }).click();
+
+  await expect(page.getByText(english.savedCall)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    english.against(1, 4),
+  );
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+});
+
 test("opens the policy at the page behind a line", async ({ page }) => {
   await page.goto("/#demo");
   const pageTwo = page.getByRole("link", { name: english.page(2) }).first();

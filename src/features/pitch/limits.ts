@@ -17,3 +17,6 @@ export const MAX_CALL_FILE_BYTES = 100_000_000;
 
 /** encodeCall keeps the longest call just under this. */
 export const MAX_CALL_BYTES = 3_900_000;
+
+/** The demo call normally takes about 10 seconds to write down. */
+export const DEMO_PATIENCE_MS = 25_000;

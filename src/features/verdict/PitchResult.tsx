@@ -22,6 +22,8 @@ interface PitchResultProps {
   turns: Turn[];
   checked: CheckedPromise[];
   terms: PolicyTerms;
+  /** The words were written down on another day. */
+  isSaved: boolean;
   received: string;
   onReceive: (day: string) => void;
   onStartAgain: () => void;

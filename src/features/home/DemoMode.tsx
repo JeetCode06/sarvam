@@ -1,5 +1,6 @@
 import type { LanguageCode } from "@/features/language/languages";
 import { PAGE_TEXT } from "@/features/language/text";
+import { DEMO_CALLS } from "@/features/pitch/demoCalls";
 import { GivePitch } from "@/features/pitch/GivePitch";
 import type { PitchCheck } from "@/features/pitch/usePitchCheck";
 import { describePolicy } from "@/features/policy/describePolicy";
@@ -12,10 +13,9 @@ import { Problem } from "@/shared/Problem";
 import { KindPicker } from "./KindPicker";
 import { Workspace } from "./Workspace";
 
-/** The voices are made with Bulbul. Nobody real is speaking. */
-const FILES: Record<PolicyKind, { call: string; policy: string }> = {
-  life: { call: "/demo-call.mp3", policy: "/suraksha-plus.pdf" },
-  health: { call: "/demo-call-health.mp3", policy: "/nirog-chhaya.pdf" },
+const POLICIES: Record<PolicyKind, string> = {
+  life: "/suraksha-plus.pdf",
+  health: "/nirog-chhaya.pdf",
 };
 
 interface DemoModeProps {
@@ -29,7 +29,8 @@ interface DemoModeProps {
 /** A policy and a sales call that are ready to be checked. */
 export function DemoMode(props: Readonly<DemoModeProps>) {
   const { kind, onChooseKind, terms, check, language } = props;
-  const { call, policy } = FILES[kind];
+  const call = DEMO_CALLS[kind];
+  const policy = POLICIES[kind];
   const { demo, start } = PAGE_TEXT[language];
   const { stage } = check;
   return (
@@ -42,12 +43,12 @@ export function DemoMode(props: Readonly<DemoModeProps>) {
           <audio
             controls
             preload="metadata"
-            src={call}
+            src={call.address}
             aria-label={demo.call}
             className="mt-6 w-full max-w-md"
           />
           <div className="mt-6">
-            <Button onClick={() => check.checkCallAt(call, terms)}>
+            <Button onClick={() => check.checkDemoCall(call, terms)}>
               {demo.check}
             </Button>
           </div>

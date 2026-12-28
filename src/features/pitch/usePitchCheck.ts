@@ -4,13 +4,15 @@ import type { CheckedPromise } from "@/features/verdict/types";
 import { problemIn, VisitorError } from "@/shared/post";
 import type { ProblemName } from "@/shared/problems";
 import {
+  DEMO_PATIENCE_MS,
   MAX_CALL_FILE_BYTES,
   MAX_CALL_MINUTES,
   MAX_PITCH_SECONDS,
 } from "./limits";
 import { useMemory } from "./useMemory";
 import { check, transcribe, transcribeCall } from "./pitchApi";
-import { agentAlone, type Turn } from "./turns";
+import type { DemoCall } from "./demoCalls";
+import { agentAlone, type Heard, type Turn } from "./turns";
 import {
   encodeCall,
   encodeWav,
@@ -30,6 +32,7 @@ export type Stage =
       checked: CheckedPromise[];
       /** The policy it was checked against, in case the visitor changes it. */
       terms: PolicyTerms;
+      isSaved: boolean;
     };
 
 async function openRecording(recording: Blob): Promise<Float32Array> {
@@ -77,6 +80,20 @@ async function fetchRecording(address: string): Promise<Blob> {
   return response.blob();
 }
 
+/** The demo must work on a day when Sarvam is slow or down. */
+async function hearDemoCall({ address, savedTurns }: DemoCall): Promise<Heard> {
+  const saved = { turns: savedTurns, isSaved: true };
+  const recording = await fetchRecording(address);
+  const live = hearCall(recording).then(
+    (turns) => ({ turns }),
+    () => saved,
+  );
+  const patience = new Promise<Heard>((resolve) => {
+    setTimeout(() => resolve(saved), DEMO_PATIENCE_MS);
+  });
+  return Promise.race([live, patience]);
+}
+
 /** Takes what the agent said, in any form, through to the verdicts. */
 export function usePitchCheck() {
   const [stage, setStage] = useState<Stage>({ name: "ready" });
@@ -84,13 +101,13 @@ export function usePitchCheck() {
 
   async function attempt(
     terms: PolicyTerms,
-    hear: () => Promise<Turn[]>,
+    hear: () => Promise<Heard>,
   ): Promise<void> {
     try {
-      const turns = await hear();
+      const { turns, isSaved = false } = await hear();
       setStage({ name: "comparing", turns });
       const checked = await check(turns, terms);
-      setStage({ name: "done", turns, checked, terms });
+      setStage({ name: "done", turns, checked, terms, isSaved });
     } catch (error) {
       setStage({ name: "ready", problem: problemIn(error) });
     }
@@ -98,17 +115,17 @@ export function usePitchCheck() {
 
   function checkRecording(recording: Blob, terms: PolicyTerms) {
     setStage({ name: "listening" });
-    return attempt(terms, () => hearPitch(recording));
+    return attempt(terms, async () => ({ turns: await hearPitch(recording) }));
   }
 
   function checkCall(recording: Blob, terms: PolicyTerms) {
     setStage({ name: "sorting" });
-    return attempt(terms, () => hearCall(recording));
+    return attempt(terms, async () => ({ turns: await hearCall(recording) }));
   }
 
-  function checkCallAt(address: string, terms: PolicyTerms) {
+  function checkDemoCall(call: DemoCall, terms: PolicyTerms) {
     setStage({ name: "sorting" });
-    return attempt(terms, async () => hearCall(await fetchRecording(address)));
+    return attempt(terms, () => hearDemoCall(call));
   }
 
   function startAgain(): void {
@@ -126,10 +143,10 @@ export function usePitchCheck() {
     stage,
     ...memory,
     checkText: (text: string, terms: PolicyTerms) =>
-      attempt(terms, async () => agentAlone(text)),
+      attempt(terms, async () => ({ turns: agentAlone(text) })),
     checkRecording,
     checkCall,
-    checkCallAt,
+    checkDemoCall,
     startAgain,
     reset,
   };

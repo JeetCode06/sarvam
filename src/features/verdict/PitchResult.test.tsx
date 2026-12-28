@@ -46,6 +46,7 @@ function Result({ openIn }: Readonly<{ openIn: LanguageCode }>) {
     <div lang={language}>
       <LanguagePicker language={language} onChoose={setLanguage} />
       <PitchResult
+        isSaved={false}
         turns={agentAlone("শুধু একবার premium দেবেন")}
         checked={CHECKED}
         terms={SURAKSHA_TERMS}
@@ -82,6 +83,7 @@ describe("PitchResult", () => {
     const question = "কতবার দিতে হবে?";
     render(
       <PitchResult
+        isSaved={false}
         turns={[
           { isAgent: false, text: question },
           { isAgent: true, text: "শুধু একবার।" },

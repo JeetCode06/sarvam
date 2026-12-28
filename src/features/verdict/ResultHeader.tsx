@@ -16,12 +16,13 @@ interface ResultHeaderProps {
   checked: CheckedPromise[];
   policy: Policy;
   terms: PolicyTerms;
+  isSaved: boolean;
   language: LanguageCode;
   onStartAgain: () => void;
 }
 
 export function ResultHeader(props: Readonly<ResultHeaderProps>) {
-  const { turns, checked, policy, terms, language } = props;
+  const { turns, checked, policy, terms, isSaved, language } = props;
   const text = PAGE_TEXT[language];
 
   return (
@@ -32,6 +33,7 @@ export function ResultHeader(props: Readonly<ResultHeaderProps>) {
           {lineIn(policy.total, language)}
         </p>
       )}
+      {isSaved && <p className="mt-5 max-w-prose text-lg">{text.savedCall}</p>}
       <details className="mt-6 max-w-prose text-lg">
         <summary className="cursor-pointer py-2">{text.readTranscript}</summary>
         <div className="mt-2 text-xl">
