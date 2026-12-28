@@ -25,9 +25,9 @@ interface OwnModeProps {
 
 /** The visitor's own policy: what it is first, then what they were told. */
 export function OwnMode({ own, check, language }: Readonly<OwnModeProps>) {
-  const { terms } = own;
+  const { terms, findPage } = own;
   const text = PAGE_TEXT[language];
-  if (!terms) {
+  if (!terms || !findPage) {
     return (
       <main className="px-6 pt-10 pb-16 sm:px-12">
         <PageHeading>{text.own.title}</PageHeading>
@@ -46,7 +46,7 @@ export function OwnMode({ own, check, language }: Readonly<OwnModeProps>) {
   const policy = describePolicy(terms);
   // On a phone, what the visitor can do comes before the list of facts.
   return (
-    <Workspace check={check} language={language}>
+    <Workspace check={check} findPage={findPage} language={language}>
       <div className="grid lg:grid-cols-2">
         <Glance terms={terms} language={language}>
           <Button look="link" onClick={clear}>

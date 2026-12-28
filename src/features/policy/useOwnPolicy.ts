@@ -1,12 +1,18 @@
 import { useState } from "react";
 import { problemIn } from "@/shared/post";
 import type { ProblemName } from "@/shared/problems";
-import type { PolicyTerms } from "./terms";
+import { pagesOfFiles, type FindPage } from "./policySource";
 import { sendPolicy } from "./sendPolicy";
+import type { PolicyTerms } from "./terms";
+
+interface ReadPolicy {
+  terms: PolicyTerms;
+  findPage: FindPage;
+}
 
 /** The policy the visitor uploads. There is none until they do. */
 export function useOwnPolicy() {
-  const [terms, setTerms] = useState<PolicyTerms>();
+  const [policy, setPolicy] = useState<ReadPolicy>();
   const [isReading, setIsReading] = useState(false);
   const [problem, setProblem] = useState<ProblemName>();
 
@@ -14,7 +20,8 @@ export function useOwnPolicy() {
     setIsReading(true);
     setProblem(undefined);
     try {
-      setTerms(await sendPolicy(files));
+      const terms = await sendPolicy(files);
+      setPolicy({ terms, findPage: pagesOfFiles(files) });
     } catch (error) {
       setProblem(problemIn(error));
     } finally {
@@ -23,11 +30,11 @@ export function useOwnPolicy() {
   }
 
   return {
-    terms,
+    ...policy,
     isReading,
     problem,
     upload,
-    clear: () => setTerms(undefined),
+    clear: () => setPolicy(undefined),
   };
 }
 

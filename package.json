@@ -12,6 +12,7 @@
     "start": "next start",
     "hello": "node --env-file=.env scripts/hello.mjs",
     "accuracy": "tsx --env-file=.env scripts/accuracy.ts",
+    "spoken-accuracy": "tsx --env-file=.env scripts/spoken-accuracy.ts",
     "lie-test": "tsx --env-file=.env scripts/lie-test.ts",
     "speak-test": "tsx --env-file=.env scripts/speak-test.ts",
     "message-test": "tsx --env-file=.env scripts/message-test.ts",

@@ -202,6 +202,13 @@ test("checks the call in the demo", async ({ page }) => {
   await expectNoSidewaysScroll(page);
 });
 
+test("opens the policy at the page behind a line", async ({ page }) => {
+  await page.goto("/#demo");
+  const pageTwo = page.getByRole("link", { name: english.page(2) }).first();
+  await expect(pageTwo).toHaveAttribute("target", "_blank");
+  await expect(pageTwo).toHaveAttribute("href", "/suraksha-plus.pdf#page=2");
+});
+
 test("uses the visitor's own policy", async ({ page }) => {
   await fakeApi(page);
   await page.route("**/api/policy", (route) =>
@@ -235,6 +242,9 @@ test("uses the visitor's own policy", async ({ page }) => {
   await expect(page.getByText("Himgiri Wealth Shield")).toBeVisible();
   await expect(page.getByText("Yearly premium: ₹60,000.")).toBeVisible();
   await expect(page.getByText(english.upload.compare)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: english.page(1) }).first(),
+  ).toHaveAttribute("href", /^blob:.*#page=1$/);
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 

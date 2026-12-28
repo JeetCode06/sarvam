@@ -4,6 +4,7 @@ import { GivePitch } from "@/features/pitch/GivePitch";
 import type { PitchCheck } from "@/features/pitch/usePitchCheck";
 import { describePolicy } from "@/features/policy/describePolicy";
 import { PolicySheet } from "@/features/policy/PolicySheet";
+import { pagesOfPdf } from "@/features/policy/policySource";
 import type { PolicyKind, PolicyTerms } from "@/features/policy/terms";
 import { Button } from "@/shared/Button";
 import { PageHeading } from "@/shared/PageHeading";
@@ -32,7 +33,7 @@ export function DemoMode(props: Readonly<DemoModeProps>) {
   const { demo, start } = PAGE_TEXT[language];
   const { stage } = check;
   return (
-    <Workspace check={check} language={language}>
+    <Workspace check={check} findPage={pagesOfPdf(policy)} language={language}>
       <div className="grid lg:grid-cols-2">
         <div className="px-6 pt-8 pb-10 sm:px-12">
           <KindPicker kind={kind} onChoose={onChooseKind} language={language} />
