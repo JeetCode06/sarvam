@@ -91,7 +91,7 @@ export const english: PageText = {
       "The amounts written in the policy are guaranteed only if you pay every premium.",
     nothingYet: "If you stop after 1 year, no money back is guaranteed.",
     afterTwo:
-      "If you stop after 2 years, only #% of your premiums is guaranteed.",
+      "If you pay for 2 years and stop in the second one, only #% of your premiums is guaranteed.",
     charge:
       "The insurer keeps a charge, and pays you the rest only when the policy is # years old.",
     source: "Read the insurer's own document",

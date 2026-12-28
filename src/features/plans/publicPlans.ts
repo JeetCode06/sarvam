@@ -15,8 +15,8 @@ export interface PublicPlan {
   /** Years before any money can be taken out of a market-linked plan. */
   yearsLockedIn?: number;
   canStopAfterOneYear?: boolean;
-  /** The part of the premiums that is guaranteed after 2 years. */
-  percentAfterTwoYears?: number;
+  /** The part of 2 paid premiums that is guaranteed when stopping in year 2. */
+  percentInSecondYear?: number;
   document: string;
 }
 
@@ -25,7 +25,7 @@ const LIC = "https://licindia.in/documents/20121";
 /** LIC's savings plans share these rules, each checked in its own brochure. */
 const LIC_SAVINGS = {
   canStopAfterOneYear: true,
-  percentAfterTwoYears: 30,
+  percentInSecondYear: 30,
 } as const;
 
 export const PUBLIC_PLANS = {
@@ -108,7 +108,7 @@ export const PUBLIC_PLANS = {
     returns: "guaranteed",
     years: { choices: "5–10, 12, 15, 20", shortest: 5 },
     canPayOnce: true,
-    percentAfterTwoYears: 30,
+    percentInSecondYear: 30,
     document:
       "https://www.hdfclife.com/content/dam/hdfclifeinsurancecompany/products-page/brochure-pdf/Sanchay-Plus-brochure.pdf",
   },

@@ -58,8 +58,8 @@ function sayWhatIsLost(plan: PublicPlan, text: PageText): string[] {
   if (plan.yearsLockedIn) {
     return [fill(text.plans.charge, plan.yearsLockedIn)];
   }
-  const { percentAfterTwoYears } = plan;
-  return percentAfterTwoYears
-    ? [text.plans.nothingYet, fill(text.plans.afterTwo, percentAfterTwoYears)]
+  const { percentInSecondYear } = plan;
+  return percentInSecondYear
+    ? [text.plans.nothingYet, fill(text.plans.afterTwo, percentInSecondYear)]
     : [text.plans.nothingYet];
 }

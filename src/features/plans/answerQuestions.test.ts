@@ -13,7 +13,7 @@ describe("the insurer's own answers", () => {
       "You choose how many years to pay: 10, 15, 16.",
       "₹1,00,000 a year for 10 years is ₹10,00,000 in all.",
       "If you need it early, you have to give up the policy, and only after paying for at least 1 full year.",
-      "If you stop after 1 year, no money back is guaranteed. If you stop after 2 years, only 30% of your premiums is guaranteed.",
+      "If you stop after 1 year, no money back is guaranteed. If you pay for 2 years and stop in the second one, only 30% of your premiums is guaranteed.",
     ]);
   });
 
