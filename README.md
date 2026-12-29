@@ -4,7 +4,7 @@
 
 Insurance agents make spoken promises that the policy does not keep. "It is just like a fixed deposit." "Your diabetes is covered from day one." Most families find out months later, when the next premium is due or a claim is refused.
 
-**[Open the site](https://sarvam-two.vercel.app)** | **[Watch the demo video](https://youtu.be/glemA0gpkCw)** | Sarvam Year-End Hackathon, Save More Money track
+**[Open the site](https://sarvam-two.vercel.app)** | **[Watch the demo video](https://youtu.be/KL-VI3_-5Cc)** | Sarvam Year-End Hackathon, Save More Money track
 
 ![Five promises from a Hindi sales call, each beside what the policy says and the page it is on](docs/promises-and-policy.png)
 
@@ -107,7 +107,6 @@ Put your key in `.env` before you start the app, then open http://localhost:3000
 | `npm run hello`           | One call to check that your API key works                |
 | `npm run accuracy`        | Counts lies caught and false alarms, using live calls    |
 | `npm run spoken-accuracy` | The same statements spoken aloud, clearly and in a crowd |
-| `npm run lie-test`        | Checks real recordings, using live calls                 |
 | `npm run speak-test`      | Saves the voice in every language, using live calls      |
 | `npm run message-test`    | Writes the message in every language, using live calls   |
 

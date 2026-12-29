@@ -9,7 +9,7 @@ import type { Verdict } from "@/features/verdict/types";
 import type { ProblemName } from "@/shared/problems";
 
 /** The start page, up to the moment the verdicts arrive. */
-export interface StartText {
+interface StartText {
   purpose: string;
   invite: string;
   record: string;
@@ -28,14 +28,14 @@ export interface StartText {
 }
 
 /** One of the ways in, on the first page. */
-export interface ChoiceText {
+interface ChoiceText {
   title: string;
   help: string;
   open: string;
 }
 
 /** The page with a policy and a sales call that are ready. */
-export interface DemoText {
+interface DemoText {
   title: string;
   help: string;
   kinds: Record<PolicyKind, string>;
@@ -45,12 +45,12 @@ export interface DemoText {
 }
 
 /** The page for the visitor's own policy. */
-export interface OwnText {
+interface OwnText {
   title: string;
 }
 
 /** Questions to ask before signing, and the paper to ask for. */
-export interface AskText {
+interface AskText {
   title: string;
   help: string;
   questions: Record<PolicyKind, string[]>;
@@ -60,7 +60,7 @@ export interface AskText {
 }
 
 /** What insurers say in public about their plans. A # stands for the number. */
-export interface PlansText {
+interface PlansText {
   which: string;
   choose: string;
   years: string;
@@ -78,7 +78,7 @@ export interface PlansText {
 }
 
 /** What agents often say, for the visitor to tap. */
-export interface ToldText {
+interface ToldText {
   title: string;
   help: string;
   lines: Record<PolicyKind, string[]>;
@@ -86,7 +86,7 @@ export interface ToldText {
 }
 
 /** Uploading a recorded conversation. */
-export interface CallText {
+interface CallText {
   title: string;
   help: string;
   choose: string;
@@ -96,7 +96,7 @@ export interface CallText {
 }
 
 /** Choosing a policy of your own instead of the example. */
-export interface UploadText {
+interface UploadText {
   help: string;
   cover: string;
   choose: string;
@@ -131,7 +131,7 @@ export interface PolicyLines {
 }
 
 /** The letter that asks an insurer to cancel a new policy. */
-export interface LetterText {
+interface LetterText {
   to: string;
   subject: string;
   plan: string;

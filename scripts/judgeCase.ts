@@ -1,7 +1,7 @@
 import type { AccuracyCase } from "@fixtures/accuracyCases";
 import type { CheckedPromise } from "@/features/verdict/types";
 
-export const OUTCOMES = {
+const OUTCOMES = {
   caught: "Lies caught",
   missed: "Lies not caught",
   accused: "Honest statements called a lie",

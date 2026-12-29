@@ -7,6 +7,8 @@ coverage/
 test-results/
 playwright-report/
 *.tsbuildinfo
+# next dev writes this one
+AGENTS.md
 
 # Real voices stay private
 recordings/

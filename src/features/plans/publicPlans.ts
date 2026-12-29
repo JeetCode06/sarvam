@@ -24,7 +24,7 @@ const LIC = "https://licindia.in/documents/20121";
 /** The same in the brochure of each of LIC's savings plans below. */
 const LIC_SAVINGS = { percentInSecondYear: 30 } as const;
 
-export const PUBLIC_PLANS = {
+const PUBLIC_PLANS = {
   jeevan_labh: {
     ...LIC_SAVINGS,
     name: "LIC Jeevan Labh",
